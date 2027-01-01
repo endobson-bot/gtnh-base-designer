@@ -427,6 +427,23 @@ def _init_gtnh_292_decorative() -> None:
     register_mod_block("ztones_aurora", "Ztones:auroraBlock", 0, tex_key="quartz_block", color=(112, 192, 212), label="Ztones Aurora")
     register_mod_block("ztones_lamp_flat", "Ztones:lampf", 0, tex_key="glowstone", light=15, color=(240, 244, 250), label="Ztones Flat Lamp")
 
+    # Crying Obsidian (Et Futurum) — dark obsidian with glowing purple veins
+    register_mod_block("crying_obsidian", "etfuturum:crying_obsidian", 0, tex_key="obsidian", light=10, color=(46, 20, 74), label="Crying Obsidian")
+
+    # Chisel Antiblocks (fullbright fake-emissive CTM blocks; dye meta = 15 - wool_meta)
+    # ExtraUtilities Lapis Caelestis / greenscreen (fullbright flat blocks; standard wool meta 0..15)
+    for dye, wmeta, wrgb, _ in DYE_COLORS:
+        title = dye.replace("_", " ").title()
+        anti_meta = 15 - wmeta
+        register_mod_block(
+            f"antiblock_{dye}", "chisel:antiBlock", anti_meta,
+            tex_key="quartz_block", light=15, color=wrgb, label=f"Antiblock ({title})"
+        )
+        register_mod_block(
+            f"lapis_caelestis_{dye}", "ExtraUtilities:greenscreen", wmeta,
+            tex_key="quartz_block", light=15, color=wrgb, label=f"Lapis Caelestis ({title})"
+        )
+
 
 _init_gtnh_292_decorative()
 
