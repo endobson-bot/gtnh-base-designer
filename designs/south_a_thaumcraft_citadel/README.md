@@ -22,21 +22,23 @@ Complete design package for the **Grand F2 Void Citadel (Variant 2B — Patterne
   - **Floor 3 (`17×17` open-air arena):** Symmetrical 16-pedestal Infusion Altar + 4 corner Runic/Cyan Essentia Mirror / AE2 Provider plinths + overhead floating arcane rings & translucent crystalline beacon.
 - **Stage 2A Forge Microblocks (`433` GTNH `microblocks.cfg`-verified parts):** Overhanging balcony cornice moldings, portal jamb pilasters + amethyst spring-line bosses + dripstone lintels, 4px obsidian Gothic lancet mullions, interior wainscoting & ceiling crown moldings, F3 pillar fluting ribs, and a walkable 2px octagonal altar dais step.
 
-## 3. Rendered Previews (Live GTNH 2.9.2 + Complementary Unbound)
+## 3. Rendered Previews (Live GTNH 2.9.2 + Complementary Unbound & v2C Comparison)
 - **In-World Wide Spire + Gothic Bridge + Citadel:** [`docs/south_a_v2_hero_showcase.png`](../../docs/south_a_v2_hero_showcase.png)
 - **Stage 1 vs. Stage 2A Forge Microblocks Close-Ups:** [`docs/south_a_microblocks_comparison.png`](../../docs/south_a_microblocks_comparison.png)
 - **Shell + Stairs vs. Furnished Interior Sketches:** [`docs/f2_2b_patterned_shell_vs_furnished.png`](../../docs/f2_2b_patterned_shell_vs_furnished.png)
+- **v2B vs. v2C Exterior Symmetry & Portal Clearance:** [`docs/f2_2b_v2c_exterior_comparison.png`](../../docs/f2_2b_v2c_exterior_comparison.png)
+- **v2B vs. v2C Dusk & Vaulted Interior Comparison:** [`docs/f2_2b_v2c_interiors_comparison.png`](../../docs/f2_2b_v2c_interiors_comparison.png)
 
 ## 4. Schematics Included (`schematics/`)
 | File | Blocks | TileEntities | Purpose |
 | :--- | ---: | ---: | :--- |
-| `south_a_v2_full.schematic` | 57,814 | 433 | Complete in-world Spire + Bridge + Furnished Tower + Microblocks (paste at `68, 55, 72`) |
-| `south_a_v2_stage1_shell.schematic` | 57,381 | 0 | Stage 1 full blocks only (Schematica Printer-ready) |
-| `south_a_v2_stage2_microblocks.schematic` | 433 | 433 | Stage 2A Forge Microblocks overlay only |
-| `tower_only_shell_stairs.schematic` | 12,779 | 0 | Standalone Tower Shell + Stairs (no interior furniture) |
-| `tower_only_furnished_stage1.schematic` | 13,233 | 0 | Standalone Furnished Tower (Stage 1 full blocks) |
-| `tower_only_furnished_with_microblocks.schematic` | 13,666 | 433 | Standalone Furnished Tower + 433 Forge Microblocks |
-| `tower_only_microblocks_overlay.schematic` | 433 | 433 | Standalone Tower Microblocks overlay |
+| `south_a_v2_full.schematic` | 57,784 | 432 | Complete in-world Spire + Bridge + Furnished Tower + Microblocks (paste at `68, 55, 72`) |
+| `south_a_v2_stage1_shell.schematic` | 57,352 | 0 | Stage 1 full blocks only (Schematica Printer-ready) |
+| `south_a_v2_stage2_microblocks.schematic` | 432 | 432 | Stage 2A Forge Microblocks overlay only |
+| `tower_only_shell_stairs.schematic` | 12,866 | 0 | Standalone Tower Shell + Stairs (no interior furniture) |
+| `tower_only_furnished_stage1.schematic` | 13,204 | 0 | Standalone Furnished Tower (Stage 1 full blocks) |
+| `tower_only_furnished_with_microblocks.schematic` | 13,636 | 432 | Standalone Furnished Tower + 432 Forge Microblocks |
+| `tower_only_microblocks_overlay.schematic` | 432 | 432 | Standalone Tower Microblocks overlay |
 
 ## 5. Generator Source Files
 - Tower & Microblocks: [`examples/f2_2b_multicolor.py`](../../examples/f2_2b_multicolor.py)
