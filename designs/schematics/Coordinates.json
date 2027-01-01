@@ -11,8 +11,8 @@
       "FlipY": 0,
       "FlipZ": 0
     },
-    "stage2a_spire_base": {
-      "X": 69,
+    "stage2a_spire_underwater": {
+      "X": 68,
       "Y": 55,
       "Z": 103,
       "RotationX": 0,
@@ -24,8 +24,8 @@
     },
     "stage2b_spire_undercroft": {
       "X": 69,
-      "Y": 65,
-      "Z": 111,
+      "Y": 63,
+      "Z": 110,
       "RotationX": 0,
       "Rotation": 0,
       "RotationZ": 0,
@@ -67,9 +67,9 @@
       "FlipZ": 0
     },
     "stage4_spire_strata_fill": {
-      "X": 68,
-      "Y": 55,
-      "Z": 104,
+      "X": 69,
+      "Y": 63,
+      "Z": 110,
       "RotationX": 0,
       "Rotation": 0,
       "RotationZ": 0,
@@ -233,8 +233,8 @@
       "FlipY": 0,
       "FlipZ": 0
     },
-    "stage2a_spire_base": {
-      "X": 69,
+    "stage2a_spire_underwater": {
+      "X": 68,
       "Y": 55,
       "Z": 103,
       "RotationX": 0,
@@ -246,8 +246,8 @@
     },
     "stage2b_spire_undercroft": {
       "X": 69,
-      "Y": 65,
-      "Z": 111,
+      "Y": 63,
+      "Z": 110,
       "RotationX": 0,
       "Rotation": 0,
       "RotationZ": 0,
@@ -289,9 +289,9 @@
       "FlipZ": 0
     },
     "stage4_spire_strata_fill": {
-      "X": 68,
-      "Y": 55,
-      "Z": 104,
+      "X": 69,
+      "Y": 63,
+      "Z": 110,
       "RotationX": 0,
       "Rotation": 0,
       "RotationZ": 0,

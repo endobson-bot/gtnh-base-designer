@@ -151,9 +151,11 @@ def classify_stage(
 
     # Spire + Undercroft (Y = 55..87)
     if wy <= 87:
+        # All spire blocks at or below the frozen lake ice (Y = 55..62) go into one underwater pass
+        # so you only have to dive once and never return underwater!
+        if wy <= 62 and (alias in PRIMARY_SPIRE_ROCK or alias in SPIRE_STRATA_FILL or alias.startswith(PRIMARY_DARK_STONE_PREFIXES)):
+            return "stage2a_spire_underwater"
         if alias in PRIMARY_SPIRE_ROCK:
-            if wy <= 64:
-                return "stage2a_spire_base"
             if wy <= 83:
                 return "stage2b_spire_undercroft"
             return "stage2c_spire_crown"
@@ -183,12 +185,12 @@ def classify_stage(
 
 STAGE_ORDER: List[Tuple[str, str]] = [
     ("stage1_bridge_frame", "Stage 1 — North Gothic Bridge Structural Frame"),
-    ("stage2a_spire_base", "Stage 2A — Spire Primary Rock: Lakebed & Ice Line (Y 55..64)"),
-    ("stage2b_spire_undercroft", "Stage 2B — Spire Primary Rock: Undercroft Shell (Y 65..83)"),
+    ("stage2a_spire_underwater", "Stage 2A — Spire Underwater & Ice-Line Footing (All Rock, Y 55..62)"),
+    ("stage2b_spire_undercroft", "Stage 2B — Spire Primary Rock: Above-Ice & Undercroft Shell (Y 63..83)"),
     ("stage2c_spire_crown", "Stage 2C — Spire Primary Rock: Crown & Plateau (Y 84..87)"),
     ("stage3a_tower_plinth_f1", "Stage 3A — Tower Primary Shell: Plinth & Floor 1 (Y 88..105)"),
     ("stage3b_tower_f2_f3", "Stage 3B — Tower Primary Shell: Floor 2, Vault & Floor 3 (Y 106..148)"),
-    ("stage4_spire_strata_fill", "Stage 4 — Spire & Undercroft Secondary Strata Fill"),
+    ("stage4_spire_strata_fill", "Stage 4 — Spire & Undercroft Above-Ice Secondary Strata Fill (Y 63..87)"),
     ("stage5a_bridge_stone_fill", "Stage 5A — Bridge Secondary Stone Fill (Voidstone & Obsidian)"),
     ("stage5b_tower_stone_fill", "Stage 5B — Tower & Undercroft Secondary Stone Fill (Voidstone & Obsidian)"),
     ("stage7a_bridge_accents", "Stage 7A — Bridge Trim, Arcane Stone & Lanterns"),

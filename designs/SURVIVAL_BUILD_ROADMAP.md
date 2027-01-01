@@ -13,12 +13,12 @@ All 14 files in [`south_a_thaumcraft_citadel/schematics/stages/`](south_a_thaumc
 | Done | Stage Schematic | Schematica Origin `(X, Y, Z)` | Box Size `(W × H × L)` | Blocks |
 | :---: | :--- | :--- | :--- | ---: |
 | [ ] | [`stage1_bridge_frame.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage1_bridge_frame.schematic) | **`(116, 55, 72)`** | `9 × 33 × 56` | 2,162 |
-| [ ] | [`stage2a_spire_base.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage2a_spire_base.schematic) | **`(69, 55, 103)`** | `103 × 10 × 101` | 13,956 |
-| [ ] | [`stage2b_spire_undercroft.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage2b_spire_undercroft.schematic) | **`(69, 65, 111)`** | `102 × 19 × 91` | 6,003 |
+| [ ] | [`stage2a_spire_underwater.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage2a_spire_underwater.schematic) | **`(68, 55, 103)`** | `104 × 8 × 101` | 17,929 |
+| [ ] | [`stage2b_spire_undercroft.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage2b_spire_undercroft.schematic) | **`(69, 63, 110)`** | `102 × 21 × 92` | 8,480 |
 | [ ] | [`stage2c_spire_crown.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage2c_spire_crown.schematic) | **`(89, 84, 118)`** | `68 × 4 × 70` | 6,345 |
 | [ ] | [`stage3a_tower_plinth_f1.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage3a_tower_plinth_f1.schematic) | **`(96, 88, 128)`** | `49 × 18 × 49` | 5,716 |
 | [ ] | [`stage3b_tower_f2_f3.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage3b_tower_f2_f3.schematic) | **`(106, 106, 138)`** | `29 × 31 × 29` | 1,618 |
-| [ ] | [`stage4_spire_strata_fill.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage4_spire_strata_fill.schematic) | **`(68, 55, 104)`** | `104 × 33 × 100` | 15,984 |
+| [ ] | [`stage4_spire_strata_fill.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage4_spire_strata_fill.schematic) | **`(69, 63, 110)`** | `102 × 25 × 92` | 9,534 |
 | [ ] | [`stage5a_bridge_stone_fill.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage5a_bridge_stone_fill.schematic) | **`(116, 64, 72)`** | `9 × 24 × 56` | 717 |
 | [ ] | [`stage5b_tower_stone_fill.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage5b_tower_stone_fill.schematic) | **`(95, 64, 129)`** | `49 × 82 × 47` | 4,389 |
 | [ ] | [`stage7a_bridge_accents.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage7a_bridge_accents.schematic) | **`(116, 65, 76)`** | `9 × 25 × 52` | 181 |
@@ -75,12 +75,11 @@ flowchart TD
 - [ ] Build the 4 lakebed piers (`Z = 114, 100, 86, 76`), arch ribs, shoreline plaza foundation, and sprintable stair deck up to the spire plateau (`Y = 87`).
 - **Result:** Usable, sprintable walkway from your base straight to the build site—with zero shoreline bounding-box sprawl!
 
-#### Stage 2 — Rock Spire Primary Mass (`26,304` blocks, 3 bulk stones)
-*Carry only `Deepslate`, `Tuff`, and `Cobbled Deepslate` — intentional dither holes are expected.*
-- [ ] **2A. Lakebed & Ice Line (`Y = 55..64`, `13,956` blocks):** `stage2a_spire_base.schematic` at **`(69, 55, 103)`** (`103 × 10 × 101`).
-- [ ] **2B. Undercroft Cavern Shell (`Y = 65..83`, `6,003` blocks):** `stage2b_spire_undercroft.schematic` at **`(69, 65, 111)`** (`102 × 19 × 91`).
-- [ ] **2C. Spire Crown & Plateau (`Y = 84..87`, `6,345` blocks):** `stage2c_spire_crown.schematic` at **`(89, 84, 118)`** (`68 × 4 × 70`).
-- **Result:** The entire volcanic island silhouette and `Y = 87` building platform exist!
+#### Stage 2 — Rock Spire Underwater & Primary Mass (`32,754` blocks)
+- [ ] **2A. Underwater & Ice-Line Footing (`Y = 55..62`, `17,929` blocks — ALL rock strata combined so you only dive once!):** `stage2a_spire_underwater.schematic` at **`(68, 55, 103)`** (`104 × 8 × 101`).
+- [ ] **2B. Above-Ice & Undercroft Shell (`Y = 63..83`, `8,480` blocks — `Deepslate`, `Tuff`, `Cobbled Deepslate`):** `stage2b_spire_undercroft.schematic` at **`(69, 63, 110)`** (`102 × 21 × 92`).
+- [ ] **2C. Spire Crown & Plateau (`Y = 84..87`, `6,345` blocks — `Deepslate`, `Tuff`, `Cobbled Deepslate`):** `stage2c_spire_crown.schematic` at **`(89, 84, 118)`** (`68 × 4 × 70`).
+- **Result:** Underwater work is 100% finished forever, and the volcanic island silhouette + `Y = 87` building platform exist!
 
 #### Stage 3 — Tower Primary Silhouette: Plinth → Floor 3 (`7,334` blocks, 6 dark stones)
 *Carry `Blackstone`, `Deepslate Tiles`, `Polished Blackstone`, `Deepslate Bricks`, `Polished Blackstone Bricks`, `Polished Blackstone Brick Stairs`.*
@@ -93,10 +92,10 @@ flowchart TD
 ### Act B — Dither-Fill & Playable Move-In
 *Goal: Close all dithered holes so the structure is 100% solid, then move Thaumcraft machinery in.*
 
-#### Stage 4 — Spire & Undercroft Secondary Strata Fill (`15,984` blocks)
-- **Schematic:** `stage4_spire_strata_fill.schematic` at **`(68, 55, 104)`** (`104 × 33 × 100`)
+#### Stage 4 — Spire & Undercroft Above-Ice Secondary Strata Fill (`9,534` blocks)
+- **Schematic:** `stage4_spire_strata_fill.schematic` at **`(69, 63, 110)`** (`102 × 25 × 92`, strictly `Y = 63..87` above the ice!)
 - **Blocks:** `Blackstone`, `Gravel`, `Stone`, `Cobblestone`, `Cobblestone Slab`, `Mossy Cobblestone`, plus Undercroft stairwell/floor stones.
-- [ ] Sweep bottom-to-top with Schematica Printer to plug every rock hole in the spire, skerries, and Undercroft walls.
+- [ ] Sweep bottom-to-top above the ice with Schematica Printer to plug every rock hole in the spire, skerries, and Undercroft walls.
 
 #### Stage 5 — Bridge & Tower Secondary Stone Fill (`5,106` blocks)
 *Closes all dark-stone gradient holes with Chisel Voidstone, Voidstone Bricks, Obsidian, and Tuff Bricks.*

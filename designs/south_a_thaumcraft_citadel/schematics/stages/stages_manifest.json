@@ -72,103 +72,124 @@
     ]
   },
   {
-    "id": "stage2a_spire_base",
-    "title": "Stage 2A \u2014 Spire Primary Rock: Lakebed & Ice Line (Y 55..64)",
-    "file": "stage2a_spire_base.schematic",
+    "id": "stage2a_spire_underwater",
+    "title": "Stage 2A \u2014 Spire Underwater & Ice-Line Footing (All Rock, Y 55..62)",
+    "file": "stage2a_spire_underwater.schematic",
     "origin": [
-      69,
+      68,
       55,
       103
     ],
     "size": [
-      103,
-      10,
+      104,
+      8,
       101
     ],
     "world_min": [
-      69,
+      68,
       55,
       103
     ],
     "world_max": [
       171,
-      64,
+      62,
       203
     ],
-    "blocks": 13956,
-    "stage1_voxels": 13956,
+    "blocks": 17929,
+    "stage1_voxels": 17929,
     "tile_entities": 0,
     "bom": [
       {
         "item": "Deepslate",
-        "count": 6733,
-        "stacks": 105,
-        "remainder": 13,
+        "count": 4997,
+        "stacks": 78,
+        "remainder": 5,
+        "stage": "1"
+      },
+      {
+        "item": "Gravel",
+        "count": 4825,
+        "stacks": 75,
+        "remainder": 25,
         "stage": "1"
       },
       {
         "item": "Tuff",
-        "count": 4345,
-        "stacks": 67,
-        "remainder": 57,
+        "count": 4077,
+        "stacks": 63,
+        "remainder": 45,
         "stage": "1"
       },
       {
         "item": "Cobbled Deepslate",
-        "count": 2878,
-        "stacks": 44,
-        "remainder": 62,
+        "count": 2405,
+        "stacks": 37,
+        "remainder": 37,
+        "stage": "1"
+      },
+      {
+        "item": "Blackstone",
+        "count": 1616,
+        "stacks": 25,
+        "remainder": 16,
+        "stage": "1"
+      },
+      {
+        "item": "Mossy Cobblestone",
+        "count": 9,
+        "stacks": 0,
+        "remainder": 9,
         "stage": "1"
       }
     ]
   },
   {
     "id": "stage2b_spire_undercroft",
-    "title": "Stage 2B \u2014 Spire Primary Rock: Undercroft Shell (Y 65..83)",
+    "title": "Stage 2B \u2014 Spire Primary Rock: Above-Ice & Undercroft Shell (Y 63..83)",
     "file": "stage2b_spire_undercroft.schematic",
     "origin": [
       69,
-      65,
-      111
+      63,
+      110
     ],
     "size": [
       102,
-      19,
-      91
+      21,
+      92
     ],
     "world_min": [
       69,
-      65,
-      111
+      63,
+      110
     ],
     "world_max": [
       170,
       83,
       201
     ],
-    "blocks": 6003,
-    "stage1_voxels": 6003,
+    "blocks": 8480,
+    "stage1_voxels": 8480,
     "tile_entities": 0,
     "bom": [
       {
-        "item": "Cobbled Deepslate",
-        "count": 2147,
-        "stacks": 33,
-        "remainder": 35,
+        "item": "Deepslate",
+        "count": 3720,
+        "stacks": 58,
+        "remainder": 8,
         "stage": "1"
       },
       {
-        "item": "Deepslate",
-        "count": 1984,
-        "stacks": 31,
-        "remainder": 0,
+        "item": "Cobbled Deepslate",
+        "count": 2620,
+        "stacks": 40,
+        "remainder": 60,
         "stage": "1"
       },
       {
         "item": "Tuff",
-        "count": 1872,
-        "stacks": 29,
-        "remainder": 16,
+        "count": 2140,
+        "stacks": 33,
+        "remainder": 28,
         "stage": "1"
       }
     ]
@@ -370,44 +391,37 @@
   },
   {
     "id": "stage4_spire_strata_fill",
-    "title": "Stage 4 \u2014 Spire & Undercroft Secondary Strata Fill",
+    "title": "Stage 4 \u2014 Spire & Undercroft Above-Ice Secondary Strata Fill (Y 63..87)",
     "file": "stage4_spire_strata_fill.schematic",
     "origin": [
-      68,
-      55,
-      104
+      69,
+      63,
+      110
     ],
     "size": [
-      104,
-      33,
-      100
+      102,
+      25,
+      92
     ],
     "world_min": [
-      68,
-      55,
-      104
+      69,
+      63,
+      110
     ],
     "world_max": [
-      171,
+      170,
       87,
-      203
+      201
     ],
-    "blocks": 15984,
-    "stage1_voxels": 15984,
+    "blocks": 9534,
+    "stage1_voxels": 9534,
     "tile_entities": 0,
     "bom": [
       {
         "item": "Blackstone",
-        "count": 5344,
-        "stacks": 83,
-        "remainder": 32,
-        "stage": "1"
-      },
-      {
-        "item": "Gravel",
-        "count": 4870,
-        "stacks": 76,
-        "remainder": 6,
+        "count": 3728,
+        "stacks": 58,
+        "remainder": 16,
         "stage": "1"
       },
       {
@@ -453,6 +467,13 @@
         "stage": "1"
       },
       {
+        "item": "Gravel",
+        "count": 45,
+        "stacks": 0,
+        "remainder": 45,
+        "stage": "1"
+      },
+      {
         "item": "Polished Blackstone Brick Stairs",
         "count": 42,
         "stacks": 0,
@@ -461,9 +482,9 @@
       },
       {
         "item": "Mossy Cobblestone",
-        "count": 17,
+        "count": 8,
         "stacks": 0,
-        "remainder": 17,
+        "remainder": 8,
         "stage": "1"
       }
     ]
