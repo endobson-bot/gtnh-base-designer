@@ -68,3 +68,36 @@ python3 world_sync/world_cli.py export out/server_snapshot/world \
   --out-dir out/existing_base \
   --schematic --render
 ```
+
+---
+
+## Single-Player Creative Preview World Builder (`preview_world.py`)
+
+Build a lightweight (~4–15 MB) single-player Creative `.zip` from a full GTNH server backup by keeping only the Overworld chunks around your base + pasted designs (all other chunks regenerate naturally from the original seed), stamping one or more `.schematic` builds with full EndlessIDs (24-bit IDs, 16-bit metadata) and lossless TileEntity / Forge Microblocks NBT, and optionally uploading straight to Google Drive:
+
+```bash
+python3 world_sync/preview_world.py \
+  --source /tmp/gtnh_backup.zip \
+  --out /tmp/gtnh_base_preview.zip \
+  --name "GTNH_Base_Preview" \
+  --paste-meta designs/south_a_thaumcraft_citadel/paste_meta.json \
+  --paste path/to/bee_design.schematic@X,Y,Z \
+  --margin-chunks 8 \
+  --spawn 120,68,76 \
+  --upload-gdrive-folder <GDRIVE_FOLDER_ID>
+```
+
+You can also pass `--manifest preview_manifest.json` for repeatable multi-build specs:
+```json
+{
+  "world_name": "GTNH_Base_Preview",
+  "spawn": [120, 68, 76],
+  "keep_boxes": [[-64, -64, 256, 256]],
+  "pastes": [
+    {"paste_meta": "designs/south_a_thaumcraft_citadel/paste_meta.json"},
+    {"schematic": "designs/bee/schematics/bee_full.schematic", "origin": [0, 64, 0], "label": "bee"}
+  ]
+}
+```
+Unzip the output directly into your GTNH client's `saves/` folder and open it in Singleplayer.
+
