@@ -739,6 +739,384 @@ def make_generic_te_placement(
 
 
 # ---------------------------------------------------------------------------
+# 5. Stage 2B Functional Mod Blocks (Thaumcraft 4, Thaumic Energistics, AE2, OpenBlocks)
+#    All IDs/metas verified against GTNH 2.9.2 scripts. Leave te_id="" so Forge
+#    auto-initializes clean default TileEntities on chunk load in preview worlds.
+# ---------------------------------------------------------------------------
+_CRYSTAL_NAMES = {
+    0: ("Air Crystal Cluster", "yellow_stained_glass"),
+    1: ("Fire Crystal Cluster", "orange_stained_glass"),
+    2: ("Water Crystal Cluster", "cyan_stained_glass"),
+    3: ("Earth Crystal Cluster", "lime_stained_glass"),
+    4: ("Order Crystal Cluster", "light_blue_stained_glass"),
+    5: ("Entropy Crystal Cluster", "purple_stained_glass"),
+    6: ("Mixed Crystal Cluster", "magenta_stained_glass"),
+}
+
+
+def make_functional_block_placement(
+    kind: str,
+    *,
+    meta: int = 0,
+    color_alias: str = "cyan_stained_glass",
+) -> TileEntityPlacement:
+    """Build a Stage 2B TileEntityPlacement for a real GTNH 2.9.2 functional block."""
+    k = kind.strip().lower()
+
+    if k == "tc_warded_jar":
+        return TileEntityPlacement(
+            mc_name="Thaumcraft:blockJar",
+            meta=meta,
+            te_id="",
+            stage="2b",
+            category="thaumcraft",
+            nbt={},
+            primitives=[
+                SubVoxelPrimitive("cyl", (0.20, 0.00, 0.20, 0.80, 0.74, 0.80), "glass"),
+                SubVoxelPrimitive("cyl", (0.26, 0.06, 0.26, 0.74, 0.56, 0.74), color_alias),
+                SubVoxelPrimitive("cyl", (0.30, 0.74, 0.30, 0.70, 0.88, 0.70), "tc_greatwood_planks"),
+            ],
+            bom_entries=[BomEntry(item="Warded Jar", count=1, stage="2b", category="thaumcraft")],
+            label="Warded Jar",
+            details=["Block: Thaumcraft:blockJar:0", "Real Thaumcraft 4 Essentia storage"],
+            light=0,
+            occludes=False,
+            kind_data={"type": "functional", "kind": k},
+        )
+
+    if k == "tc_arcane_pedestal":
+        return TileEntityPlacement(
+            mc_name="Thaumcraft:blockStoneDevice",
+            meta=1,
+            te_id="",
+            stage="2b",
+            category="thaumcraft",
+            nbt={},
+            primitives=[
+                SubVoxelPrimitive("box", (0.06, 0.00, 0.06, 0.94, 0.22, 0.94), "tc_arcane_stone"),
+                SubVoxelPrimitive("box", (0.22, 0.22, 0.22, 0.78, 0.78, 0.78), "tc_arcane_brick"),
+                SubVoxelPrimitive("box", (0.12, 0.78, 0.12, 0.88, 1.00, 0.88), "tc_arcane_stone"),
+            ],
+            bom_entries=[BomEntry(item="Arcane Pedestal", count=1, stage="2b", category="thaumcraft")],
+            label="Arcane Pedestal",
+            details=["Block: Thaumcraft:blockStoneDevice:1", "Infusion Altar item pedestal"],
+            light=0,
+            occludes=False,
+            kind_data={"type": "functional", "kind": k},
+        )
+
+    if k == "tc_runic_matrix":
+        return TileEntityPlacement(
+            mc_name="Thaumcraft:blockStoneDevice",
+            meta=2,
+            te_id="",
+            stage="2b",
+            category="thaumcraft",
+            nbt={},
+            primitives=[
+                SubVoxelPrimitive("box", (0.12, 0.12, 0.12, 0.88, 0.88, 0.88), "tc_arcane_stone"),
+                SubVoxelPrimitive("box", (0.25, 0.25, 0.25, 0.75, 0.75, 0.75), "color_glowstone_purple"),
+            ],
+            bom_entries=[BomEntry(item="Runic Matrix", count=1, stage="2b", category="thaumcraft")],
+            label="Runic Matrix",
+            details=["Block: Thaumcraft:blockStoneDevice:2", "Infusion Altar core (activate with wand)"],
+            light=8,
+            occludes=False,
+            kind_data={"type": "functional", "kind": k},
+        )
+
+    if k == "tc_crucible":
+        return TileEntityPlacement(
+            mc_name="Thaumcraft:blockMetalDevice",
+            meta=0,
+            te_id="",
+            stage="2b",
+            category="thaumcraft",
+            nbt={},
+            primitives=[
+                SubVoxelPrimitive("box", (0.06, 0.00, 0.06, 0.94, 0.88, 0.94), "polished_blackstone"),
+                SubVoxelPrimitive("box", (0.14, 0.78, 0.14, 0.86, 0.90, 0.86), "color_glowstone_cyan"),
+            ],
+            bom_entries=[BomEntry(item="Crucible", count=1, stage="2b", category="thaumcraft")],
+            label="Crucible",
+            details=["Block: Thaumcraft:blockMetalDevice:0", "Thaumcraft Crucible / Thaumatorium base"],
+            light=4,
+            occludes=False,
+            kind_data={"type": "functional", "kind": k},
+        )
+
+    if k == "tc_alchemical_furnace":
+        return TileEntityPlacement(
+            mc_name="Thaumcraft:blockStoneDevice",
+            meta=0,
+            te_id="",
+            stage="2b",
+            category="thaumcraft",
+            nbt={},
+            primitives=[
+                SubVoxelPrimitive("box", (0.0, 0.0, 0.0, 1.0, 1.0, 1.0), "tc_arcane_stone"),
+                SubVoxelPrimitive("box", (0.20, 0.15, -0.01, 0.80, 0.70, 1.01), "color_glowstone_magenta"),
+            ],
+            bom_entries=[BomEntry(item="Alchemical Furnace", count=1, stage="2b", category="thaumcraft")],
+            label="Alchemical Furnace",
+            details=["Block: Thaumcraft:blockStoneDevice:0", "Core of Advanced Alchemical Furnace"],
+            light=8,
+            occludes=True,
+            kind_data={"type": "functional", "kind": k},
+        )
+
+    if k == "tc_alchemical_construct":
+        return TileEntityPlacement(
+            mc_name="Thaumcraft:blockMetalDevice",
+            meta=9,
+            te_id="",
+            stage="2b",
+            category="thaumcraft",
+            nbt={},
+            primitives=[
+                SubVoxelPrimitive("box", (0.02, 0.02, 0.02, 0.98, 0.98, 0.98), "chisel_nether_brass"),
+                SubVoxelPrimitive("box", (0.14, 0.14, 0.00, 0.86, 0.86, 1.00), "tc_arcane_brick"),
+            ],
+            bom_entries=[BomEntry(item="Alchemical Construct", count=1, stage="2b", category="thaumcraft")],
+            label="Alchemical Construct",
+            details=["Block: Thaumcraft:blockMetalDevice:9", "Forms Thaumatorium / Advanced Alchemical Furnace"],
+            light=0,
+            occludes=True,
+            kind_data={"type": "functional", "kind": k},
+        )
+
+    if k == "tc_alembic":
+        return TileEntityPlacement(
+            mc_name="Thaumcraft:blockMetalDevice",
+            meta=1,
+            te_id="",
+            stage="2b",
+            category="thaumcraft",
+            nbt={},
+            primitives=[
+                SubVoxelPrimitive("cyl", (0.16, 0.00, 0.16, 0.84, 0.82, 0.84), "chisel_nether_brass"),
+                SubVoxelPrimitive("cyl", (0.34, 0.82, 0.34, 0.66, 1.00, 0.66), "tc_arcane_stone"),
+            ],
+            bom_entries=[BomEntry(item="Arcane Alembic", count=1, stage="2b", category="thaumcraft")],
+            label="Arcane Alembic",
+            details=["Block: Thaumcraft:blockMetalDevice:1", "Essentia distillation alembic"],
+            light=0,
+            occludes=False,
+            kind_data={"type": "functional", "kind": k},
+        )
+
+    if k in ("tc_node_stabilizer", "tc_adv_node_stabilizer"):
+        m = 10 if k == "tc_adv_node_stabilizer" else 9
+        lbl = "Advanced Node Stabilizer" if m == 10 else "Node Stabilizer"
+        return TileEntityPlacement(
+            mc_name="Thaumcraft:blockStoneDevice",
+            meta=m,
+            te_id="",
+            stage="2b",
+            category="thaumcraft",
+            nbt={},
+            primitives=[
+                SubVoxelPrimitive("box", (0.06, 0.00, 0.06, 0.94, 0.32, 0.94), "tc_arcane_stone"),
+                SubVoxelPrimitive("cyl", (0.18, 0.32, 0.18, 0.82, 0.72, 0.82), "chisel_nether_brass"),
+            ],
+            bom_entries=[BomEntry(item=lbl, count=1, stage="2b", category="thaumcraft")],
+            label=lbl,
+            details=[f"Block: Thaumcraft:blockStoneDevice:{m}", "Energized Node containment base"],
+            light=0,
+            occludes=False,
+            kind_data={"type": "functional", "kind": k},
+        )
+
+    if k == "tc_node_transducer":
+        return TileEntityPlacement(
+            mc_name="Thaumcraft:blockStoneDevice",
+            meta=11,
+            te_id="",
+            stage="2b",
+            category="thaumcraft",
+            nbt={},
+            primitives=[
+                SubVoxelPrimitive("box", (0.10, 0.55, 0.10, 0.90, 1.00, 0.90), "tc_arcane_stone"),
+                SubVoxelPrimitive("cyl", (0.24, 0.25, 0.24, 0.76, 0.55, 0.76), "color_glowstone_magenta"),
+            ],
+            bom_entries=[BomEntry(item="Node Transducer", count=1, stage="2b", category="thaumcraft")],
+            label="Node Transducer",
+            details=["Block: Thaumcraft:blockStoneDevice:11", "Energizes Aura Node below"],
+            light=6,
+            occludes=False,
+            kind_data={"type": "functional", "kind": k},
+        )
+
+    if k == "tc_arcane_worktable":
+        return TileEntityPlacement(
+            mc_name="Thaumcraft:blockTable",
+            meta=15,
+            te_id="",
+            stage="2b",
+            category="thaumcraft",
+            nbt={},
+            primitives=[
+                SubVoxelPrimitive("box", (0.06, 0.00, 0.06, 0.94, 0.82, 0.94), "tc_greatwood_planks"),
+                SubVoxelPrimitive("box", (0.02, 0.82, 0.02, 0.98, 0.98, 0.98), "purple_stained_glass"),
+            ],
+            bom_entries=[BomEntry(item="Arcane Worktable", count=1, stage="2b", category="thaumcraft")],
+            label="Arcane Worktable",
+            details=["Block: Thaumcraft:blockTable:15", "Thaumcraft Arcane Crafting"],
+            light=0,
+            occludes=False,
+            kind_data={"type": "functional", "kind": k},
+        )
+
+    if k == "tc_research_table":
+        return TileEntityPlacement(
+            mc_name="Thaumcraft:blockTable",
+            meta=0,
+            te_id="",
+            stage="2b",
+            category="thaumcraft",
+            nbt={},
+            primitives=[
+                SubVoxelPrimitive("box", (0.08, 0.00, 0.08, 0.92, 0.84, 0.92), "tc_greatwood_planks"),
+                SubVoxelPrimitive("box", (0.02, 0.84, 0.02, 0.98, 0.96, 0.98), "oak_planks"),
+            ],
+            bom_entries=[BomEntry(item="Thaumcraft Table (Research Table)", count=1, stage="2b", category="thaumcraft")],
+            label="Thaumcraft Table",
+            details=["Block: Thaumcraft:blockTable:0", "Place 2 adjacent + Scribing Tools for Research Table"],
+            light=0,
+            occludes=False,
+            kind_data={"type": "functional", "kind": k},
+        )
+
+    if k == "tc_crystal_cluster":
+        cm = max(0, min(6, meta))
+        cname, calias = _CRYSTAL_NAMES[cm]
+        return TileEntityPlacement(
+            mc_name="Thaumcraft:blockCrystal",
+            meta=cm,
+            te_id="",
+            stage="2b",
+            category="thaumcraft",
+            nbt={},
+            primitives=[
+                SubVoxelPrimitive("box", (0.36, 0.00, 0.36, 0.64, 0.68, 0.64), calias),
+                SubVoxelPrimitive("box", (0.18, 0.00, 0.44, 0.42, 0.46, 0.68), calias),
+                SubVoxelPrimitive("box", (0.56, 0.00, 0.22, 0.80, 0.50, 0.46), calias),
+            ],
+            bom_entries=[BomEntry(item=cname, count=1, stage="2b", category="thaumcraft")],
+            label=cname,
+            details=[f"Block: Thaumcraft:blockCrystal:{cm}", "Real Thaumcraft 4 Infusion Stabilizer"],
+            light=8,
+            occludes=False,
+            kind_data={"type": "functional", "kind": k},
+        )
+
+    if k == "tc_tallow_candle":
+        cm = max(0, min(15, meta))
+        return TileEntityPlacement(
+            mc_name="Thaumcraft:blockCandle",
+            meta=cm,
+            te_id="",
+            stage="2b",
+            category="thaumcraft",
+            nbt={},
+            primitives=[
+                SubVoxelPrimitive("cyl", (0.40, 0.00, 0.40, 0.60, 0.54, 0.60), color_alias),
+                SubVoxelPrimitive("box", (0.46, 0.54, 0.46, 0.54, 0.68, 0.54), "color_glowstone_cyan"),
+            ],
+            bom_entries=[BomEntry(item="Tallow Candle", count=1, stage="2b", category="thaumcraft")],
+            label="Tallow Candle",
+            details=[f"Block: Thaumcraft:blockCandle:{cm}", "Real Thaumcraft 4 Infusion Stabilizer"],
+            light=12,
+            occludes=False,
+            kind_data={"type": "functional", "kind": k},
+        )
+
+    if k == "the_infusion_provider":
+        return TileEntityPlacement(
+            mc_name="thaumicenergistics:thaumicenergistics.block.infusion.provider",
+            meta=0,
+            te_id="",
+            stage="2b",
+            category="ae2",
+            nbt={},
+            primitives=[
+                SubVoxelPrimitive("box", (0.0, 0.0, 0.0, 1.0, 1.0, 1.0), "chisel_voidstone_brick"),
+                SubVoxelPrimitive("box", (0.14, 0.14, -0.01, 0.86, 0.86, 1.01), "color_glowstone_cyan"),
+                SubVoxelPrimitive("box", (-0.01, 0.14, 0.14, 1.01, 0.86, 0.86), "color_glowstone_purple"),
+            ],
+            bom_entries=[BomEntry(item="Infusion Provider (Thaumic Energistics)", count=1, stage="2b", category="ae2")],
+            label="Infusion Provider",
+            details=["Block: thaumicenergistics:thaumicenergistics.block.infusion.provider:0", "AE2 Essentia supply for Infusion Altar"],
+            light=6,
+            occludes=True,
+            kind_data={"type": "functional", "kind": k},
+        )
+
+    if k == "the_essentia_provider":
+        return TileEntityPlacement(
+            mc_name="thaumicenergistics:thaumicenergistics.block.essentia.provider",
+            meta=0,
+            te_id="",
+            stage="2b",
+            category="ae2",
+            nbt={},
+            primitives=[
+                SubVoxelPrimitive("box", (0.0, 0.0, 0.0, 1.0, 1.0, 1.0), "chisel_voidstone_brick"),
+                SubVoxelPrimitive("box", (0.18, 0.18, -0.01, 0.82, 0.82, 1.01), "color_glowstone_magenta"),
+            ],
+            bom_entries=[BomEntry(item="Essentia Provider (Thaumic Energistics)", count=1, stage="2b", category="ae2")],
+            label="Essentia Provider",
+            details=["Block: thaumicenergistics:thaumicenergistics.block.essentia.provider:0", "AE2 Essentia supply for Thaumatorium/Crucible"],
+            light=6,
+            occludes=True,
+            kind_data={"type": "functional", "kind": k},
+        )
+
+    if k == "ae2_me_drive":
+        return TileEntityPlacement(
+            mc_name="appliedenergistics2:tile.BlockDrive",
+            meta=0,
+            te_id="",
+            stage="2b",
+            category="ae2",
+            nbt={},
+            primitives=[
+                SubVoxelPrimitive("box", (0.0, 0.0, 0.0, 1.0, 1.0, 1.0), "deepslate_tiles"),
+                SubVoxelPrimitive("box", (0.14, 0.12, -0.01, 0.86, 0.88, 1.01), "chisel_futura_screen"),
+            ],
+            bom_entries=[BomEntry(item="ME Drive (AE2)", count=1, stage="2b", category="ae2")],
+            label="ME Drive",
+            details=["Block: appliedenergistics2:tile.BlockDrive:0", "Holds AE2 / Thaumic Energistics Essentia Storage Cells"],
+            light=4,
+            occludes=True,
+            kind_data={"type": "functional", "kind": k},
+        )
+
+    if k == "openblocks_elevator":
+        m = max(0, min(15, meta))
+        return TileEntityPlacement(
+            mc_name="OpenBlocks:elevator",
+            meta=m,
+            te_id="",
+            stage="2b",
+            category="openblocks",
+            nbt={},
+            primitives=[
+                SubVoxelPrimitive("box", (0.0, 0.0, 0.0, 1.0, 1.0, 1.0), "chisel_voidstone"),
+                SubVoxelPrimitive("box", (0.20, 0.98, 0.20, 0.80, 1.01, 0.80), "color_glowstone_purple"),
+            ],
+            bom_entries=[BomEntry(item="OpenBlocks Elevator (Purple)", count=1, stage="2b", category="openblocks")],
+            label="OpenBlocks Elevator",
+            details=[f"Block: OpenBlocks:elevator:{m}", "Instant vertical transit between Floor 1 and Undercroft"],
+            light=0,
+            occludes=True,
+            kind_data={"type": "functional", "kind": k},
+        )
+
+    raise ValueError(f"Unknown functional block kind: '{kind}'")
+
+
+# ---------------------------------------------------------------------------
 # Mirroring helper for any TileEntityPlacement
 # ---------------------------------------------------------------------------
 _ARCH_TURN_MIRROR_X = {0: 0, 2: 2, 1: 3, 3: 1}

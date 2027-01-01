@@ -24,6 +24,7 @@
       127
     ],
     "blocks": 2162,
+    "stage1_voxels": 2162,
     "tile_entities": 0,
     "bom": [
       {
@@ -95,6 +96,7 @@
       203
     ],
     "blocks": 13956,
+    "stage1_voxels": 13956,
     "tile_entities": 0,
     "bom": [
       {
@@ -145,6 +147,7 @@
       201
     ],
     "blocks": 6003,
+    "stage1_voxels": 6003,
     "tile_entities": 0,
     "bom": [
       {
@@ -195,6 +198,7 @@
       187
     ],
     "blocks": 6345,
+    "stage1_voxels": 6345,
     "tile_entities": 0,
     "bom": [
       {
@@ -245,6 +249,7 @@
       176
     ],
     "blocks": 5716,
+    "stage1_voxels": 5716,
     "tile_entities": 0,
     "bom": [
       {
@@ -316,6 +321,7 @@
       166
     ],
     "blocks": 1618,
+    "stage1_voxels": 1618,
     "tile_entities": 0,
     "bom": [
       {
@@ -387,6 +393,7 @@
       203
     ],
     "blocks": 15984,
+    "stage1_voxels": 15984,
     "tile_entities": 0,
     "bom": [
       {
@@ -486,6 +493,7 @@
       127
     ],
     "blocks": 717,
+    "stage1_voxels": 717,
     "tile_entities": 0,
     "bom": [
       {
@@ -536,6 +544,7 @@
       175
     ],
     "blocks": 4389,
+    "stage1_voxels": 4389,
     "tile_entities": 0,
     "bom": [
       {
@@ -614,6 +623,7 @@
       127
     ],
     "blocks": 181,
+    "stage1_voxels": 181,
     "tile_entities": 0,
     "bom": [
       {
@@ -712,14 +722,15 @@
       142,
       201
     ],
-    "blocks": 2130,
+    "blocks": 2078,
+    "stage1_voxels": 2078,
     "tile_entities": 0,
     "bom": [
       {
         "item": "Arcane Stone",
-        "count": 706,
-        "stacks": 11,
-        "remainder": 2,
+        "count": 694,
+        "stacks": 10,
+        "remainder": 54,
         "stage": "1"
       },
       {
@@ -751,24 +762,24 @@
         "stage": "1"
       },
       {
-        "item": "Arcane Stone Brick",
-        "count": 62,
+        "item": "Greatwood Planks",
+        "count": 53,
         "stacks": 0,
-        "remainder": 62,
+        "remainder": 53,
         "stage": "1"
       },
       {
-        "item": "Greatwood Planks",
-        "count": 55,
+        "item": "Arcane Stone Brick",
+        "count": 47,
         "stacks": 0,
-        "remainder": 55,
+        "remainder": 47,
         "stage": "1"
       },
       {
         "item": "Deepslate Brick Slab",
-        "count": 39,
+        "count": 40,
         "stacks": 0,
-        "remainder": 39,
+        "remainder": 40,
         "stage": "1"
       },
       {
@@ -776,13 +787,6 @@
         "count": 30,
         "stacks": 0,
         "remainder": 30,
-        "stage": "1"
-      },
-      {
-        "item": "Arcane Stone Slab",
-        "count": 20,
-        "stacks": 0,
-        "remainder": 20,
         "stage": "1"
       },
       {
@@ -800,24 +804,10 @@
         "stage": "1"
       },
       {
-        "item": "Chisel Nether Brass",
-        "count": 3,
-        "stacks": 0,
-        "remainder": 3,
-        "stage": "1"
-      },
-      {
         "item": "Tuff Wall",
         "count": 2,
         "stacks": 0,
         "remainder": 2,
-        "stage": "1"
-      },
-      {
-        "item": "Crafting Table",
-        "count": 1,
-        "stacks": 0,
-        "remainder": 1,
         "stage": "1"
       },
       {
@@ -853,16 +843,10 @@
       148,
       179
     ],
-    "blocks": 917,
+    "blocks": 796,
+    "stage1_voxels": 796,
     "tile_entities": 0,
     "bom": [
-      {
-        "item": "Block of Amethyst",
-        "count": 135,
-        "stacks": 2,
-        "remainder": 7,
-        "stage": "1"
-      },
       {
         "item": "Colored Glowstone (Purple)",
         "count": 112,
@@ -878,10 +862,10 @@
         "stage": "1"
       },
       {
-        "item": "Colored Glowstone (Cyan)",
-        "count": 72,
+        "item": "Block of Amethyst",
+        "count": 83,
         "stacks": 1,
-        "remainder": 8,
+        "remainder": 19,
         "stage": "1"
       },
       {
@@ -899,6 +883,13 @@
         "stage": "1"
       },
       {
+        "item": "Colored Glowstone (Cyan)",
+        "count": 67,
+        "stacks": 1,
+        "remainder": 3,
+        "stage": "1"
+      },
+      {
         "item": "Colored Glowstone (Blue)",
         "count": 56,
         "stacks": 0,
@@ -907,37 +898,16 @@
       },
       {
         "item": "Runic Voidstone (Cyan)",
-        "count": 37,
+        "count": 35,
         "stacks": 0,
-        "remainder": 37,
-        "stage": "1"
-      },
-      {
-        "item": "Cyan Stained Glass",
-        "count": 32,
-        "stacks": 0,
-        "remainder": 32,
-        "stage": "1"
-      },
-      {
-        "item": "Purple Stained Glass",
-        "count": 31,
-        "stacks": 0,
-        "remainder": 31,
+        "remainder": 35,
         "stage": "1"
       },
       {
         "item": "Colored Glowstone (Magenta)",
-        "count": 29,
+        "count": 28,
         "stacks": 0,
-        "remainder": 29,
-        "stage": "1"
-      },
-      {
-        "item": "Light Blue Stained Glass",
-        "count": 25,
-        "stacks": 0,
-        "remainder": 25,
+        "remainder": 28,
         "stage": "1"
       },
       {
@@ -969,10 +939,17 @@
         "stage": "1"
       },
       {
-        "item": "Magenta Stained Glass",
-        "count": 20,
+        "item": "Cyan Stained Glass",
+        "count": 17,
         "stacks": 0,
-        "remainder": 20,
+        "remainder": 17,
+        "stage": "1"
+      },
+      {
+        "item": "Purple Stained Glass",
+        "count": 17,
+        "stacks": 0,
+        "remainder": 17,
         "stage": "1"
       },
       {
@@ -980,6 +957,13 @@
         "count": 17,
         "stacks": 0,
         "remainder": 17,
+        "stage": "1"
+      },
+      {
+        "item": "Light Blue Stained Glass",
+        "count": 12,
+        "stacks": 0,
+        "remainder": 12,
         "stage": "1"
       },
       {
@@ -997,10 +981,10 @@
         "stage": "1"
       },
       {
-        "item": "chisel:futura:4",
-        "count": 7,
+        "item": "Magenta Stained Glass",
+        "count": 8,
         "stacks": 0,
-        "remainder": 7,
+        "remainder": 8,
         "stage": "1"
       },
       {
@@ -1036,7 +1020,8 @@
       136,
       170
     ],
-    "blocks": 0,
+    "blocks": 528,
+    "stage1_voxels": 0,
     "tile_entities": 528,
     "bom": [
       {
@@ -1108,6 +1093,183 @@
         "stacks": 0,
         "remainder": 12,
         "stage": "2a"
+      }
+    ]
+  },
+  {
+    "id": "stage10_thaumcraft_functional",
+    "title": "Stage 10 \u2014 Stage 2B Real Functional Thaumcraft, AE2 & OpenBlocks (manual placement)",
+    "file": "stage10_thaumcraft_functional.schematic",
+    "origin": [
+      108,
+      65,
+      145
+    ],
+    "size": [
+      25,
+      63,
+      21
+    ],
+    "world_min": [
+      108,
+      65,
+      145
+    ],
+    "world_max": [
+      132,
+      127,
+      165
+    ],
+    "blocks": 155,
+    "stage1_voxels": 0,
+    "tile_entities": 155,
+    "bom": [
+      {
+        "item": "Warded Jar",
+        "count": 53,
+        "stacks": 0,
+        "remainder": 53,
+        "stage": "2b"
+      },
+      {
+        "item": "Tallow Candle",
+        "count": 30,
+        "stacks": 0,
+        "remainder": 30,
+        "stage": "2b"
+      },
+      {
+        "item": "Arcane Pedestal",
+        "count": 17,
+        "stacks": 0,
+        "remainder": 17,
+        "stage": "2b"
+      },
+      {
+        "item": "Alchemical Construct",
+        "count": 10,
+        "stacks": 0,
+        "remainder": 10,
+        "stage": "2b"
+      },
+      {
+        "item": "Earth Crystal Cluster",
+        "count": 6,
+        "stacks": 0,
+        "remainder": 6,
+        "stage": "2b"
+      },
+      {
+        "item": "Mixed Crystal Cluster",
+        "count": 6,
+        "stacks": 0,
+        "remainder": 6,
+        "stage": "2b"
+      },
+      {
+        "item": "Arcane Alembic",
+        "count": 4,
+        "stacks": 0,
+        "remainder": 4,
+        "stage": "2b"
+      },
+      {
+        "item": "Fire Crystal Cluster",
+        "count": 4,
+        "stacks": 0,
+        "remainder": 4,
+        "stage": "2b"
+      },
+      {
+        "item": "Infusion Provider (Thaumic Energistics)",
+        "count": 4,
+        "stacks": 0,
+        "remainder": 4,
+        "stage": "2b"
+      },
+      {
+        "item": "Essentia Provider (Thaumic Energistics)",
+        "count": 3,
+        "stacks": 0,
+        "remainder": 3,
+        "stage": "2b"
+      },
+      {
+        "item": "ME Drive (AE2)",
+        "count": 3,
+        "stacks": 0,
+        "remainder": 3,
+        "stage": "2b"
+      },
+      {
+        "item": "Air Crystal Cluster",
+        "count": 2,
+        "stacks": 0,
+        "remainder": 2,
+        "stage": "2b"
+      },
+      {
+        "item": "Entropy Crystal Cluster",
+        "count": 2,
+        "stacks": 0,
+        "remainder": 2,
+        "stage": "2b"
+      },
+      {
+        "item": "OpenBlocks Elevator (Purple)",
+        "count": 2,
+        "stacks": 0,
+        "remainder": 2,
+        "stage": "2b"
+      },
+      {
+        "item": "Order Crystal Cluster",
+        "count": 2,
+        "stacks": 0,
+        "remainder": 2,
+        "stage": "2b"
+      },
+      {
+        "item": "Thaumcraft Table (Research Table)",
+        "count": 2,
+        "stacks": 0,
+        "remainder": 2,
+        "stage": "2b"
+      },
+      {
+        "item": "Advanced Node Stabilizer",
+        "count": 1,
+        "stacks": 0,
+        "remainder": 1,
+        "stage": "2b"
+      },
+      {
+        "item": "Arcane Worktable",
+        "count": 1,
+        "stacks": 0,
+        "remainder": 1,
+        "stage": "2b"
+      },
+      {
+        "item": "Crucible",
+        "count": 1,
+        "stacks": 0,
+        "remainder": 1,
+        "stage": "2b"
+      },
+      {
+        "item": "Node Transducer",
+        "count": 1,
+        "stacks": 0,
+        "remainder": 1,
+        "stage": "2b"
+      },
+      {
+        "item": "Runic Matrix",
+        "count": 1,
+        "stacks": 0,
+        "remainder": 1,
+        "stage": "2b"
       }
     ]
   }

@@ -709,7 +709,13 @@ def _add_interior_stairs(b: Build) -> None:
 
 
 def add_interior_details(b: Build) -> Build:
-    """Overlay separable Thaumcraft interior room sketches onto the Grand F2 shell + stairs."""
+    """Overlay separable Thaumcraft 4 & AE2 interior furnishings onto the Grand F2 shell + stairs.
+
+    Architectural furniture (dais, Greatwood shelves, bookshelves, altar pillars, lanterns) lives in
+    Stage 1; all real functional Thaumcraft/AE2 blocks live in Stage 2B so they paste as working
+    blocks in Creative preview worlds, render with 3D sub-voxel models in Three.js, and export cleanly
+    to a dedicated manual placement stage for survival.
+    """
     b.name = "Grand F2 2B Patterned Arcane — Furnished Thaumcraft Interior"
 
     # ------------------------------------------------------------------
@@ -719,13 +725,15 @@ def add_interior_details(b: Build) -> Build:
         for z in range(-3, 4):
             if abs(x) + abs(z) <= 4:
                 b.set(x, Y1_BOT, z, "chiseled_blackstone" if (abs(x) == 3 or abs(z) == 3) else "tc_arcane_stone")
-    b.set(0, Y1_BOT + 1, 0, "chisel_nether_brass")
-    b.set(0, Y1_BOT + 2, 0, "color_glowstone_cyan")
+    # Real Thaumatorium multiblock (Crucible + 2 Alchemical Constructs) on the center dais (Stage 2B)
+    b.functional_block(0, Y1_BOT + 1, 0, "tc_crucible")
+    b.functional_block(0, Y1_BOT + 2, 0, "tc_alchemical_construct")
+    b.functional_block(0, Y1_BOT + 3, 0, "tc_alchemical_construct")
     for dx, dz in ((2, 0), (-2, 0), (0, 2), (0, -2)):
         b.set(dx, Y1_BOT + 1, dz, "tc_amber_brick")
         b.set(dx, Y1_BOT + 2, dz, "soul_lantern" if dx != 0 else "lantern")
 
-    # 4-tier Greatwood Essentia Jar Galleries along SE & SW diagonal walls (28 jars per bay = 56 total!)
+    # 4-tier Greatwood Essentia Jar Galleries along SE & SW diagonal walls (28 real Warded Jars per bay = 56 total!)
     jar_colors = ["cyan_stained_glass", "purple_stained_glass", "magenta_stained_glass", "light_blue_stained_glass"]
     for idx, (sx, sz) in enumerate(((1, 1), (-1, 1))):
         for k in range(-3, 4):
@@ -733,27 +741,41 @@ def add_interior_details(b: Build) -> Build:
             az = 18 - ax
             x, z = sx * ax, sz * az
             if b.get(x, Y1_BOT, z) is None:
-                # 4 vertical tiers of jars (y+1, y+3, y+5, y+7) separated by Greatwood shelves
+                # 4 vertical tiers of real Warded Jars (Stage 2B) separated by Greatwood shelves (Stage 1)
                 for tier in range(4):
                     b.set(x, Y1_BOT + tier * 2, z, "tc_greatwood_planks")
-                    b.set(x, Y1_BOT + tier * 2 + 1, z, jar_colors[(idx + k + tier) % len(jar_colors)])
+                    b.functional_block(
+                        x, Y1_BOT + tier * 2 + 1, z, "tc_warded_jar",
+                        color_alias=jar_colors[(idx + k + tier) % len(jar_colors)],
+                    )
                 b.set(x, Y1_BOT + 8, z, "deepslate_brick_slab_top")
         b.set(sx * 8, Y1_BOT, sz * 8, "lantern")
 
-    # South-East inner alcove (x=5..7, z=11..13): Advanced Alchemical Furnace 3x3x3 multiblock mockup
+    # South-East inner alcove (x=5..7, z=11..13): Real Advanced Alchemical Furnace (3x3x3, Stage 2B + Arcane Stone corners)
     for x in range(5, 8):
         for z in range(11, 14):
             if b.get(x, Y1_BOT, z) is None:
-                b.set(x, Y1_BOT, z, "tc_arcane_stone")
-                b.set(x, Y1_BOT + 1, z, "chisel_nether_brass" if (x == 6 and z == 11) else "tc_arcane_brick")
-                b.set(x, Y1_BOT + 2, z, "color_glowstone_magenta" if (x == 6 and z == 12) else "tc_arcane_stone")
+                is_corner = (x in (5, 7) and z in (11, 13))
+                is_center = (x == 6 and z == 12)
+                if is_center:
+                    b.functional_block(x, Y1_BOT, z, "tc_alchemical_furnace")
+                    b.functional_block(x, Y1_BOT + 1, z, "tc_alchemical_construct")
+                    b.functional_block(x, Y1_BOT + 2, z, "tc_alembic")
+                elif is_corner:
+                    b.set(x, Y1_BOT, z, "tc_arcane_stone")
+                    b.set(x, Y1_BOT + 1, z, "tc_arcane_brick")
+                    b.set(x, Y1_BOT + 2, z, "tc_arcane_stone")
+                else:
+                    b.functional_block(x, Y1_BOT, z, "tc_alchemical_construct")
+                    b.functional_block(x, Y1_BOT + 1, z, "tc_alchemical_construct")
+                    b.functional_block(x, Y1_BOT + 2, z, "tc_alembic")
     b.set(6, Y1_BOT + 3, 12, "soul_lantern")
 
-    # South-West inner alcove (x=-7..-5, z=11..12): Thaumic Energistics AE2 Essentia Drives & Terminal bank
+    # South-West inner alcove (x=-7..-5, z=12): Real AE2 ME Drives & Thaumic Energistics Essentia Providers (Stage 2B)
     for x in range(-7, -4):
         b.set(x, Y1_BOT, 12, "deepslate_tiles")
-        b.set(x, Y1_BOT + 1, 12, "chisel:futura:4" if x == -6 else "chisel:voidstoneRunic:9")
-        b.set(x, Y1_BOT + 2, 12, "chisel:futura:4")
+        b.functional_block(x, Y1_BOT + 1, 12, "ae2_me_drive")
+        b.functional_block(x, Y1_BOT + 2, 12, "the_essentia_provider")
         b.set(x, Y1_BOT + 3, 12, "deepslate_brick_slab_top")
     b.set(-6, Y1_BOT + 4, 12, "lantern")
 
@@ -764,11 +786,10 @@ def add_interior_details(b: Build) -> Build:
     for dx, dz in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
         b.pillar(dx, dz, Y2_BOT + 1, Y2_BOT + 4, "blackstone_wall")
         b.set(dx, Y2_BOT + 5, dz, "soul_lantern")
-    b.set(0, Y2_BOT + 1, 0, "chisel_nether_brass")
-    b.set(0, Y2_BOT + 2, 0, "color_glowstone_magenta")
-    b.set(0, Y2_BOT + 3, 0, "cyan_stained_glass")
+    # Real Advanced Node Stabilizer (y+1) + open Aura Node cell (y+2) + Node Transducer (y+3)
+    b.functional_block(0, Y2_BOT + 1, 0, "tc_adv_node_stabilizer")
+    b.functional_block(0, Y2_BOT + 3, 0, "tc_node_transducer")
     b.fill(-1, Y2_BOT + 4, -1, 1, Y2_BOT + 4, 1, "deepslate_brick_slab_top")
-    b.set(0, Y2_BOT + 4, 0, "chisel:futura:4")
 
     for sx, sz in ((-1, -1), (-1, 1)):
         for k in range(-2, 3):
@@ -785,17 +806,19 @@ def add_interior_details(b: Build) -> Build:
                 b.fill(x, Y2_BOT, z, x, Y2_BOT + 4, z, "bookshelf")
                 b.set(x, Y2_BOT + 5, z, "deepslate_brick_slab_top")
 
-    b.set(-5, Y2_BOT, -1, "tc_greatwood_planks")
-    b.set(-5, Y2_BOT, 0, "crafting_table")
-    b.set(-5, Y2_BOT, 1, "tc_greatwood_planks")
+    # Real Arcane Worktable + 2-block Research Table base (Stage 2B) + Spruce chair (Stage 1)
+    b.functional_block(-5, Y2_BOT, -1, "tc_arcane_worktable")
+    b.functional_block(-5, Y2_BOT, 0, "tc_research_table")
+    b.functional_block(-5, Y2_BOT, 1, "tc_research_table")
     b.set(-5, Y2_BOT + 1, -1, "lantern")
     b.place_stair(-4, Y2_BOT, 0, "spruce", "w")
 
     # ------------------------------------------------------------------
-    # 3. HIDDEN STABILIZER VAULT — Point-Symmetric Stabilizer Grid Markers
+    # 3. HIDDEN STABILIZER VAULT — Real Point-Symmetric Crystal Clusters & Tallow Candles (Stage 2B)
     # ------------------------------------------------------------------
     # Strictly point-symmetric around (0, 0) for Thaumcraft 4 Infusion Altar stability,
     # while leaving the South vault doorway (z>=4, x in -2..0) and Flight 2 clearance unobstructed.
+    candle_colors = [(10, "purple_stained_glass"), (9, "cyan_stained_glass"), (11, "blue_stained_glass")]
     for x in range(-6, 7):
         for z in range(-6, 7):
             if abs(x) <= 1 and abs(z) <= 1:
@@ -806,14 +829,23 @@ def add_interior_details(b: Build) -> Build:
                 continue
             if (x in (1, 2) and z in (6, 7)) or (x in (-1, -2) and z in (-6, -7)):
                 continue
-            b.set(x, Y_VAULT_BOT, z, "amethyst_block")
+            # Point-symmetric mix of real Crystal Clusters & Tallow Candles (symmetric under (x,z) -> (-x,-z))
+            sym_idx = (abs(x) * 3 + abs(z) * 5)
+            if (abs(x) + abs(z)) % 4 == 2:
+                b.functional_block(x, Y_VAULT_BOT, z, "tc_crystal_cluster", meta=sym_idx % 7)
+            else:
+                cm, calias = candle_colors[sym_idx % len(candle_colors)]
+                b.functional_block(x, Y_VAULT_BOT, z, "tc_tallow_candle", meta=cm, color_alias=calias)
 
     # ------------------------------------------------------------------
-    # 4. FLOOR 3 — Grand 16-Pedestal Octagonal Infusion Altar Arena
+    # 4. FLOOR 3 — Grand 16-Pedestal Octagonal Infusion Altar Arena (Real Stage 2B Altar)
     # ------------------------------------------------------------------
     for dx, dz in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
-        b.pillar(dx, dz, Y3_BOT, Y3_BOT + 1, "tc_arcane_stone")
-        b.set(dx, Y3_BOT + 2, dz, "tc_arcane_slab")
+        b.set(dx, Y3_BOT, dz, "tc_arcane_stone")
+        b.set(dx, Y3_BOT + 1, dz, "tc_arcane_brick")
+    # Center Pedestal + Floating Runic Matrix directly over the Purple->Cyan Beacon Beam!
+    b.functional_block(0, Y3_BOT, 0, "tc_arcane_pedestal")
+    b.functional_block(0, Y3_BOT + 2, 0, "tc_runic_matrix")
 
     pedestals = [
         (0, -4), (0, 4), (-4, 0), (4, 0),
@@ -824,14 +856,13 @@ def add_interior_details(b: Build) -> Build:
     for px, pz in pedestals:
         if b.get(px, Y3_BOT, pz) is not None:
             continue
-        b.set(px, Y3_BOT, pz, "tc_arcane_brick")
-        b.set(px, Y3_BOT + 1, pz, "tc_arcane_slab")
+        b.functional_block(px, Y3_BOT, pz, "tc_arcane_pedestal")
 
-    # 4 Corner Essentia Mirror / AE2 Infusion Provider Plinths (Runic Voidstone + Colored Glowstone + Soul Lantern)
+    # 4 Corner Real Thaumic Energistics Infusion Provider Plinths
     for dx, dz in ((-5, -5), (5, -5), (-5, 5), (5, 5)):
         if b.get(dx, Y3_BOT, dz) is None:
             b.set(dx, Y3_BOT, dz, "chisel:voidstoneRunic:9")
-            b.set(dx, Y3_BOT + 1, dz, "color_glowstone_cyan")
+            b.functional_block(dx, Y3_BOT + 1, dz, "the_infusion_provider")
             b.set(dx, Y3_BOT + 2, dz, "soul_lantern")
 
     return b

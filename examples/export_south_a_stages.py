@@ -195,6 +195,7 @@ STAGE_ORDER: List[Tuple[str, str]] = [
     ("stage7b_spire_tower_trim", "Stage 7B — Spire & Tower Trim, Arcane Stone, Snow & Woodwork"),
     ("stage8_arcane_lights_and_glass", "Stage 8 — Arcane Glowstone, Stained Glass, Amethyst, Runes, Lanterns & Beacon"),
     ("stage9_microblocks", "Stage 9 — Stage 2A Forge Microblocks Polish (528 parts, hand-placed)"),
+    ("stage10_thaumcraft_functional", "Stage 10 — Stage 2B Real Functional Thaumcraft, AE2 & OpenBlocks (manual placement)"),
 ]
 
 
@@ -205,10 +206,15 @@ def main() -> None:
         type=Path,
         default=REPO_ROOT / "designs" / "south_a_thaumcraft_citadel" / "schematics" / "stages",
     )
+    ap.add_argument(
+        "--refresh-bundle",
+        action="store_true",
+        help="Also refresh top-level designs/south_a_thaumcraft_citadel schematics & BOMs.",
+    )
     args = ap.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
-    combo, _ = build_south_a_citadel_inworld(furnished=True, microblocks=True)
+    combo, origin = build_south_a_citadel_inworld(furnished=True, microblocks=True)
 
     # Exact set of bridge voxel coordinates
     bridge_only = Build("bridge_only")
@@ -224,7 +230,12 @@ def main() -> None:
         stage_builds[stage_key].voxels[(x, y, z)] = alias
 
     for (x, y, z), te in combo.tile_entities.items():
-        stage_builds["stage9_microblocks"].tile_entities[(x, y, z)] = te
+        if te.stage == "2a":
+            stage_builds["stage9_microblocks"].tile_entities[(x, y, z)] = te
+        elif te.stage == "2b":
+            stage_builds["stage10_thaumcraft_functional"].tile_entities[(x, y, z)] = te
+        else:
+            raise ValueError(f"Unexpected TE stage '{te.stage}' at {(x, y, z)}")
 
     # Verify exact 100% disjoint partition
     total_voxels = sum(len(sb.voxels) for sb in stage_builds.values())
@@ -236,7 +247,7 @@ def main() -> None:
     for key, title in STAGE_ORDER:
         sb = stage_builds[key]
         (min_x, min_y, min_z), (max_x, max_y, max_z) = sb.bounds()
-        origin = [SITE_X + min_x, WORLD_ORIGIN_Y + min_y, SITE_Z + min_z]
+        st_origin = [SITE_X + min_x, WORLD_ORIGIN_Y + min_y, SITE_Z + min_z]
         dims = [max_x - min_x + 1, max_y - min_y + 1, max_z - min_z + 1]
         out_path = args.out_dir / f"{key}.schematic"
         sb.export_schematic(out_path)
@@ -245,24 +256,39 @@ def main() -> None:
             "id": key,
             "title": title,
             "file": f"{key}.schematic",
-            "origin": origin,
+            "origin": st_origin,
             "size": dims,
-            "world_min": origin,
+            "world_min": st_origin,
             "world_max": [SITE_X + max_x, WORLD_ORIGIN_Y + max_y, SITE_Z + max_z],
-            "blocks": len(sb.voxels),
+            "blocks": len(sb.voxels) if sb.voxels else len(sb.tile_entities),
+            "stage1_voxels": len(sb.voxels),
             "tile_entities": len(sb.tile_entities),
             "bom": bom,
         }
         manifest.append(entry)
         print(
-            f"{key:32s} | origin={str(tuple(origin)):16s} | size={str(tuple(dims)):15s} | "
-            f"blocks={len(sb.voxels):6d} | tes={len(sb.tile_entities):3d}"
+            f"{key:32s} | origin={str(tuple(st_origin)):16s} | size={str(tuple(dims)):15s} | "
+            f"voxels={len(sb.voxels):6d} | tes={len(sb.tile_entities):3d}"
         )
 
     manifest_path = args.out_dir / "stages_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    print(f"\nVerified 100% partition: {total_voxels} Stage 1 blocks + {total_tes} microblocks.")
+    n_2a = len(stage_builds["stage9_microblocks"].tile_entities)
+    n_2b = len(stage_builds["stage10_thaumcraft_functional"].tile_entities)
+    print(f"\nVerified 100% partition: {total_voxels} Stage 1 blocks + {n_2a} Stage 2A microblocks + {n_2b} Stage 2B functional blocks.")
     print(f"Wrote {len(manifest)} schematics + {manifest_path}")
+
+    if args.refresh_bundle:
+        bundle_root = REPO_ROOT / "designs" / "south_a_thaumcraft_citadel"
+        schem_dir = bundle_root / "schematics"
+        combo.export_schematic(schem_dir / "south_a_v2_full.schematic", stage="all")
+        combo.export_schematic(schem_dir / "south_a_v2_stage1_shell.schematic", stage="1")
+        combo.export_schematic(schem_dir / "south_a_v2_stage2_microblocks.schematic", stage="2a")
+        combo.export_schematic(schem_dir / "south_a_v2_stage2b_functional.schematic", stage="2b")
+        (bundle_root / "bom_full_spire_bridge_tower.json").write_text(
+            json.dumps(combo.bom("all"), indent=2), encoding="utf-8"
+        )
+        print(f"Refreshed top-level bundle schematics & BOM in {bundle_root}")
 
 
 if __name__ == "__main__":

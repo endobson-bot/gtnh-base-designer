@@ -28,6 +28,7 @@ from mc_complex import (
     make_arch_shape_placement,
     make_carpenter_slope_placement,
     make_enderio_painted_placement,
+    make_functional_block_placement,
     make_generic_te_placement,
     make_multipart_placement,
     mirror_te_placement,
@@ -390,6 +391,19 @@ class Build:
                 label=label, details=details, stage=stage, category=category, light=light, occludes=occludes,
             ),
         )
+
+    def functional_block(
+        self,
+        x: int,
+        y: int,
+        z: int,
+        kind: str,
+        *,
+        meta: int = 0,
+        color_alias: str = "cyan_stained_glass",
+    ) -> None:
+        """Place a real GTNH 2.9.2 Stage 2B functional block (Thaumcraft, AE2, OpenBlocks, etc.)."""
+        self._set_te(x, y, z, make_functional_block_placement(kind, meta=meta, color_alias=color_alias))
 
     def add_entity(
         self, entity_id: str, pos: Tuple[float, float, float], nbt: Dict[str, Any], label: str, *, bom_item: Optional[str] = None
@@ -951,16 +965,19 @@ class Build:
                 placed_blocks += 1
 
         exported_tes: List[Dict[str, Any]] = []
-        if stage in ("all", "2", "stage2", "2a", "stage2a", "schematica_safe"):
+        if stage in ("all", "2", "stage2", "2a", "stage2a", "2b", "stage2b", "schematica_safe"):
             for (x, y, z), te in sorted(self.tile_entities.items()):
                 if stage in ("2a", "stage2a", "schematica_safe") and te.stage != "2a":
+                    continue
+                if stage in ("2b", "stage2b") and te.stage != "2b":
                     continue
                 local_id = alloc_id(te.mc_name)
                 lx, ly, lz = x - min_x, y - min_y, z - min_z
                 idx = lx + (ly * length + lz) * width
                 block_ids[idx] = local_id
                 metadata[idx] = te.meta
-                exported_tes.append(te.to_schematic_nbt(lx, ly, lz))
+                if te.te_id:
+                    exported_tes.append(te.to_schematic_nbt(lx, ly, lz))
                 placed_blocks += 1
 
         exported_ents: List[Dict[str, Any]] = []

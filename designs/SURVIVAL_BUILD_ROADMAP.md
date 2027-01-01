@@ -8,7 +8,7 @@ A survival construction plan for **Part I: South A Thaumcraft Wizard's Tower** (
 
 ## Stage-Sliced Schematics Quick Reference (Part I)
 
-All 13 files in [`south_a_thaumcraft_citadel/schematics/stages/`](south_a_thaumcraft_citadel/schematics/stages/) form a verified **100% disjoint partition** (`60,118` Stage 1 blocks + `528` Stage 2A microblocks) — see [`stages_manifest.json`](south_a_thaumcraft_citadel/schematics/stages/stages_manifest.json) for full per-stage BOMs.
+All 14 files in [`south_a_thaumcraft_citadel/schematics/stages/`](south_a_thaumcraft_citadel/schematics/stages/) form a verified **100% disjoint partition** (`59,945` Stage 1 architectural blocks + `528` Stage 2A microblocks + `155` Stage 2B real functional Thaumcraft/AE2/OpenBlocks blocks) — see [`stages_manifest.json`](south_a_thaumcraft_citadel/schematics/stages/stages_manifest.json) for full per-stage BOMs.
 
 | Done | Stage Schematic | Schematica Origin `(X, Y, Z)` | Box Size `(W × H × L)` | Blocks |
 | :---: | :--- | :--- | :--- | ---: |
@@ -21,13 +21,13 @@ All 13 files in [`south_a_thaumcraft_citadel/schematics/stages/`](south_a_thaumc
 | [ ] | [`stage4_spire_strata_fill.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage4_spire_strata_fill.schematic) | **`(68, 55, 104)`** | `104 × 33 × 100` | 15,984 |
 | [ ] | [`stage5a_bridge_stone_fill.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage5a_bridge_stone_fill.schematic) | **`(116, 64, 72)`** | `9 × 24 × 56` | 717 |
 | [ ] | [`stage5b_tower_stone_fill.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage5b_tower_stone_fill.schematic) | **`(95, 64, 129)`** | `49 × 82 × 47` | 4,389 |
-| [ ] | *(Stage 6 — Functional Thaumcraft & AE2 Move-In)* | — | — | — |
 | [ ] | [`stage7a_bridge_accents.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage7a_bridge_accents.schematic) | **`(116, 65, 76)`** | `9 × 25 × 52` | 181 |
-| [ ] | [`stage7b_spire_tower_trim.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage7b_spire_tower_trim.schematic) | **`(69, 65, 111)`** | `102 × 78 × 91` | 2,130 |
-| [ ] | [`stage8_arcane_lights_and_glass.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage8_arcane_lights_and_glass.schematic) | **`(96, 65, 128)`** | `49 × 84 × 52` | 917 |
+| [ ] | [`stage7b_spire_tower_trim.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage7b_spire_tower_trim.schematic) | **`(69, 65, 111)`** | `102 × 78 × 91` | 2,078 |
+| [ ] | [`stage8_arcane_lights_and_glass.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage8_arcane_lights_and_glass.schematic) | **`(96, 65, 128)`** | `49 × 84 × 52` | 796 |
 | [ ] | [`stage9_microblocks.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage9_microblocks.schematic) | **`(102, 92, 134)`** | `37 × 45 × 37` | 528 parts |
+| [ ] | [`stage10_thaumcraft_functional.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage10_thaumcraft_functional.schematic) | **`(108, 65, 145)`** | `25 × 63 × 21` | 155 blocks |
 
-> **Tip:** In **Mod Options → Schematica → Config → Render**, setting **`Highlight Air = false`** also hides the purple overlay on untouched lake ice inside the spire's bounding box while keeping blue/red block highlights active.
+> **Tip:** In **Mod Options → Schematica → Config → Render**, setting **`Highlight Air = false`** also hides the purple overlay on untouched lake ice inside the spire's bounding box while keeping blue/red block highlights active. Stage 10 can be placed anytime after Stage 5B (or saved for last after microblocks).
 
 ---
 
@@ -113,20 +113,29 @@ flowchart TD
 
 ---
 
-### Act C — Trim, Arcane Accents & Final Polish
-*Goal: Layer on all specialty stonework, glowing arcane colors, permanent lighting, snow, and microblocks.*
+### Act C — Trim, Arcane Accents & Final Manual Stages
+*Goal: Layer on all specialty stonework, glowing arcane colors, permanent lighting, snow, microblocks, and finally the real functional Thaumcraft/AE2/OpenBlocks blocks.*
 
-#### Stage 7 — Architectural Trim, Arcane Stonework & Snow (`2,311` blocks)
+#### Stage 7 — Architectural Trim, Arcane Stonework & Snow (`2,259` blocks)
 - [ ] **7A. Bridge Trim & Accents (`181` blocks):** `stage7a_bridge_accents.schematic` at **`(116, 65, 76)`** (`9 × 25 × 52`) — Bridge `Blackstone Wall`, `Arcane Stone`, `Chiseled Blackstone`, `Crying Obsidian`, `Runic Voidstone`, and `Lanterns`.
-- [ ] **7B. Spire & Tower Trim (`2,130` blocks):** `stage7b_spire_tower_trim.schematic` at **`(69, 65, 111)`** (`102 × 78 × 91`) — `Arcane Stone` / `Brick` / `Slab`, `Blackstone Wall` / `Chiseled` / `Slab`, `Snow Block` (`633`), `Greatwood Planks` (`55`), `Bookshelf` (`30`), etc.
+- [ ] **7B. Spire & Tower Trim (`2,078` blocks):** `stage7b_spire_tower_trim.schematic` at **`(69, 65, 111)`** (`102 × 78 × 91`) — Pure architecture only (zero fake placeholders!): `Arcane Stone` / `Brick`, `Blackstone Wall` / `Chiseled` / `Slab`, `Snow Block` (`633`), `Greatwood Planks` (`53`), `Bookshelf` (`30`), etc.
 
-#### Stage 8 — Arcane Lighting, Glowing Accents & Stained Glass (`917` blocks)
+#### Stage 8 — Arcane Lighting, Glowing Accents & Stained Glass (`796` blocks)
 - **Schematic:** `stage8_arcane_lights_and_glass.schematic` at **`(96, 65, 128)`** (`49 × 84 × 52`)
-- [ ] Place all 5-color `Colored Glowstone` (`293`), veiled `Stained Glass` (`128`), `Block of Amethyst` (`135`), `Runic Voidstone` (`114`), `Crying Obsidian` (`90`), `Soul Lantern` & `Lantern` (`140`), `chisel:futura:4` (`7`), and the Vault `Iron Block` (`9`) + `Beacon` (`1`), then remove temporary torches.
+- [ ] Place all 5-color `Colored Glowstone`, veiled `Stained Glass`, `Block of Amethyst`, `Runic Voidstone`, `Crying Obsidian`, `Soul Lantern` & `Lantern`, and the Vault `Iron Block` (`9`) + `Beacon` (`1`), then remove temporary torches.
 
 #### Stage 9 — Stage 2A Forge Microblocks Polish (`528` parts)
 - **Schematic:** `stage9_microblocks.schematic` at **`(102, 92, 134)`** (`37 × 45 × 37`) — hand-placed hologram overlay.
 - [ ] Batch-saw all 528 parts upfront (`Deepslate Tiles` 188, `Polished Blackstone` 152, `Polished Blackstone Bricks` 80, `Obsidian` 64, `Deepslate Bricks` 60, `Dark Oak Planks` 24, `Crying Obsidian` 24, `Block of Amethyst` 32) and sweep balcony cornices → portals → F2 lancets → interior crown moldings → F3 pillar fluting & dais step.
+
+#### Stage 10 — Stage 2B Real Functional Thaumcraft, AE2 & OpenBlocks (`155` blocks, Manual Placement)
+- **Schematic:** `stage10_thaumcraft_functional.schematic` at **`(108, 65, 145)`** (`25 × 63 × 21`) — real GTNH 2.9.2 modded blocks (also stamped automatically into Creative preview worlds via `south_a_v2_full.schematic`!).
+- [ ] Place the real functional blocks by hand (can also be moved in early right after Stage 5B):
+  - **Floor 1:** `53× Warded Jar`, `1× Crucible` + `10× Alchemical Construct` + `4× Arcane Alembic`, `3× ME Drive (AE2)`, `3× Essentia Provider (Thaumic Energistics)`
+  - **Floor 2:** `1× Advanced Node Stabilizer`, `1× Node Transducer`, `1× Arcane Worktable`, `2× Thaumcraft Table` (tap with Scribing Tools for Research Table)
+  - **Stabilizer Vault (`Y = 121`):** `30× Tallow Candle` + `22× Crystal Clusters` (point-symmetric real Infusion Stabilizers)
+  - **Floor 3 (`Y = 124`):** `17× Arcane Pedestal`, `1× Runic Matrix`, `4× Infusion Provider (Thaumic Energistics)`
+  - **Vertical Transit:** `2× OpenBlocks Elevator (Purple)` at `(120, 91, 145)` ↔ `(120, 65, 145)`
 
 ---
 

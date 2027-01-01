@@ -244,9 +244,9 @@ def _add_spire_undercroft_cavern(b: Build, y_offset: int) -> None:
         b.set(ix, y_cav + 1, iz, "chiseled_blackstone")
         b.set(ix, y_cav + 2, iz, "soul_lantern" if idx % 2 == 0 else "lantern")
 
-    # 3. OpenBlocks Elevator / AE2 Vertical Conduit Marker aligned between Floor 1 and Cavern at (0, z=-7)
-    b.set(0, y_f1_floor, -7, "chisel:futura:4")
-    b.set(0, y_cav, -7, "chisel:futura:4")
+    # 3. Real OpenBlocks Elevators (Purple, Stage 2B) aligned between Floor 1 and Undercroft Cavern at (0, z=-7)
+    b.functional_block(0, y_f1_floor, -7, "openblocks_elevator", meta=10)
+    b.functional_block(0, y_cav, -7, "openblocks_elevator", meta=10)
 
     # 4. Clean 2-Wide Descending Switchback Stairwell (Floor 1 y=36 -> Undercroft Cavern y=10)
     # Floor 1 entry at x=5..6, z=5..9 (clear of central dais, all 4 portals, SE jar wall & Alchemical Furnace!)
