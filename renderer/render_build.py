@@ -62,6 +62,7 @@ def render_views(
     height: int = 720,
     cutaway_y: int | None = None,
     compare_stages: bool = False,
+    tod: str = "noon",
 ) -> List[Path]:
     build_json_str = build_json_path.read_text(encoding="utf-8")
     data = json.loads(build_json_str)
@@ -103,9 +104,9 @@ def render_views(
                 page.screenshot(path=str(dest))
                 target_list.append((label, dest))
 
-            # 1. Iso Front (day, with chunk grid)
-            page.evaluate(f"() => {{ window.MCViewer.setStageMode('all'); window.MCViewer.setNight(false); window.MCViewer.setChunkGrid(true); window.MCViewer.setSlice({H - 1}, false); window.MCViewer.setPreset('iso_front'); }}")
-            snap("Iso Front", "iso_front.png")
+    # 1. Iso Front (selected time-of-day, with chunk grid)
+            page.evaluate(f"() => {{ window.MCViewer.setStageMode('all'); window.MCViewer.setTimeOfDay({json.dumps(tod)}); window.MCViewer.setChunkGrid(true); window.MCViewer.setSlice({H - 1}, false); window.MCViewer.setPreset('iso_front'); }}")
+            snap(f"Iso Front ({tod.title()})", "iso_front.png")
 
             # 2. Iso Back
             page.evaluate("() => { window.MCViewer.setPreset('iso_back'); }")
@@ -121,24 +122,25 @@ def render_views(
 
             # 5. Cutaway Floorplan
             cy = cutaway_y if cutaway_y is not None else min(H - 1, max(2, H // 3))
-            page.evaluate(f"() => {{ window.MCViewer.setChunkGrid(true); window.MCViewer.setSlice({cy}, false); window.MCViewer.setPreset('top'); }}")
+            page.evaluate(f"() => {{ window.MCViewer.setTimeOfDay('noon'); window.MCViewer.setChunkGrid(true); window.MCViewer.setSlice({cy}, false); window.MCViewer.setPreset('top'); }}")
             snap(f"Floorplan (Y<= {cy})", "plan_cutaway.png")
 
-            # 6. Custom cameras (e.g. interior eye-level) at full height, dusk mode to show warm lighting
+            # 6. Custom cameras at full height (Golden Hour on first, Dusk on rest)
             page.evaluate(f"() => {{ window.MCViewer.setChunkGrid(false); window.MCViewer.setSlice({H - 1}, false); }}")
             custom_cams = list((data.get("cameras") or {}).keys())
-            for cname in custom_cams:
-                page.evaluate(f"() => {{ window.MCViewer.setNight(true); window.MCViewer.setPreset({json.dumps(cname)}); }}")
-                snap(f"Cam: {cname} (Dusk)", f"cam_{cname}.png")
+            for ci, cname in enumerate(custom_cams):
+                cam_tod = "golden" if (ci == 0 and tod == "noon") else ("dusk" if tod != "dusk" else "golden")
+                page.evaluate(f"() => {{ window.MCViewer.setTimeOfDay({json.dumps(cam_tod)}); window.MCViewer.setPreset({json.dumps(cname)}); }}")
+                snap(f"Cam: {cname} ({cam_tod.title()})", f"cam_{cname}.png")
 
-            # If no custom cameras, render Iso Front at Dusk so lighting is still visible
+            # If no custom cameras, render Iso Front at Golden Hour & Dusk
             if not custom_cams:
-                page.evaluate("() => { window.MCViewer.setNight(true); window.MCViewer.setPreset('iso_front'); }")
-                snap("Iso Front (Dusk)", "iso_dusk.png")
+                page.evaluate("() => { window.MCViewer.setTimeOfDay('golden'); window.MCViewer.setPreset('iso_front'); }")
+                snap("Iso Front (Golden)", "iso_golden.png")
 
             # 7. Optional Stage 1 vs Combined vs Stage 2 Focus comparison sheet
             if compare_stages and has_complex:
-                page.evaluate(f"() => {{ window.MCViewer.setNight(false); window.MCViewer.setChunkGrid(true); window.MCViewer.setSlice({H - 1}, false); window.MCViewer.setPreset('iso_front'); }}")
+                page.evaluate(f"() => {{ window.MCViewer.setTimeOfDay('noon'); window.MCViewer.setChunkGrid(true); window.MCViewer.setSlice({H - 1}, false); window.MCViewer.setPreset('iso_front'); }}")
                 page.evaluate("() => window.MCViewer.setStageMode('stage1')")
                 snap("Stage 1: Shell Only", "stage1_shell.png", stage_shots)
                 page.evaluate("() => window.MCViewer.setStageMode('all')")
@@ -170,9 +172,10 @@ def main() -> None:
     ap.add_argument("--height", type=int, default=720)
     ap.add_argument("--cutaway-y", type=int, default=None)
     ap.add_argument("--compare-stages", action="store_true", help="Render Stage 1 vs Combined vs Stage 2 Focus comparison sheet.")
+    ap.add_argument("--tod", choices=["noon", "golden", "dusk", "overcast"], default="noon", help="Time-of-day atmosphere preset.")
     args = ap.parse_args()
 
-    paths = render_views(args.build_json, args.out_dir, args.html, args.width, args.height, args.cutaway_y, args.compare_stages)
+    paths = render_views(args.build_json, args.out_dir, args.html, args.width, args.height, args.cutaway_y, args.compare_stages, tod=args.tod)
     for p in paths:
         print(p)
 

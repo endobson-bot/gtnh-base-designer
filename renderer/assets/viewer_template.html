@@ -145,12 +145,20 @@
       <button id="btn-st-1">Stage 1</button>
       <button id="btn-st-2">Stage 2 Focus</button>
     </div>
+    <div class="btn-row" id="tod-row">
+      <button id="btn-tod-noon" class="active">Noon</button>
+      <button id="btn-tod-golden">Golden</button>
+      <button id="btn-tod-dusk">Dusk</button>
+      <button id="btn-tod-overcast">Overcast</button>
+    </div>
     <div class="btn-row">
+      <button id="btn-shadows" class="active">Shadows</button>
+      <button id="btn-walk">Walk 1st-P</button>
       <button id="btn-grid" class="active">Chunk Grid</button>
-      <button id="btn-night">Dusk Mode</button>
       <button id="btn-lightmap">Light Map</button>
       <button id="btn-bom" class="active">Materials</button>
     </div>
+    <div id="walk-hint" class="meta" style="display:none; color:#93c5fd; margin-top:4px;">Walk Mode: Drag to look • WASD/Arrows move • E/Q up/down</div>
   </div>
 </div>
 
@@ -386,17 +394,34 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(wrap.clientWidth, wrap.clientHeight);
   renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   wrap.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xcbdcf0);
+  scene.fog = new THREE.FogExp2(0xcbdcf0, 0.0018);
 
-  const hemiLight = new THREE.HemisphereLight(0xf4f8ff, 0x6b707c, 0.85);
+  const hemiLight = new THREE.HemisphereLight(0xf4f8ff, 0x6b707c, 0.78);
   scene.add(hemiLight);
 
-  const sunLight = new THREE.DirectionalLight(0xfff5e4, 0.85);
-  sunLight.position.set(W * 1.4, H * 2.2 + 20, L * 1.1);
+  const sunLight = new THREE.DirectionalLight(0xfff5e4, 0.95);
+  const shadowSpan = Math.max(W, H, L) * 0.95 + 12;
+  sunLight.position.set(W * 0.5 + shadowSpan * 0.9, H * 0.5 + shadowSpan * 1.25, L * 0.5 + shadowSpan * 0.75);
+  sunLight.target.position.set(W * 0.5, H * 0.35, L * 0.5);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.width = 2048;
+  sunLight.shadow.mapSize.height = 2048;
+  sunLight.shadow.camera.near = 1;
+  sunLight.shadow.camera.far = shadowSpan * 4.5;
+  sunLight.shadow.camera.left = -shadowSpan;
+  sunLight.shadow.camera.right = shadowSpan;
+  sunLight.shadow.camera.top = shadowSpan;
+  sunLight.shadow.camera.bottom = -shadowSpan;
+  sunLight.shadow.bias = -0.0008;
+  sunLight.shadow.normalBias = 0.04;
   scene.add(sunLight);
+  scene.add(sunLight.target);
 
   const fillLight = new THREE.DirectionalLight(0xc7dcf5, 0.28);
   fillLight.position.set(-W * 1.2, H * 0.9 + 8, -L * 1.3);
@@ -825,6 +850,8 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
         emissiveIntensity: b.spec.light > 0 ? 0.45 : (ghostShell && b.isStage2 ? 0.14 : 0.0),
       });
       const mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = !isGhost && !isTransparent;
+      mesh.receiveShadow = !isGhost;
       mesh.renderOrder = isGhost ? 1 : (b.isStage2 ? 3 : (isTransparent ? 2 : 0));
       worldGroup.add(mesh);
       if (!isGhost) raycastMeshes.push(mesh);
@@ -887,6 +914,12 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
           orbit.target.z + orbit.dist * sp * Math.cos(orbit.theta)
         );
         perspCam.lookAt(orbit.target);
+      } else if (orbit.mode === "walk") {
+        perspCam.position.copy(walk.pos);
+        const lookX = walk.pos.x + Math.sin(walk.yaw) * Math.cos(walk.pitch);
+        const lookY = walk.pos.y + Math.sin(walk.pitch);
+        const lookZ = walk.pos.z + Math.cos(walk.yaw) * Math.cos(walk.pitch);
+        perspCam.lookAt(lookX, lookY, lookZ);
       }
     }
     renderer.render(scene, activeCam);
@@ -980,19 +1013,31 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
     orbit.target.addScaledVector(up, dy * panScale);
   }
 
-  // Mouse interaction (left drag = orbit, right/shift drag = pan, wheel = zoom)
+  // Player-scale walk-through camera state (1.8-block eye height)
+  const walk = {
+    pos: new THREE.Vector3(cx, Math.min(H - 1, Math.max(2, Math.floor(cy * 0.6))) + 1.8, cz + Math.max(6, L * 0.35)),
+    yaw: Math.PI,
+    pitch: -0.08,
+    keys: new Set(),
+    rafId: null,
+  };
+
+  // Mouse interaction (left drag = orbit or walk-look, right/shift drag = pan, wheel = zoom)
   let dragging = false, dragBtn = 0, lastX = 0, lastY = 0;
   renderer.domElement.addEventListener("contextmenu", e => e.preventDefault());
   renderer.domElement.addEventListener("mousedown", e => {
     dragging = true; dragBtn = e.button; lastX = e.clientX; lastY = e.clientY;
-    if (orbit.mode !== "orbit") { orbit.mode = "orbit"; perspCam.fov = 45; }
+    if (orbit.mode !== "orbit" && orbit.mode !== "walk") { orbit.mode = "orbit"; perspCam.fov = 45; }
   });
   window.addEventListener("mouseup", () => { dragging = false; });
   window.addEventListener("mousemove", e => {
     if (dragging) {
       const dx = e.clientX - lastX, dy = e.clientY - lastY;
       lastX = e.clientX; lastY = e.clientY;
-      if (dragBtn === 2 || e.shiftKey) {
+      if (orbit.mode === "walk") {
+        walk.yaw -= dx * 0.0055;
+        walk.pitch = Math.max(-1.42, Math.min(1.42, walk.pitch - dy * 0.0055));
+      } else if (dragBtn === 2 || e.shiftKey) {
         panByDelta(dx, dy);
       } else {
         orbit.theta -= dx * 0.008;
@@ -1005,6 +1050,13 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
   });
   renderer.domElement.addEventListener("wheel", e => {
     e.preventDefault();
+    if (orbit.mode === "walk") {
+      const step = -Math.sign(e.deltaY) * 0.85;
+      walk.pos.x += Math.sin(walk.yaw) * step;
+      walk.pos.z += Math.cos(walk.yaw) * step;
+      updateCamera();
+      return;
+    }
     if (orbit.mode !== "orbit") { orbit.mode = "orbit"; perspCam.fov = 45; }
     orbit.dist = Math.max(3, Math.min(200, orbit.dist * (1 + e.deltaY * 0.001)));
     updateCamera();
@@ -1203,17 +1255,118 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
   }
   btnLightMap.onclick = () => setLightMap(!showLightMap);
 
-  let isNight = false;
-  const setNight = (v) => {
-    isNight = v;
-    document.getElementById("btn-night").classList.toggle("active", isNight);
-    scene.background = new THREE.Color(isNight ? 0x131926 : 0xcbdcf0);
-    hemiLight.intensity = isNight ? 0.30 : 0.85;
-    sunLight.intensity = isNight ? 0.22 : 0.85;
-    pointLightGroup.children.forEach(pl => { pl.intensity = isNight ? 1.25 : 0.55; });
+  const TOD_PRESETS = {
+    noon: {
+      bg: 0xcbdcf0, fog: 0xcbdcf0, fogDensity: 0.0016,
+      hemiSky: 0xf4f8ff, hemiGround: 0x6b707c, hemiInt: 0.78,
+      sunColor: 0xfff7ea, sunInt: 0.96, sunPos: [0.9, 1.28, 0.72],
+      fillColor: 0xc7dcf5, fillInt: 0.26, pointInt: 0.45,
+    },
+    golden: {
+      bg: 0xf2be8d, fog: 0xeeb483, fogDensity: 0.0024,
+      hemiSky: 0xffd7a8, hemiGround: 0x5c4654, hemiInt: 0.68,
+      sunColor: 0xff9e44, sunInt: 1.15, sunPos: [1.35, 0.48, 0.85],
+      fillColor: 0x9ab4e8, fillInt: 0.25, pointInt: 0.95,
+    },
+    dusk: {
+      bg: 0x131926, fog: 0x131926, fogDensity: 0.0028,
+      hemiSky: 0x5b76a8, hemiGround: 0x1f2433, hemiInt: 0.34,
+      sunColor: 0x8fb4ff, sunInt: 0.28, sunPos: [-0.85, 0.95, -0.75],
+      fillColor: 0x3b4d78, fillInt: 0.16, pointInt: 1.45,
+    },
+    overcast: {
+      bg: 0xb9c5d1, fog: 0xb9c5d1, fogDensity: 0.0026,
+      hemiSky: 0xdbe3ec, hemiGround: 0x6f7782, hemiInt: 0.92,
+      sunColor: 0xe4ebf2, sunInt: 0.42, sunPos: [0.4, 1.4, 0.3],
+      fillColor: 0xcfd9e3, fillInt: 0.32, pointInt: 0.60,
+    },
+  };
+  let currentTod = "noon";
+  const todBtns = {
+    noon: document.getElementById("btn-tod-noon"),
+    golden: document.getElementById("btn-tod-golden"),
+    dusk: document.getElementById("btn-tod-dusk"),
+    overcast: document.getElementById("btn-tod-overcast"),
+  };
+  const setTimeOfDay = (mode) => {
+    const p = TOD_PRESETS[mode] || TOD_PRESETS.noon;
+    currentTod = TOD_PRESETS[mode] ? mode : "noon";
+    for (const [k, btn] of Object.entries(todBtns)) {
+      if (btn) btn.classList.toggle("active", k === currentTod);
+    }
+    scene.background = new THREE.Color(p.bg);
+    scene.fog = new THREE.FogExp2(p.fog, p.fogDensity);
+    hemiLight.color.setHex(p.hemiSky);
+    hemiLight.groundColor.setHex(p.hemiGround);
+    hemiLight.intensity = p.hemiInt;
+    sunLight.color.setHex(p.sunColor);
+    sunLight.intensity = p.sunInt;
+    sunLight.position.set(
+      W * 0.5 + shadowSpan * p.sunPos[0],
+      H * 0.5 + shadowSpan * p.sunPos[1],
+      L * 0.5 + shadowSpan * p.sunPos[2]
+    );
+    fillLight.color.setHex(p.fillColor);
+    fillLight.intensity = p.fillInt;
+    pointLightGroup.children.forEach(pl => { pl.intensity = p.pointInt; });
     updateCamera();
   };
-  document.getElementById("btn-night").onclick = () => setNight(!isNight);
+  for (const [k, btn] of Object.entries(todBtns)) {
+    if (btn) btn.onclick = () => setTimeOfDay(k);
+  }
+  const setNight = (v) => setTimeOfDay(v ? "dusk" : "noon");
+
+  const btnShadows = document.getElementById("btn-shadows");
+  const setShadows = (v) => {
+    const on = !!v;
+    renderer.shadowMap.enabled = on;
+    sunLight.castShadow = on;
+    if (btnShadows) btnShadows.classList.toggle("active", on);
+    renderer.shadowMap.needsUpdate = true;
+    updateCamera();
+  };
+  if (btnShadows) btnShadows.onclick = () => setShadows(!renderer.shadowMap.enabled);
+
+  const btnWalk = document.getElementById("btn-walk");
+  const walkHint = document.getElementById("walk-hint");
+  function walkTick() {
+    if (orbit.mode !== "walk") { walk.rafId = null; return; }
+    const speed = 0.28;
+    let moved = false;
+    const fx = Math.sin(walk.yaw), fz = Math.cos(walk.yaw);
+    const rx = Math.cos(walk.yaw), rz = -Math.sin(walk.yaw);
+    if (walk.keys.has("KeyW") || walk.keys.has("ArrowUp")) { walk.pos.x += fx * speed; walk.pos.z += fz * speed; moved = true; }
+    if (walk.keys.has("KeyS") || walk.keys.has("ArrowDown")) { walk.pos.x -= fx * speed; walk.pos.z -= fz * speed; moved = true; }
+    if (walk.keys.has("KeyA") || walk.keys.has("ArrowLeft")) { walk.pos.x += rx * speed; walk.pos.z += rz * speed; moved = true; }
+    if (walk.keys.has("KeyD") || walk.keys.has("ArrowRight")) { walk.pos.x -= rx * speed; walk.pos.z -= rz * speed; moved = true; }
+    if (walk.keys.has("KeyE") || walk.keys.has("Space")) { walk.pos.y += speed * 0.8; moved = true; }
+    if (walk.keys.has("KeyQ") || walk.keys.has("ShiftLeft") || walk.keys.has("ShiftRight")) { walk.pos.y -= speed * 0.8; moved = true; }
+    if (moved) updateCamera();
+    walk.rafId = requestAnimationFrame(walkTick);
+  }
+  const setWalkMode = (on) => {
+    if (on) {
+      orbit.mode = "walk";
+      perspCam.fov = 72;
+      if (btnWalk) btnWalk.classList.add("active");
+      if (walkHint) walkHint.style.display = "block";
+      if (!walk.rafId) walk.rafId = requestAnimationFrame(walkTick);
+    } else {
+      orbit.mode = "orbit";
+      perspCam.fov = 40;
+      if (btnWalk) btnWalk.classList.remove("active");
+      if (walkHint) walkHint.style.display = "none";
+    }
+    updateCamera();
+  };
+  if (btnWalk) btnWalk.onclick = () => setWalkMode(orbit.mode !== "walk");
+  window.addEventListener("keydown", e => {
+    if (orbit.mode === "walk") {
+      walk.keys.add(e.code);
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
+    }
+  });
+  window.addEventListener("keyup", e => { walk.keys.delete(e.code); });
 
   // Collapsible HUD & Bill of Materials (auto-collapsed on mobile so 3D canvas is unobstructed)
   const hudEl = document.getElementById("hud");
@@ -1329,6 +1482,8 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
     setStageMode(mode) { setStageMode(mode); },
     setChunkGrid(vis) { gridGroup.visible = !!vis; updateCamera(); },
     setNight(v) { setNight(!!v); },
+    setTimeOfDay(mode) { setTimeOfDay(mode); },
+    setShadows(v) { setShadows(!!v); },
     renderNow() { renderer.render(scene, activeCam); },
   };
 })();
