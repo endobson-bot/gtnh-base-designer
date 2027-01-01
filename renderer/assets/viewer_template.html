@@ -99,10 +99,80 @@
     #hud.collapsed { display: none !important; }
     #sidebar.collapsed { display: none !important; }
   }
+  #walk-pad {
+    display: none;
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    bottom: 16px;
+    z-index: 220;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+  }
+  body.headless #walk-pad { display: none !important; }
+  .wpad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(3, 46px);
+    gap: 5px;
+    pointer-events: none;
+  }
+  .wpad-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+    pointer-events: none;
+  }
+  .wpad-btn {
+    pointer-events: auto;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border-radius: 10px;
+    background: rgba(20, 26, 38, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    color: #f1f5f9;
+    font-size: 18px;
+    font-weight: 700;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wpad-btn.pressed { background: #2563eb; border-color: #60a5fa; }
+  .wpad-exit {
+    pointer-events: auto;
+    width: auto;
+    height: 36px;
+    padding: 0 12px;
+    font-size: 12px;
+    background: rgba(185, 28, 28, 0.88);
+    border-color: rgba(248, 113, 113, 0.6);
+  }
 </style>
 </head>
 <body>
 <div id="canvas-wrap"></div>
+
+<div id="walk-pad">
+  <div class="wpad-grid">
+    <div></div>
+    <button class="wpad-btn" data-key="KeyW" aria-label="Forward">▲</button>
+    <div></div>
+    <button class="wpad-btn" data-key="KeyA" aria-label="Strafe Left">◀</button>
+    <button class="wpad-btn" data-key="KeyS" aria-label="Backward">▼</button>
+    <button class="wpad-btn" data-key="KeyD" aria-label="Strafe Right">▶</button>
+  </div>
+  <div class="wpad-col">
+    <button class="wpad-btn wpad-exit" id="btn-walk-exit">Exit Walk</button>
+    <button class="wpad-btn" data-key="KeyE" aria-label="Fly Up">⤒</button>
+    <button class="wpad-btn" data-key="KeyQ" aria-label="Fly Down">⤓</button>
+  </div>
+</div>
 
 <div id="mobile-bar">
   <div id="mobile-title">Build</div>
@@ -1069,7 +1139,7 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
 
   renderer.domElement.addEventListener("touchstart", e => {
     e.preventDefault();
-    if (orbit.mode !== "orbit") { orbit.mode = "orbit"; perspCam.fov = 45; }
+    if (orbit.mode !== "orbit" && orbit.mode !== "walk") { orbit.mode = "orbit"; perspCam.fov = 45; }
     if (e.touches.length === 1) {
       const t = e.touches[0];
       touchMode = "orbit";
@@ -1098,8 +1168,13 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
         tMoved = true;
         document.getElementById("tooltip").style.display = "none";
       }
-      orbit.theta -= dx * 0.009;
-      orbit.phi = Math.max(0.08, Math.min(Math.PI - 0.08, orbit.phi - dy * 0.009));
+      if (orbit.mode === "walk") {
+        walk.yaw -= dx * 0.0065;
+        walk.pitch = Math.max(-1.42, Math.min(1.42, walk.pitch - dy * 0.0065));
+      } else {
+        orbit.theta -= dx * 0.009;
+        orbit.phi = Math.max(0.08, Math.min(Math.PI - 0.08, orbit.phi - dy * 0.009));
+      }
       updateCamera();
     } else if (e.touches.length >= 2) {
       const t0 = e.touches[0], t1 = e.touches[1];
@@ -1107,9 +1182,15 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
       const midX = (t0.clientX + t1.clientX) * 0.5;
       const midY = (t0.clientY + t1.clientY) * 0.5;
       if (touchMode === "pinch") {
-        const scale = tPinchDist / newDist;
-        orbit.dist = Math.max(3, Math.min(200, orbit.dist * scale));
-        panByDelta(midX - tPinchMidX, midY - tPinchMidY);
+        if (orbit.mode === "walk") {
+          const step = (newDist - tPinchDist) * 0.03;
+          walk.pos.x += Math.sin(walk.yaw) * step;
+          walk.pos.z += Math.cos(walk.yaw) * step;
+        } else {
+          const scale = tPinchDist / newDist;
+          orbit.dist = Math.max(3, Math.min(200, orbit.dist * scale));
+          panByDelta(midX - tPinchMidX, midY - tPinchMidY);
+        }
         updateCamera();
       }
       touchMode = "pinch";
@@ -1329,6 +1410,8 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
 
   const btnWalk = document.getElementById("btn-walk");
   const walkHint = document.getElementById("walk-hint");
+  const walkPad = document.getElementById("walk-pad");
+  const btnWalkExit = document.getElementById("btn-walk-exit");
   function walkTick() {
     if (orbit.mode !== "walk") { walk.rafId = null; return; }
     const speed = 0.28;
@@ -1350,16 +1433,36 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
       perspCam.fov = 72;
       if (btnWalk) btnWalk.classList.add("active");
       if (walkHint) walkHint.style.display = "block";
+      if (walkPad) walkPad.style.display = "flex";
+      if (typeof isMobileViewport === "function" && isMobileViewport() && typeof setHudOpen === "function") {
+        setHudOpen(false);
+      }
       if (!walk.rafId) walk.rafId = requestAnimationFrame(walkTick);
     } else {
       orbit.mode = "orbit";
       perspCam.fov = 40;
+      walk.keys.clear();
       if (btnWalk) btnWalk.classList.remove("active");
       if (walkHint) walkHint.style.display = "none";
+      if (walkPad) walkPad.style.display = "none";
     }
     updateCamera();
   };
   if (btnWalk) btnWalk.onclick = () => setWalkMode(orbit.mode !== "walk");
+  if (btnWalkExit) btnWalkExit.onclick = (e) => { e.stopPropagation(); setWalkMode(false); };
+  if (walkPad) {
+    walkPad.querySelectorAll(".wpad-btn[data-key]").forEach(btn => {
+      const code = btn.getAttribute("data-key");
+      const press = (e) => { e.preventDefault(); e.stopPropagation(); walk.keys.add(code); btn.classList.add("pressed"); };
+      const release = (e) => { e.preventDefault(); e.stopPropagation(); walk.keys.delete(code); btn.classList.remove("pressed"); };
+      btn.addEventListener("touchstart", press, { passive: false });
+      btn.addEventListener("touchend", release, { passive: false });
+      btn.addEventListener("touchcancel", release, { passive: false });
+      btn.addEventListener("mousedown", press);
+      btn.addEventListener("mouseup", release);
+      btn.addEventListener("mouseleave", release);
+    });
+  }
   window.addEventListener("keydown", e => {
     if (orbit.mode === "walk") {
       walk.keys.add(e.code);
