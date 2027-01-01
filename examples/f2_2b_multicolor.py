@@ -93,20 +93,29 @@ Y_RING2 = Y_CROWN_BASE + CROWN_H + 2
 MAX_Y_REF = Y_CROWN_BASE + CROWN_H
 
 
-# Curated 5-color Thaumic Prismatic Void spectrum (cohesive cool-arcane palette + warm lantern contrast)
-NEON_SPECTRUM = [
-    "lapis_caelestis_blue",
-    "lapis_caelestis_purple",
-    "lapis_caelestis_magenta",
-    "lapis_caelestis_cyan",
-    "lapis_caelestis_light_blue",
-]
+# Curated 5-color Patterned Thaumic Spectrum (ZERO flat plastic blocks!):
+# Uses textured Colored Glowstone (real light-15), Runic Voidstone (carved glowing runes),
+# and translucent Stained Glass veils for smooth, organic blending into dark stone.
 GLOW_SPECTRUM = [
     "color_glowstone_blue",
     "color_glowstone_purple",
     "color_glowstone_magenta",
     "color_glowstone_cyan",
     "color_glowstone_light_blue",
+]
+GLASS_SPECTRUM = [
+    "blue_stained_glass",
+    "purple_stained_glass",
+    "magenta_stained_glass",
+    "cyan_stained_glass",
+    "light_blue_stained_glass",
+]
+RUNIC_SPECTRUM = [
+    "chisel:voidstoneRunic:11",  # Blue runes
+    "chisel:voidstoneRunic:10",  # Purple runes
+    "chisel:voidstoneRunic:2",   # Magenta runes
+    "chisel:voidstoneRunic:9",   # Cyan runes
+    "chisel:voidstoneRunic:3",   # Light-blue runes
 ]
 
 WALL_GRAD = [
@@ -141,15 +150,14 @@ def _floor_at(x: int, y: int, z: int) -> str:
     return pick_gradient(FLOOR_GRAD, _hash3(x, y, z, 303), x, y, z, jitter=0.15, seed=303)
 
 
-def _spectrum_block(t: float, *, real_light: bool = False) -> str:
-    arr = GLOW_SPECTRUM if real_light else NEON_SPECTRUM
+def _pick_spec(arr: Sequence[str], t: float) -> str:
     idx = max(0, min(len(arr) - 1, int(t * len(arr))))
     return arr[idx]
 
 
 def build_2b_multicolor_shell(*, include_stairs: bool = True) -> Build:
-    """Build the multi-color Variant 2B Grand F2 Citadel shell + optional interior staircases."""
-    title = "Grand F2 2B Multi-Color — Shell + Stairs" if include_stairs else "Grand F2 2B Multi-Color — Shell Only"
+    """Build the patterned multi-color Variant 2B Grand F2 Citadel shell + optional interior staircases."""
+    title = "Grand F2 2B Patterned Arcane — Shell + Stairs" if include_stairs else "Grand F2 2B Patterned Arcane — Shell Only"
     b = Build(title)
 
     def place_oct_floor(r: int, ch: int, y: int, *, star_inlay: bool = False, prismatic_star: bool = False) -> None:
@@ -158,15 +166,15 @@ def build_2b_multicolor_shell(*, include_stairs: bool = True) -> Build:
             on_axis = (x == 0 or z == 0 or abs(x) == abs(z))
             if star_inlay and on_axis and (abs(x) > 1 or abs(z) > 1):
                 d = max(abs(x), abs(z))
+                is_card = (x == 0 or z == 0)
                 if prismatic_star and d == 3:
-                    # Alternating Cyan & Magenta inner points
-                    b.set(x, y, z, "lapis_caelestis_cyan" if (x == 0 or z == 0) else "lapis_caelestis_magenta")
+                    b.set(x, y, z, "color_glowstone_cyan" if is_card else "color_glowstone_purple")
                 elif prismatic_star and d == 5:
-                    b.set(x, y, z, "lapis_caelestis_light_blue" if (x == 0 or z == 0) else "lapis_caelestis_purple")
+                    b.set(x, y, z, "chisel:voidstoneRunic:9" if is_card else "chisel:voidstoneRunic:10")
                 elif prismatic_star and d == 7:
-                    b.set(x, y, z, "color_glowstone_cyan" if (x == 0 or z == 0) else "color_glowstone_purple")
+                    b.set(x, y, z, "color_glowstone_light_blue" if is_card else "color_glowstone_magenta")
                 elif prismatic_star and d in (2, 4, 6):
-                    b.set(x, y, z, "amethyst_block")
+                    b.set(x, y, z, "amethyst_block" if d == 4 else "crying_obsidian")
                 else:
                     b.set(x, y, z, "tc_arcane_stone")
             elif (x, z) in perim:
@@ -250,7 +258,7 @@ def build_2b_multicolor_shell(*, include_stairs: bool = True) -> Build:
                                 b.set(px, y, pz, None)
 
     def place_prismatic_conduit_diagonal(r: int, ch: int, y1: int, y2: int) -> None:
-        """Multi-color Thaumic spectrum conduit (Blue -> Purple -> Magenta -> Cyan -> Light Blue)."""
+        """Patterned crystalline conduit: Colored Glowstone veiled by matching Stained Glass + Runic Voidstone halo."""
         limit = 2 * r - ch
         ax = limit // 2
         az = limit - ax
@@ -259,24 +267,31 @@ def build_2b_multicolor_shell(*, include_stairs: bool = True) -> Build:
             for sz in (-1, 1):
                 for y in range(y1, y2 + 1):
                     t = (y - y1) / float(span)
-                    use_real = ((y - y1) % 3 == 1)
-                    b.set(sx * (ax - 1), y, sz * (az - 1), _spectrum_block(t, real_light=use_real))
-                    b.set(sx * ax, y, sz * az, None)
+                    # Back layer: textured Colored Glowstone (real light-15); Front layer: translucent Stained Glass veil!
+                    b.set(sx * (ax - 1), y, sz * (az - 1), _pick_spec(GLOW_SPECTRUM, t))
+                    b.set(sx * ax, y, sz * az, _pick_spec(GLASS_SPECTRUM, t))
+                    # Feathered Runic Voidstone + Crying Obsidian + Amethyst framing the conduit!
                     h = _hash3(sx * ax, y, sz * az, 777)
-                    if h > 0.35:
-                        b.set(sx * (ax + 1), y, sz * (az - 1), "crying_obsidian" if h > 0.65 else "amethyst_block")
-                        b.set(sx * (ax - 1), y, sz * (az + 1), "crying_obsidian" if h > 0.65 else "amethyst_block")
+                    halo = _pick_spec(RUNIC_SPECTRUM, t) if h > 0.55 else ("crying_obsidian" if h > 0.25 else "amethyst_block")
+                    b.set(sx * (ax + 1), y, sz * (az - 1), halo)
+                    b.set(sx * (ax - 1), y, sz * (az + 1), halo)
 
     def place_prismatic_conduit_corners(r: int, ch: int, y1: int, y2: int) -> None:
-        """Multi-color vertical energy slits along all 8 Floor 2 corner piers."""
+        """Patterned vertical conduits on Floor 2 corners: Runic Voidstone + Colored Glowstone veiled by Stained Glass."""
         span = max(1, y2 - y1)
         for idx, (cx, cz) in enumerate(octagon_corners(r, ch)):
-            # Slight phase offset between alternating corners so purple/magenta & cyan/light-blue weave harmoniously
-            phase = 0.0 if (idx % 2 == 0) else 0.22
+            phase = 0.0 if (idx % 2 == 0) else 0.30
+            ix = cx - (1 if cx > 0 else -1)
+            iz = cz - (1 if cz > 0 else -1)
             for y in range(y1, y2 + 1):
                 t = ((y - y1) / float(span) + phase) % 1.0
-                use_real = ((y - y1) % 3 == 1)
-                b.set(cx, y, cz, _spectrum_block(t, real_light=use_real))
+                # Alternate glowing crystalline Colored Glowstone & carved Runic Voidstone so it reads as carved arcane stone!
+                if (y - y1) % 3 == 0:
+                    b.set(cx, y, cz, _pick_spec(RUNIC_SPECTRUM, t))
+                else:
+                    b.set(cx, y, cz, _pick_spec(GLOW_SPECTRUM, t))
+                # Inner backing keeps light rich and avoids holes
+                b.set(ix, y, iz, "crying_obsidian" if (y % 2 == 0) else "amethyst_block")
 
     # ------------------------------------------------------------------
     # 1. Stepped Dark-Stone Plinth & 4 Grand Staircases
@@ -441,38 +456,41 @@ def build_2b_multicolor_shell(*, include_stairs: bool = True) -> Build:
         b.set(x, Y_CROWN_BASE + 1, z, "blackstone_wall")
 
     # ------------------------------------------------------------------
-    # 5. CROWN — 8 Dark-Stone Pillars + Multi-Color Floating Rings + Prismatic Beacon
+    # 5. CROWN — 8 Dark-Stone Pillars + Patterned Glowing Floating Rings + Crystalline Beacon
     # ------------------------------------------------------------------
     for idx, (cx, cz) in enumerate(octagon_corners(R3, C3)):
-        cap_col = NEON_SPECTRUM[idx % len(NEON_SPECTRUM)]
+        cap_col = RUNIC_SPECTRUM[idx % len(RUNIC_SPECTRUM)]
         place_grad_pillar(cx, cz, Y_CROWN_BASE, Y_CROWN_BASE + CROWN_H, cap_block=cap_col)
         b.set(cx, Y_CROWN_BASE + CROWN_H + 1, cz, "soul_lantern" if idx % 2 == 0 else "lantern")
 
-    # Lower floating ring: dark carved outer ring + prismatic glowing inner energy ring
+    # Lower floating ring: dark carved outer ring + textured Colored Glowstone & Runic Voidstone inner ring
     _, ring1_perim = octagon_points(RING_OUTER, int(round(RING_OUTER * 0.55)))
     for x, z in ring1_perim:
         b.set(x, Y_RING1, z, _frame_at(x, Y_RING1, z))
     _, ring1_in = octagon_points(RING_OUTER - 1, int(round((RING_OUTER - 1) * 0.55)))
     for x, z in ring1_in:
-        cidx = (x + z) % len(NEON_SPECTRUM)
-        b.set(x, Y_RING1, z, NEON_SPECTRUM[cidx] if ((x - z) % 2 == 0) else GLOW_SPECTRUM[cidx])
+        cidx = (x + z) % len(GLOW_SPECTRUM)
+        b.set(x, Y_RING1, z, GLOW_SPECTRUM[cidx] if ((x - z) % 2 == 0) else RUNIC_SPECTRUM[cidx])
 
-    # Upper smaller floating ring: alternating Cyan / Light Blue / Magenta / Purple glowing ring
+    # Upper smaller floating ring: Runic Voidstone corner nodes + translucent Stained Glass & Colored Glowstone
     _, ring2_perim = octagon_points(RING_INNER, int(round(RING_INNER * 0.55)))
     ring2_corners = set(octagon_corners(RING_INNER, int(round(RING_INNER * 0.55))))
     for x, z in ring2_perim:
         if (x, z) in ring2_corners:
-            b.set(x, Y_RING2, z, "color_glowstone_light_blue")
+            b.set(x, Y_RING2, z, "chisel:voidstoneRunic:9")
         else:
-            b.set(x, Y_RING2, z, "lapis_caelestis_cyan" if (abs(x) > abs(z)) else "lapis_caelestis_magenta")
+            b.set(x, Y_RING2, z, "color_glowstone_cyan" if (abs(x) > abs(z)) else "color_glowstone_purple")
 
-    # Central Infusion Altar base & prismatic vertical beacon column
+    # Central Infusion Altar base & translucent crystalline beacon column (Stained Glass + Colored Glowstone cores)
     b.fill(-1, Y3_BOT - 1, -1, 1, Y3_BOT - 1, 1, "amethyst_block")
     b.set(0, Y3_BOT, 0, "chiseled_blackstone")
-    b.set(0, Y3_BOT + 1, 0, "lapis_caelestis_light_blue")
+    b.set(0, Y3_BOT + 1, 0, "color_glowstone_cyan")
     for by in range(Y3_BOT + 3, Y_RING2 + 7):
         t = (by - (Y3_BOT + 3)) / float(max(1, (Y_RING2 + 7) - (Y3_BOT + 3)))
-        b.set(0, by, 0, _spectrum_block(t, real_light=False))
+        if by in (Y_RING1, Y_RING2):
+            b.set(0, by, 0, _pick_spec(GLOW_SPECTRUM, t))
+        else:
+            b.set(0, by, 0, _pick_spec(GLASS_SPECTRUM, t))
 
     # ------------------------------------------------------------------
     # 6. INTERIOR VERTICAL CIRCULATION STAIRCASES (Clean, Symmetrical, Open Center!)
@@ -606,27 +624,23 @@ def _add_interior_stairs(b: Build) -> None:
 
 def add_interior_details(b: Build) -> Build:
     """Overlay separable Thaumcraft interior room sketches onto the Grand F2 shell + stairs."""
-    b.name = "Grand F2 2B Multi-Color — Furnished Thaumcraft Interior"
+    b.name = "Grand F2 2B Patterned Arcane — Furnished Thaumcraft Interior"
 
     # ------------------------------------------------------------------
     # 1. FLOOR 1 — Essentia Distillation Hall & Jar Gallery Alcoves
     # ------------------------------------------------------------------
-    # Central Alchemical Furnace / Crucible Work Island (5x5 framed dais at center)
     for x in range(-3, 4):
         for z in range(-3, 4):
             if abs(x) + abs(z) <= 4:
                 b.set(x, Y1_BOT, z, "chiseled_blackstone" if (abs(x) == 3 or abs(z) == 3) else "tc_arcane_stone")
-    # Center glowing alchemical core (Crucible / Thaumatorium placeholder)
     b.set(0, Y1_BOT + 1, 0, "chisel_nether_brass")
-    b.set(0, Y1_BOT + 2, 0, "lapis_caelestis_cyan")
+    b.set(0, Y1_BOT + 2, 0, "color_glowstone_cyan")
     for dx, dz in ((2, 0), (-2, 0), (0, 2), (0, -2)):
         b.set(dx, Y1_BOT + 1, dz, "tc_amber_brick")
         b.set(dx, Y1_BOT + 2, dz, "soul_lantern" if dx != 0 else "lantern")
 
-    # 4 Diagonal Essentia Jar Gallery Shelving Bays (tiered Greatwood + colored glass jar placeholders!)
     jar_colors = ["cyan_stained_glass", "purple_stained_glass", "magenta_stained_glass", "light_blue_stained_glass"]
     for idx, (sx, sz) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))):
-        # Place shelving racks along inner diagonal at |x| + |z| = 18..19
         for k in range(-3, 4):
             ax = 9 + k
             az = 18 - ax
@@ -636,10 +650,8 @@ def add_interior_details(b: Build) -> Build:
             b.set(x, Y1_BOT + 2, z, "tc_greatwood_planks")
             b.set(x, Y1_BOT + 3, z, jar_colors[(idx + k + 2) % len(jar_colors)])
             b.set(x, Y1_BOT + 4, z, "deepslate_brick_slab_top")
-        # Lantern in front of each Essentia bay
         b.set(sx * 8, Y1_BOT, sz * 8, "lantern")
 
-    # 4 Cardinal inner arch framing bookshelves / Arcane Worktables
     for sgn in (-1, 1):
         for z in (12, -12):
             b.fill(sgn * 5, Y1_BOT, z, sgn * 6, Y1_BOT + 3, z, "bookshelf")
@@ -648,18 +660,16 @@ def add_interior_details(b: Build) -> Build:
     # ------------------------------------------------------------------
     # 2. FLOOR 2 — Arcane Research Study, Library & Central Energized Node Chamber
     # ------------------------------------------------------------------
-    # Central Energized Node Containment Pedestal (3x3 obsidian/glass chamber on central axis!)
     b.fill(-1, Y2_BOT, -1, 1, Y2_BOT, 1, "chiseled_blackstone")
     for dx, dz in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
         b.pillar(dx, dz, Y2_BOT + 1, Y2_BOT + 4, "blackstone_wall")
         b.set(dx, Y2_BOT + 5, dz, "soul_lantern")
     b.set(0, Y2_BOT + 1, 0, "chisel_nether_brass")
-    b.set(0, Y2_BOT + 2, 0, "lapis_caelestis_magenta")  # Glowing Energized Node placeholder!
+    b.set(0, Y2_BOT + 2, 0, "color_glowstone_magenta")
     b.set(0, Y2_BOT + 3, 0, "cyan_stained_glass")
     b.fill(-1, Y2_BOT + 4, -1, 1, Y2_BOT + 4, 1, "deepslate_brick_slab_top")
-    b.set(0, Y2_BOT + 4, 0, "lapis_caelestis_light_blue")
+    b.set(0, Y2_BOT + 4, 0, "chisel:futura:4")
 
-    # Tall Bookshelf Library Walls along West (-X) and North (-Z) diagonal niches (avoiding East/South stairwell!)
     for sx, sz in ((-1, -1), (-1, 1), (1, -1)):
         for k in range(-2, 3):
             ax = 6 + k
@@ -669,17 +679,15 @@ def add_interior_details(b: Build) -> Build:
                 b.fill(x, Y2_BOT, z, x, Y2_BOT + 4, z, "bookshelf")
                 b.set(x, Y2_BOT + 5, z, "deepslate_brick_slab_top")
 
-    # Research Table & Arcane Workbench desk cluster on the West side (-X) of Floor 2
     b.set(-5, Y2_BOT, -1, "tc_greatwood_planks")
     b.set(-5, Y2_BOT, 0, "crafting_table")
     b.set(-5, Y2_BOT, 1, "tc_greatwood_planks")
     b.set(-5, Y2_BOT + 1, -1, "lantern")
-    b.place_stair(-4, Y2_BOT, 0, "spruce", "w")  # Study chair
+    b.place_stair(-4, Y2_BOT, 0, "spruce", "w")
 
     # ------------------------------------------------------------------
     # 3. HIDDEN STABILIZER VAULT — Symmetrical Stabilizer Grid Markers
     # ------------------------------------------------------------------
-    # Mark a clean symmetrical 11x11 checkerboard of amethyst/candle stabilizer pads inside the 3-block vault
     for x in range(-6, 7):
         for z in range(-6, 7):
             if abs(x) + abs(z) <= 9 and (x + z) % 2 == 0 and not (x in (1, 2) and z in (2, 3)):
@@ -688,32 +696,27 @@ def add_interior_details(b: Build) -> Build:
     # ------------------------------------------------------------------
     # 4. FLOOR 3 — Grand 16-Pedestal Octagonal Infusion Altar Arena
     # ------------------------------------------------------------------
-    # 4 Inner Matrix Pillars (Arcane Stone Pillars flanking the central Runic Matrix at (±1, ±1))
     for dx, dz in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
         b.pillar(dx, dz, Y3_BOT, Y3_BOT + 1, "tc_arcane_stone")
         b.set(dx, Y3_BOT + 2, dz, "tc_arcane_slab")
 
-    # 16 Symmetrical Infusion Pedestal Plinths in a crisp octagonal ring!
     pedestals = [
-        # 8 cardinal/near-cardinal
         (0, -4), (0, 4), (-4, 0), (4, 0),
         (-2, -4), (2, -4), (-2, 4), (2, 4),
         (-4, -2), (-4, 2), (4, -2), (4, 2),
-        # 4 diagonal corners
         (-3, -3), (3, -3), (-3, 3), (3, 3),
     ]
     for px, pz in pedestals:
-        # Avoid overlapping stairwell guard on z=3..6 if any; keep symmetric by shifting z=4 pedestals slightly
         if b.get(px, Y3_BOT, pz) is not None:
             continue
         b.set(px, Y3_BOT, pz, "tc_arcane_brick")
         b.set(px, Y3_BOT + 1, pz, "tc_arcane_slab")
 
-    # 4 Corner Essentia Mirror / AE2 Infusion Provider Plinths
+    # 4 Corner Essentia Mirror / AE2 Infusion Provider Plinths (Runic Voidstone + Colored Glowstone + Soul Lantern)
     for dx, dz in ((-5, -5), (5, -5), (-5, 5), (5, 5)):
         if b.get(dx, Y3_BOT, dz) is None:
-            b.set(dx, Y3_BOT, dz, "chiseled_blackstone")
-            b.set(dx, Y3_BOT + 1, dz, "lapis_caelestis_cyan")
+            b.set(dx, Y3_BOT, dz, "chisel:voidstoneRunic:9")
+            b.set(dx, Y3_BOT + 1, dz, "color_glowstone_cyan")
             b.set(dx, Y3_BOT + 2, dz, "soul_lantern")
 
     return b
