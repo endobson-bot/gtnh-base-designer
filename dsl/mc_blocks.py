@@ -427,11 +427,20 @@ def _init_gtnh_292_decorative() -> None:
     register_mod_block("ztones_aurora", "Ztones:auroraBlock", 0, tex_key="quartz_block", color=(112, 192, 212), label="Ztones Aurora")
     register_mod_block("ztones_lamp_flat", "Ztones:lampf", 0, tex_key="glowstone", light=15, color=(240, 244, 250), label="Ztones Flat Lamp")
 
-    # Crying Obsidian (Et Futurum) — dark obsidian with glowing purple veins
+    # Crying Obsidian, Concrete (16 colors), Lanterns, Soul Lanterns, Chains (Et Futurum)
     register_mod_block("crying_obsidian", "etfuturum:crying_obsidian", 0, tex_key="obsidian", light=10, color=(46, 20, 74), label="Crying Obsidian")
+    register_mod_block("lantern", "etfuturum:lantern", 0, shape="torch", occludes=False, light=15, color=(255, 195, 90), label="Lantern (Standing)")
+    register_mod_block("lantern_hanging", "etfuturum:lantern", 1, shape="torch", occludes=False, light=15, color=(255, 195, 90), label="Lantern (Hanging)")
+    register_mod_block("soul_lantern", "etfuturum:soul_lantern", 0, shape="torch", occludes=False, light=12, color=(90, 225, 235), label="Soul Lantern (Standing)")
+    register_mod_block("soul_lantern_hanging", "etfuturum:soul_lantern", 1, shape="torch", occludes=False, light=12, color=(90, 225, 235), label="Soul Lantern (Hanging)")
+    register_mod_block("chain", "etfuturum:chain", 0, shape="fence", occludes=False, light=0, color=(64, 68, 76), label="Chain")
 
-    # Chisel Antiblocks (fullbright fake-emissive CTM blocks; dye meta = 15 - wool_meta)
-    # ExtraUtilities Lapis Caelestis / greenscreen (fullbright flat blocks; standard wool meta 0..15)
+    # Botania luminous decorative blocks
+    register_mod_block("botania_sea_lamp", "Botania:seaLamp", 0, tex_key="glowstone", light=15, color=(152, 218, 212), label="Botania Sea Lantern")
+    register_mod_block("botania_shimmerrock", "Botania:shimmerrock", 0, tex_key="quartz_block", light=0, color=(196, 178, 214), label="Shimmerrock")
+    register_mod_block("botania_bifrost", "Botania:bifrostPerm", 0, shape="glass", occludes=False, light=10, color=(178, 128, 235), alpha=0.6, label="Bifrost Block")
+
+    # Chisel Antiblocks (fullbright CTM), ExtraUtilities Lapis Caelestis & Colored Glowstone (16 colors), Et Futurum Concrete (16 colors)
     for dye, wmeta, wrgb, _ in DYE_COLORS:
         title = dye.replace("_", " ").title()
         anti_meta = 15 - wmeta
@@ -442,6 +451,14 @@ def _init_gtnh_292_decorative() -> None:
         register_mod_block(
             f"lapis_caelestis_{dye}", "ExtraUtilities:greenscreen", wmeta,
             tex_key="quartz_block", light=15, color=wrgb, label=f"Lapis Caelestis ({title})"
+        )
+        register_mod_block(
+            f"color_glowstone_{dye}", "ExtraUtilities:color_lightgem", wmeta,
+            tex_key="glowstone", light=15, color=wrgb, label=f"Colored Glowstone ({title})"
+        )
+        register_mod_block(
+            f"concrete_{dye}", "etfuturum:concrete", wmeta,
+            tex_key="hardened_clay", light=0, color=wrgb, label=f"{title} Concrete"
         )
 
 
