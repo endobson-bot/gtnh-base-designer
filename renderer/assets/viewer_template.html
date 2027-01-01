@@ -124,10 +124,21 @@
   <div class="panel">
     <div class="ctrl-row">
       <span>Y-Slice: <strong id="slice-val">All</strong></span>
-      <button id="btn-single">Single Layer</button>
+      <div style="display:flex;gap:4px;">
+        <button id="btn-single">Single Y</button>
+        <button id="btn-reset-cuts">Reset</button>
+      </div>
     </div>
     <div class="ctrl-row">
       <input type="range" id="slice-slider" min="0" max="10" value="10" />
+    </div>
+    <div class="ctrl-row">
+      <span>X-Cut: <strong id="xcut-val">All</strong></span>
+      <input type="range" id="xcut-slider" min="0" max="10" value="10" />
+    </div>
+    <div class="ctrl-row">
+      <span>Z-Cut: <strong id="zcut-val">All</strong></span>
+      <input type="range" id="zcut-slider" min="0" max="10" value="10" />
     </div>
     <div class="btn-row" id="stage-row">
       <button id="btn-st-all" class="active">All (1+2)</button>
@@ -137,6 +148,7 @@
     <div class="btn-row">
       <button id="btn-grid" class="active">Chunk Grid</button>
       <button id="btn-night">Dusk Mode</button>
+      <button id="btn-lightmap">Light Map</button>
       <button id="btn-bom" class="active">Materials</button>
     </div>
   </div>
@@ -162,6 +174,7 @@
 
 <script>/*__THREE_JS__*/</script>
 <script>
+const ATLAS_TEXTURES = /*__ATLAS_TEXTURES__*/{};
 const BUILD_DATA = /*__BUILD_JSON__*/null;
 
 (function() {
@@ -171,12 +184,19 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
   const palette = BUILD_DATA.palette;
   const voxels = BUILD_DATA.voxels;
   const complexItems = BUILD_DATA.complex || [];
+  const darkTiles = BUILD_DATA.dark_tiles || [];
+
+  let currentMaxX = W - 1;
+  let currentMaxY = H - 1;
+  let currentMaxZ = L - 1;
+  let currentSingle = false;
 
   // Spatial occupancy map for neighbor culling & AO
   const grid = new Int16Array(W * H * L);
   grid.fill(-1);
   const idxOf = (x, y, z) => (y * L + z) * W + x;
   const inBounds = (x, y, z) => x >= 0 && x < W && y >= 0 && y < H && z >= 0 && z < L;
+  const inCut = (x, y, z, maxY, single) => x <= currentMaxX && z <= currentMaxZ && (single ? (y === maxY) : (y <= maxY));
   for (let i = 0; i < voxels.length; i++) {
     const [x, y, z, p] = voxels[i];
     if (inBounds(x, y, z)) grid[idxOf(x, y, z)] = p;
@@ -188,14 +208,12 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
     if (inBounds(x, y, z)) complexMap.set(idxOf(x, y, z), c);
   }
   const isOccluder = (x, y, z, maxY, single) => {
-    if (!inBounds(x, y, z)) return false;
-    if (single ? (y !== maxY) : (y > maxY)) return false;
+    if (!inBounds(x, y, z) || !inCut(x, y, z, maxY, single)) return false;
     const p = grid[idxOf(x, y, z)];
     return p >= 0 && palette[p].occludes;
   };
   const hasBlock = (x, y, z, maxY, single) => {
-    if (!inBounds(x, y, z)) return false;
-    if (single ? (y !== maxY) : (y > maxY)) return false;
+    if (!inBounds(x, y, z) || !inCut(x, y, z, maxY, single)) return false;
     return grid[idxOf(x, y, z)] >= 0 || complexMap.has(idxOf(x, y, z));
   };
 
@@ -211,8 +229,21 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
 
   const texCache = new Map();
   function makeTexture(spec, faceRole = "side") {
-    const key = `${spec.tex_key}|${spec.color.join(",")}|${spec.alpha}|${faceRole}`;
+    const key = `${spec.alias}|${spec.tex_key}|${spec.color.join(",")}|${spec.alpha}|${faceRole}`;
     if (texCache.has(key)) return texCache.get(key);
+
+    const atlasUri = ATLAS_TEXTURES[spec.alias] || ATLAS_TEXTURES[spec.mc_name];
+    if (atlasUri) {
+      const imgEl = new Image();
+      const tex = new THREE.Texture(imgEl);
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      tex.generateMipmaps = false;
+      imgEl.onload = () => { tex.needsUpdate = true; renderer.render(scene, activeCam); };
+      imgEl.src = atlasUri;
+      texCache.set(key, tex);
+      return tex;
+    }
 
     const c = document.createElement("canvas");
     c.width = 16; c.height = 16;
@@ -580,10 +611,55 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
     }
   }
 
-  let currentMaxY = H - 1;
-  let currentSingle = false;
   let currentStageMode = "all"; // "all" | "stage1" | "stage2_focus"
+  let showLightMap = false;
   let raycastMeshes = [];
+  const lightMapGroup = new THREE.Group();
+  lightMapGroup.visible = false;
+  scene.add(lightMapGroup);
+
+  function rebuildLightMap(maxY, single) {
+    while (lightMapGroup.children.length) {
+      const ch = lightMapGroup.children[0];
+      if (ch.geometry) ch.geometry.dispose();
+      lightMapGroup.remove(ch);
+    }
+    if (!darkTiles.length) return;
+    const pos = [], col = [], idx = [];
+    for (let i = 0; i < darkTiles.length; i++) {
+      const [x, y, z, lv] = darkTiles[i];
+      if (!inCut(x, y, z, maxY, single)) continue;
+      const base = pos.length / 3;
+      const yy = y + 1.04;
+      const pad = 0.08;
+      pos.push(
+        x + pad, yy, z + pad,
+        x + 1 - pad, yy, z + pad,
+        x + 1 - pad, yy, z + 1 - pad,
+        x + pad, yy, z + 1 - pad
+      );
+      // Red for pitch dark (0..3), amber-orange for dim (4..7)
+      const r = 1.0, g = lv <= 3 ? 0.16 : 0.55, b = 0.12;
+      for (let k = 0; k < 4; k++) col.push(r, g, b);
+      idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
+    }
+    if (pos.length) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+      geo.setIndex(idx);
+      const mat = new THREE.MeshBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.68,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.renderOrder = 5;
+      lightMapGroup.add(mesh);
+    }
+  }
 
   function rebuildWorld(maxY, single) {
     currentMaxY = maxY;
@@ -614,7 +690,7 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
 
     for (let i = 0; i < voxels.length; i++) {
       const [x, y, z, pIdx] = voxels[i];
-      if (single ? (y !== maxY) : (y > maxY)) continue;
+      if (!inCut(x, y, z, maxY, single)) continue;
       const spec = palette[pIdx];
       if (spec.light >= 14) lightPositions.push([x + 0.5, y + 0.5, z + 0.5]);
 
@@ -705,7 +781,7 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
       for (let i = 0; i < complexItems.length; i++) {
         const c = complexItems[i];
         const [x, y, z] = c.pos;
-        if (single ? (y !== maxY) : (y > maxY)) continue;
+        if (!inCut(x, y, z, maxY, single)) continue;
         if ((c.light || 0) >= 14) lightPositions.push([x + 0.5, y + 0.5, z + 0.5]);
         const parts = c.parts || [];
         for (let pi = 0; pi < parts.length; pi++) {
@@ -1041,18 +1117,44 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
   const slider = document.getElementById("slice-slider");
   slider.max = H - 1;
   slider.value = H - 1;
+  const xSlider = document.getElementById("xcut-slider");
+  xSlider.max = W - 1;
+  xSlider.value = W - 1;
+  const zSlider = document.getElementById("zcut-slider");
+  zSlider.max = L - 1;
+  zSlider.value = L - 1;
+
   const sliceVal = document.getElementById("slice-val");
+  const xCutVal = document.getElementById("xcut-val");
+  const zCutVal = document.getElementById("zcut-val");
   const btnSingle = document.getElementById("btn-single");
+  const btnResetCuts = document.getElementById("btn-reset-cuts");
+
   const updateSlice = () => {
     const y = parseInt(slider.value, 10);
+    currentMaxX = parseInt(xSlider.value, 10);
+    currentMaxZ = parseInt(zSlider.value, 10);
     sliceVal.textContent = (!currentSingle && y === H - 1) ? "All" : (currentSingle ? `Y = ${y}` : `0..${y}`);
+    xCutVal.textContent = (currentMaxX === W - 1) ? "All" : `0..${currentMaxX}`;
+    zCutVal.textContent = (currentMaxZ === L - 1) ? "All" : `0..${currentMaxZ}`;
     rebuildWorld(y, currentSingle);
+    rebuildLightMap(y, currentSingle);
     updateCamera();
   };
   slider.addEventListener("input", updateSlice);
+  xSlider.addEventListener("input", updateSlice);
+  zSlider.addEventListener("input", updateSlice);
   btnSingle.onclick = () => {
     currentSingle = !currentSingle;
     btnSingle.classList.toggle("active", currentSingle);
+    updateSlice();
+  };
+  btnResetCuts.onclick = () => {
+    currentSingle = false;
+    btnSingle.classList.remove("active");
+    slider.value = H - 1;
+    xSlider.value = W - 1;
+    zSlider.value = L - 1;
     updateSlice();
   };
 
@@ -1084,6 +1186,22 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
     btnGrid.classList.toggle("active", gridGroup.visible);
     updateCamera();
   };
+
+  const btnLightMap = document.getElementById("btn-lightmap");
+  const setLightMap = (v) => {
+    showLightMap = !!v;
+    lightMapGroup.visible = showLightMap;
+    btnLightMap.classList.toggle("active", showLightMap);
+    if (showLightMap) rebuildLightMap(currentMaxY, currentSingle);
+    updateCamera();
+  };
+  if (darkTiles.length === 0) {
+    btnLightMap.textContent = "Light ✓";
+    btnLightMap.title = "0 dark interior tiles!";
+  } else {
+    btnLightMap.textContent = `Light (${darkTiles.length})`;
+  }
+  btnLightMap.onclick = () => setLightMap(!showLightMap);
 
   let isNight = false;
   const setNight = (v) => {
@@ -1186,6 +1304,7 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
 
   // Initial build
   rebuildWorld(H - 1, false);
+  rebuildLightMap(H - 1, false);
   setPreset("iso_front");
 
   // Programmatic API for headless Playwright rendering
@@ -1196,8 +1315,17 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
       slider.value = maxY;
       currentSingle = !!single;
       rebuildWorld(maxY, currentSingle);
+      rebuildLightMap(maxY, currentSingle);
       updateCamera();
     },
+    setCuts(maxX, maxY, maxZ, singleY = false) {
+      xSlider.value = maxX;
+      slider.value = maxY;
+      zSlider.value = maxZ;
+      currentSingle = !!singleY;
+      updateSlice();
+    },
+    setLightMap(vis) { setLightMap(!!vis); },
     setStageMode(mode) { setStageMode(mode); },
     setChunkGrid(vis) { gridGroup.visible = !!vis; updateCamera(); },
     setNight(v) { setNight(!!v); },

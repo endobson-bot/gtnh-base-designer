@@ -768,3 +768,85 @@ def mirror_te_placement(te: TileEntityPlacement, axis: str) -> TileEntityPlaceme
         ns = (_CARP_MIRROR_X if axis == "x" else _CARP_MIRROR_Z).get(s, s)
         return make_carpenter_slope_placement(ns, kd["cover"], glowstone=kd.get("glowstone", False))
     return te
+
+
+# 90-degree clockwise rotation around +Y: (x, z) -> (-z, x), N -> E -> S -> W
+_FACE_ROT90 = {0: 0, 1: 1, 2: 5, 5: 3, 3: 4, 4: 2}
+_EDGE_ROT90 = {0: 2, 2: 3, 3: 1, 1: 0, 8: 5, 5: 10, 10: 4, 4: 8, 9: 7, 7: 11, 11: 6, 6: 9}
+_CORNER_ROT90 = {0: 4, 4: 6, 6: 2, 2: 0, 1: 5, 5: 7, 7: 3, 3: 1}
+_POST_ROT90 = {0: 0, 1: 2, 2: 1}
+_CARP_ROT90 = {
+    "wedge_n": "wedge_e", "wedge_e": "wedge_s", "wedge_s": "wedge_w", "wedge_w": "wedge_n",
+    "wedge_n_top": "wedge_e_top", "wedge_e_top": "wedge_s_top", "wedge_s_top": "wedge_w_top", "wedge_w_top": "wedge_n_top",
+    "wedge_nw": "wedge_ne", "wedge_ne": "wedge_se", "wedge_se": "wedge_sw", "wedge_sw": "wedge_nw",
+}
+_DIR_ROT90 = {"n": "e", "e": "s", "s": "w", "w": "n"}
+
+
+def _rot90_micro_part(p: MicroPart) -> MicroPart:
+    if p.part_type in ("mcr_face", "mcr_hllw"):
+        return MicroPart(p.part_type, _FACE_ROT90[p.slot], p.size, p.material_alias)
+    if p.part_type == "mcr_edge":
+        return MicroPart(p.part_type, _EDGE_ROT90[p.slot], p.size, p.material_alias)
+    if p.part_type == "mcr_cnr":
+        return MicroPart(p.part_type, _CORNER_ROT90[p.slot], p.size, p.material_alias)
+    if p.part_type == "mcr_post":
+        return MicroPart(p.part_type, _POST_ROT90[p.slot], p.size, p.material_alias)
+    return p
+
+
+def rotate_te_placement(te: TileEntityPlacement, steps_cw: int = 1) -> TileEntityPlacement:
+    """Rotate a TileEntityPlacement clockwise around +Y by `steps_cw * 90` degrees."""
+    steps = steps_cw % 4
+    if steps == 0:
+        return te
+    cur = te
+    for _ in range(steps):
+        kd = cur.kind_data
+        t = kd.get("type")
+        if t == "multipart":
+            cur = make_multipart_placement([_rot90_micro_part(p) for p in kd["parts"]])
+        elif t == "arch_shape":
+            cur = make_arch_shape_placement(
+                kd["shape"],
+                kd["base"],
+                side=_FACE_ROT90.get(kd["side"], kd["side"]),
+                turn=(kd["turn"] + 1) & 3,
+                secondary_alias=kd.get("secondary"),
+            )
+        elif t == "carpenter_slope":
+            ns = _CARP_ROT90.get(kd["slope"], kd["slope"])
+            cur = make_carpenter_slope_placement(ns, kd["cover"], glowstone=kd.get("glowstone", False))
+        elif t == "enderio_painted":
+            nf = _DIR_ROT90.get(kd.get("facing", "n"), "n")
+            cur = make_enderio_painted_placement(
+                kd["kind"], kd["source"], meta=kd.get("meta", 0), facing=nf, upside_down=kd.get("upside_down", False)
+            )
+    return cur
+
+
+def remap_te_materials(te: TileEntityPlacement, alias_remap: Dict[str, str]) -> TileEntityPlacement:
+    """Remap material aliases inside a TileEntityPlacement (for stamp palette_override)."""
+    if not alias_remap:
+        return te
+    kd = te.kind_data
+    t = kd.get("type")
+    if t == "multipart":
+        parts = [
+            MicroPart(p.part_type, p.slot, p.size, alias_remap.get(p.material_alias, p.material_alias))
+            for p in kd["parts"]
+        ]
+        return make_multipart_placement(parts)
+    if t == "arch_shape":
+        nb = alias_remap.get(kd["base"], kd["base"])
+        ns = alias_remap.get(kd["secondary"], kd["secondary"]) if kd.get("secondary") else None
+        return make_arch_shape_placement(kd["shape"], nb, side=kd["side"], turn=kd["turn"], secondary_alias=ns)
+    if t == "carpenter_slope":
+        nc = alias_remap.get(kd["cover"], kd["cover"])
+        return make_carpenter_slope_placement(kd["slope"], nc, glowstone=kd.get("glowstone", False))
+    if t == "enderio_painted":
+        ns = alias_remap.get(kd["source"], kd["source"])
+        return make_enderio_painted_placement(
+            kd["kind"], ns, meta=kd.get("meta", 0), facing=kd.get("facing", "n"), upside_down=kd.get("upside_down", False)
+        )
+    return te

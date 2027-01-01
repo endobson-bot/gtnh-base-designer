@@ -20,12 +20,15 @@ _HERE = Path(__file__).resolve().parent
 ASSETS_DIR = (_HERE / "assets") if (_HERE / "assets").exists() else (_HERE.parent / "assets")
 THREE_JS_PATH = ASSETS_DIR / "three.min.js"
 TEMPLATE_PATH = ASSETS_DIR / "viewer_template.html"
+ATLAS_PATH = ASSETS_DIR / "gtnh_textures.json"
 
 
 def build_html(build_json_str: str) -> str:
     three_js = THREE_JS_PATH.read_text(encoding="utf-8")
     template = TEMPLATE_PATH.read_text(encoding="utf-8")
+    atlas_json = ATLAS_PATH.read_text(encoding="utf-8") if ATLAS_PATH.exists() else "{}"
     html = template.replace("/*__THREE_JS__*/", three_js, 1)
+    html = html.replace("/*__ATLAS_TEXTURES__*/{}", atlas_json, 1)
     html = html.replace("/*__BUILD_JSON__*/null", build_json_str, 1)
     return html
 

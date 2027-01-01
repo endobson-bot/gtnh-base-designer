@@ -31,6 +31,8 @@ from mc_complex import (
     make_generic_te_placement,
     make_multipart_placement,
     mirror_te_placement,
+    remap_te_materials,
+    rotate_te_placement,
 )
 from mc_schematic import read_schematic, write_schematic
 
@@ -450,6 +452,165 @@ class Build:
             te_add[(x, y, mz)] = mirror_te_placement(te, "z")
         self.tile_entities.update(te_add)
 
+    # ------------------------------------------------------------------
+    # Composable Sub-Builds: stamp(), 90° Rotation & Radial Symmetry
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _rotate_alias_y90(alias: str, steps_cw: int) -> str:
+        steps = steps_cw % 4
+        if steps == 0:
+            return alias
+        spec = REGISTRY.get(alias)
+        if spec is None:
+            return alias
+        rot_dir = {"n": "e", "e": "s", "s": "w", "w": "n"}
+        cur = alias
+        for _ in range(steps):
+            sp = REGISTRY[cur]
+            if sp.shape == "stair":
+                base = cur.split(":")[0]
+                nf = rot_dir.get(sp.facing, sp.facing)
+                cur = f"{base}:{nf}_top" if sp.upside_down else f"{base}:{nf}"
+            elif sp.shape == "pillar" and sp.facing in ("x", "z"):
+                if cur.endswith("_x"):
+                    cand = cur[:-2] + "_z"
+                    if cand in REGISTRY:
+                        cur = cand
+                elif cur.endswith("_z"):
+                    cand = cur[:-2] + "_x"
+                    if cand in REGISTRY:
+                        cur = cand
+        return cur
+
+    @staticmethod
+    def _flip_alias(alias: str, axis: str) -> str:
+        spec = REGISTRY.get(alias)
+        if spec is None or spec.shape != "stair":
+            return alias
+        fmap = {"e": "w", "w": "e", "n": "n", "s": "s"} if axis == "x" else {"n": "s", "s": "n", "e": "e", "w": "w"}
+        base = alias.split(":")[0]
+        nf = fmap.get(spec.facing, spec.facing)
+        return f"{base}:{nf}_top" if spec.upside_down else f"{base}:{nf}"
+
+    def stamp(
+        self,
+        sub: "Build",
+        offset: Tuple[int, int, int] = (0, 0, 0),
+        *,
+        rot_y: int = 0,
+        flip_x: bool = False,
+        flip_z: bool = False,
+        palette_override: Optional[Dict[str, str]] = None,
+        overwrite: bool = True,
+        pivot: Tuple[int, int] = (0, 0),
+    ) -> None:
+        """Stamp another Build into this Build with 90° Y-rotation, optional mirroring, and palette remapping.
+
+        rot_y: rotation clockwise around +Y in degrees (0, 90, 180, 270) or quarter-turn steps.
+        palette_override: maps palette token names (e.g. 'wall' or '@wall') OR raw source block aliases
+            to replacement block aliases/tokens resolved against this Build's palette.
+        """
+        steps = (rot_y // 90) % 4 if rot_y % 90 == 0 else int(round(rot_y / 90.0)) % 4
+        ox, oy, oz = int(offset[0]), int(offset[1]), int(offset[2])
+        px, pz = int(pivot[0]), int(pivot[1])
+
+        # Build concrete alias -> alias remap from palette_override
+        alias_remap: Dict[str, str] = {}
+        if palette_override:
+            for k, v in palette_override.items():
+                key = k[1:] if k.startswith("@") else k
+                src_alias = sub.resolve(key).alias if key in sub.palette or key in REGISTRY else key
+                dst_alias = self.resolve(v).alias
+                alias_remap[src_alias] = dst_alias
+
+        def xform_xz(x: int, z: int) -> Tuple[int, int]:
+            lx, lz = x - px, z - pz
+            if flip_x:
+                lx = -lx
+            if flip_z:
+                lz = -lz
+            for _ in range(steps):
+                lx, lz = -lz, lx
+            return ox + lx + px, oz + lz + pz
+
+        for (x, y, z), alias in sub.voxels.items():
+            nx, nz = xform_xz(x, z)
+            ny = oy + y
+            if not overwrite and ((nx, ny, nz) in self.voxels or (nx, ny, nz) in self.tile_entities):
+                continue
+            a = alias_remap.get(alias, alias)
+            if flip_x:
+                a = self._flip_alias(a, "x")
+            if flip_z:
+                a = self._flip_alias(a, "z")
+            a = self._rotate_alias_y90(a, steps)
+            self.tile_entities.pop((nx, ny, nz), None)
+            self.voxels[(nx, ny, nz)] = a
+
+        for (x, y, z), te in sub.tile_entities.items():
+            nx, nz = xform_xz(x, z)
+            ny = oy + y
+            if not overwrite and ((nx, ny, nz) in self.voxels or (nx, ny, nz) in self.tile_entities):
+                continue
+            t2 = remap_te_materials(te, alias_remap)
+            if flip_x:
+                t2 = mirror_te_placement(t2, "x")
+            if flip_z:
+                t2 = mirror_te_placement(t2, "z")
+            t2 = rotate_te_placement(t2, steps)
+            self.voxels.pop((nx, ny, nz), None)
+            self.tile_entities[(nx, ny, nz)] = t2
+
+        for zobj in sub.zones:
+            c1 = xform_xz(zobj.x1, zobj.z1)
+            c2 = xform_xz(zobj.x2, zobj.z2)
+            self.reserve_zone(
+                zobj.name,
+                c1[0], oy + zobj.y1, c1[1],
+                c2[0], oy + zobj.y2, c2[1],
+                multiblock=zobj.multiblock,
+            )
+
+    def radial_array(
+        self,
+        sub: "Build",
+        center: Tuple[int, int] = (0, 0),
+        *,
+        y_offset: int = 0,
+        count: int = 4,
+        palette_override: Optional[Dict[str, str]] = None,
+        overwrite: bool = True,
+    ) -> None:
+        """Stamp `sub` radially around `center=(cx, cz)` at 4 cardinal (90°) or 8 (45° voxel-rotated) steps."""
+        cx, cz = int(center[0]), int(center[1])
+        if count == 4:
+            for deg in (0, 90, 180, 270):
+                self.stamp(sub, offset=(cx, y_offset, cz), rot_y=deg, palette_override=palette_override, overwrite=overwrite)
+            return
+        import math
+        for i in range(count):
+            deg = (360.0 * i) / count
+            if abs(deg % 90.0) < 1e-6:
+                self.stamp(sub, offset=(cx, y_offset, cz), rot_y=int(round(deg)), palette_override=palette_override, overwrite=overwrite)
+            else:
+                rad = math.radians(deg)
+                ca, sa = math.cos(rad), math.sin(rad)
+                steps = int(round(deg / 90.0)) % 4
+                for (x, y, z), alias in sub.voxels.items():
+                    nx = cx + int(round(x * ca - z * sa))
+                    nz = cz + int(round(x * sa + z * ca))
+                    ny = y_offset + y
+                    if not overwrite and ((nx, ny, nz) in self.voxels or (nx, ny, nz) in self.tile_entities):
+                        continue
+                    self.voxels[(nx, ny, nz)] = self._rotate_alias_y90(alias, steps)
+                for (x, y, z), te in sub.tile_entities.items():
+                    nx = cx + int(round(x * ca - z * sa))
+                    nz = cz + int(round(x * sa + z * ca))
+                    ny = y_offset + y
+                    if not overwrite and ((nx, ny, nz) in self.voxels or (nx, ny, nz) in self.tile_entities):
+                        continue
+                    self.tile_entities[(nx, ny, nz)] = rotate_te_placement(te, steps)
+
     def reserve_zone(
         self,
         name: str,
@@ -536,6 +697,56 @@ class Build:
             "stage2b": self.bom("2b"),
         }
 
+    def compute_light_map(self) -> Dict[Tuple[int, int, int], int]:
+        """Run Minecraft-style 6-neighbor block-light BFS across Stage 1 + Stage 2 emissive blocks."""
+        (min_x, min_y, min_z), (max_x, max_y, max_z) = self.bounds()
+        light_map: Dict[Tuple[int, int, int], int] = {}
+        q: deque[Tuple[int, int, int, int]] = deque()
+        for pos, alias in self.voxels.items():
+            em = REGISTRY[alias].light
+            if em > 0:
+                light_map[pos] = em
+                q.append((pos[0], pos[1], pos[2], em))
+        for pos, te in self.tile_entities.items():
+            if te.light > 0:
+                light_map[pos] = max(light_map.get(pos, 0), te.light)
+                q.append((pos[0], pos[1], pos[2], te.light))
+        while q:
+            x, y, z, lv = q.popleft()
+            if lv <= 1:
+                continue
+            nlv = lv - 1
+            for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+                nx, ny, nz = x + dx, y + dy, z + dz
+                if not (min_x <= nx <= max_x and min_y <= ny <= max_y and min_z <= nz <= max_z):
+                    continue
+                nb = self.get(nx, ny, nz)
+                nte = self.tile_entities.get((nx, ny, nz))
+                if (nb is not None and nb.occludes) or (nte is not None and nte.occludes):
+                    continue
+                if light_map.get((nx, ny, nz), 0) < nlv:
+                    light_map[(nx, ny, nz)] = nlv
+                    q.append((nx, ny, nz, nlv))
+        return light_map
+
+    def find_dark_interior_tiles(self) -> List[Tuple[int, int, int, int]]:
+        """Return list of (x, y, z, light_level) for roofed walkable floor tiles with block-light < 8."""
+        (_, _, _), (_, max_y, _) = self.bounds()
+        occupied = set(self.voxels.keys()) | set(self.tile_entities.keys())
+        light_map = self.compute_light_map()
+        dark: List[Tuple[int, int, int, int]] = []
+        for (x, y, z), alias in sorted(self.voxels.items()):
+            spec = REGISTRY[alias]
+            if not spec.occludes:
+                continue
+            if (x, y + 1, z) not in occupied and (x, y + 2, z) not in occupied:
+                has_roof = any((x, ry, z) in occupied for ry in range(y + 3, max_y + 1))
+                if has_roof:
+                    lv = light_map.get((x, y + 1, z), 0)
+                    if lv < 8:
+                        dark.append((x, y, z, lv))
+        return dark
+
     def lint(self) -> Dict[str, Any]:
         """Run structural, chunk-alignment, reserved-zone, and interior lighting checks across Stage 1 + 2."""
         warnings: List[str] = []
@@ -573,44 +784,9 @@ class Build:
         if floating > 0:
             warnings.append(f"Found {floating} completely disconnected floating block(s).")
 
-        # 3. Block-light BFS (includes luminous Stage 2 microblocks & EnderIO painted glowstone!)
-        light_map: Dict[Tuple[int, int, int], int] = {}
-        q: deque[Tuple[int, int, int, int]] = deque()
-        for pos, alias in self.voxels.items():
-            em = REGISTRY[alias].light
-            if em > 0:
-                light_map[pos] = em
-                q.append((pos[0], pos[1], pos[2], em))
-        for pos, te in self.tile_entities.items():
-            if te.light > 0:
-                light_map[pos] = max(light_map.get(pos, 0), te.light)
-                q.append((pos[0], pos[1], pos[2], te.light))
-        while q:
-            x, y, z, lv = q.popleft()
-            if lv <= 1:
-                continue
-            nlv = lv - 1
-            for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
-                nx, ny, nz = x + dx, y + dy, z + dz
-                if not (min_x <= nx <= max_x and min_y <= ny <= max_y and min_z <= nz <= max_z):
-                    continue
-                nb = self.get(nx, ny, nz)
-                nte = self.tile_entities.get((nx, ny, nz))
-                if (nb is not None and nb.occludes) or (nte is not None and nte.occludes):
-                    continue
-                if light_map.get((nx, ny, nz), 0) < nlv:
-                    light_map[(nx, ny, nz)] = nlv
-                    q.append((nx, ny, nz, nlv))
-
-        dark_spots = 0
-        for (x, y, z), alias in self.voxels.items():
-            spec = REGISTRY[alias]
-            if not spec.occludes:
-                continue
-            if (x, y + 1, z) not in occupied and (x, y + 2, z) not in occupied:
-                has_roof = any((x, ry, z) in occupied for ry in range(y + 3, max_y + 1))
-                if has_roof and light_map.get((x, y + 1, z), 0) < 8:
-                    dark_spots += 1
+        # 3. Block-light BFS for interior mob-spawn check
+        dark_list = self.find_dark_interior_tiles()
+        dark_spots = len(dark_list)
         if dark_spots > 0:
             warnings.append(f"Interior lighting: {dark_spots} roofed floor tile(s) have block-light < 8 (mob spawn risk).")
 
@@ -631,7 +807,7 @@ class Build:
         }
 
     # ------------------------------------------------------------------
-    # Serialization: JSON (v2 with subvoxels & stages) & GTNH .schematic
+    # Serialization: JSON (v2 with subvoxels, stages & light heatmap) & .schematic
     # ------------------------------------------------------------------
     def to_dict(self) -> Dict[str, Any]:
         (min_x, min_y, min_z), (max_x, max_y, max_z) = self.bounds()
@@ -703,6 +879,11 @@ class Build:
                 "fov": cam.get("fov", 70.0),
             }
 
+        dark_tiles = [
+            [x - min_x, y - min_y, z - min_z, lv]
+            for (x, y, z, lv) in self.find_dark_interior_tiles()
+        ]
+
         return {
             "name": self.name,
             "dimensions": {
@@ -714,6 +895,7 @@ class Build:
             "palette": palette_list,
             "voxels": blocks_compact,
             "complex": complex_list,
+            "dark_tiles": dark_tiles,
             "cameras": shifted_cams,
             "bom": self.bom("all"),
             "bom_by_stage": self.bom_by_stage(),
