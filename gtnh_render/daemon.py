@@ -129,6 +129,7 @@ def render_job(
         "schematic": str(schematic_path.resolve()),
         "origin": [ox, oy, oz],
         "clear_box": [ox - 4, oy, oz - 4, ox + W + 4, oy + H + 8, oz + L + 4],
+        "post_paste_ticks": 12 if data.get("complex") else 4,
         "out_dir": str(out_dir.resolve()),
         "cameras": cameras,
     }
@@ -170,6 +171,25 @@ def _make_sheet(images: List[Path], out_path: Path, cols: int = 2) -> None:
     sheet.save(out_path)
 
 
+def render_two_stage_comparison(
+    build_json: Path,
+    stage1_schematic: Path,
+    full_schematic: Path,
+    out_dir: Path,
+    wait_frames: int = 35,
+    timeout_s: int = 600,
+) -> Path:
+    """Render Stage 1 shell vs Stage 1+2 full schematics back-to-back and assemble a side-by-side comparison sheet."""
+    s1_imgs = render_job(build_json, stage1_schematic, out_dir / "stage1", wait_frames=wait_frames, timeout_s=timeout_s)
+    full_imgs = render_job(build_json, full_schematic, out_dir / "full", wait_frames=wait_frames, timeout_s=timeout_s)
+    paired: List[Path] = []
+    for a, b in zip(s1_imgs, full_imgs):
+        paired.extend([a, b])
+    cmp_path = out_dir / "stage1_vs_full_beauty.png"
+    _make_sheet(paired, cmp_path, cols=2)
+    return cmp_path
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -182,6 +202,13 @@ def main() -> None:
     r.add_argument("--out-dir", type=Path, required=True)
     r.add_argument("--wait-frames", type=int, default=35)
     r.add_argument("--timeout", type=int, default=600)
+    c = sub.add_parser("compare-stages")
+    c.add_argument("build_json", type=Path)
+    c.add_argument("stage1_schematic", type=Path)
+    c.add_argument("full_schematic", type=Path)
+    c.add_argument("--out-dir", type=Path, required=True)
+    c.add_argument("--wait-frames", type=int, default=35)
+    c.add_argument("--timeout", type=int, default=600)
     args = ap.parse_args()
 
     if args.cmd == "run-daemon":
@@ -190,6 +217,12 @@ def main() -> None:
         sys.exit(0 if wait_ready(args.timeout) else 1)
     elif args.cmd == "render":
         render_job(args.build_json, args.schematic, args.out_dir, wait_frames=args.wait_frames, timeout_s=args.timeout)
+    elif args.cmd == "compare-stages":
+        cmp = render_two_stage_comparison(
+            args.build_json, args.stage1_schematic, args.full_schematic, args.out_dir,
+            wait_frames=args.wait_frames, timeout_s=args.timeout,
+        )
+        print(f"Saved two-stage beauty comparison: {cmp}")
 
 
 if __name__ == "__main__":

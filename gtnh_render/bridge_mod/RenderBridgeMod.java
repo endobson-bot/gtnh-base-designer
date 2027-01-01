@@ -36,6 +36,7 @@ public class RenderBridgeMod {
     // Active render job state (synchronized between ServerTick and Client/RenderTick)
     private volatile RenderRequest activeReq = null;
     private volatile boolean pasteDone = false;
+    private volatile int postPasteTicks = 0;
     private volatile int camIndex = -1;
     private volatile boolean camTeleported = false;
     private volatile int framesSinceTeleport = 0;
@@ -54,6 +55,7 @@ public class RenderBridgeMod {
         public String schematic;
         public int[] origin = new int[]{0, 4, 0};
         public int[] clear_box = new int[]{-2, 4, -2, 33, 36, 33};
+        public int post_paste_ticks = 10;
         public String out_dir;
         public List<CameraSpec> cameras = new ArrayList<>();
     }
@@ -178,6 +180,7 @@ public class RenderBridgeMod {
                         if (req != null && req.cameras != null && !req.cameras.isEmpty()) {
                             capturedFiles.clear();
                             pasteDone = (req.schematic == null || req.schematic.isEmpty());
+                            postPasteTicks = 0;
                             camIndex = 0;
                             camTeleported = false;
                             framesSinceTeleport = 0;
@@ -230,7 +233,13 @@ public class RenderBridgeMod {
             if (!pasteDone) {
                 pasteSchematic(world, req);
                 pasteDone = true;
+                postPasteTicks = 0;
                 System.out.println("[RenderBridge] Schematic pasted successfully.");
+                return;
+            }
+
+            if (postPasteTicks < Math.max(0, req.post_paste_ticks)) {
+                postPasteTicks++;
                 return;
             }
 
@@ -323,20 +332,32 @@ public class RenderBridgeMod {
 
     private void pasteSchematic(Object world, RenderRequest req) throws Exception {
         Class<?> blockCls = Class.forName("net.minecraft.block.Block");
+        Class<?> teCls = Class.forName("net.minecraft.tileentity.TileEntity");
         Method setBlock = findMethod(world.getClass(),
                 new Class<?>[]{int.class, int.class, int.class, blockCls, int.class, int.class},
                 "func_147465_d", "setBlock");
+        Method removeTile = findMethod(world.getClass(),
+                new Class<?>[]{int.class, int.class, int.class},
+                "func_147475_p", "removeTileEntity");
+        Method setTile = findMethod(world.getClass(),
+                new Class<?>[]{int.class, int.class, int.class, teCls},
+                "func_147455_a", "setTileEntity");
+        Method markForUpdate = findMethod(world.getClass(),
+                new Class<?>[]{int.class, int.class, int.class},
+                "func_147471_g", "markBlockForUpdate");
+
         Object blockReg = GameData.getBlockRegistry();
         Method regGetObj = findMethod(blockReg.getClass(), new Class<?>[]{String.class}, "func_82594_a", "getObject");
         Method regGetById = findMethod(blockReg.getClass(), new Class<?>[]{int.class}, "func_148754_a", "getObjectById");
         Object air = regGetObj.invoke(blockReg, "minecraft:air");
 
-        // Clear build pad
+        // Clear build pad (remove old TileEntities first so multiparts/TEs never linger)
         int[] cb = req.clear_box;
         if (cb != null && cb.length == 6) {
             for (int y = cb[1]; y <= cb[4]; y++) {
                 for (int z = cb[2]; z <= cb[5]; z++) {
                     for (int x = cb[0]; x <= cb[3]; x++) {
+                        removeTile.invoke(world, x, y, z);
                         setBlock.invoke(world, x, y, z, air, 0, 2);
                     }
                 }
@@ -355,6 +376,9 @@ public class RenderBridgeMod {
         Method getByteArray = findMethod(nbtCls, new Class<?>[]{String.class}, "func_74770_j", "getByteArray");
         Method getCompound = findMethod(nbtCls, new Class<?>[]{String.class}, "func_74775_l", "getCompoundTag");
         Method getInt = findMethod(nbtCls, new Class<?>[]{String.class}, "func_74762_e", "getInteger");
+        Method getString = findMethod(nbtCls, new Class<?>[]{String.class}, "func_74779_i", "getString");
+        Method setInt = findMethod(nbtCls, new Class<?>[]{String.class, int.class}, "func_74768_a", "setInteger");
+        Method getTagList = findMethod(nbtCls, new Class<?>[]{String.class, int.class}, "func_150295_c", "getTagList");
         Method hasKey = findMethod(nbtCls, new Class<?>[]{String.class}, "func_74764_b", "hasKey");
         Method keySet = findMethod(nbtCls, new Class<?>[0], "func_150296_c");
 
@@ -363,8 +387,12 @@ public class RenderBridgeMod {
         int length = ((Short) getShort.invoke(root, "Length")) & 0xFFFF;
         byte[] blocks = (byte[]) getByteArray.invoke(root, "Blocks");
         byte[] data = (byte[]) getByteArray.invoke(root, "Data");
+        byte[] dataHigh = (Boolean) hasKey.invoke(root, "DataHigh")
+                ? (byte[]) getByteArray.invoke(root, "DataHigh") : null;
         byte[] addBlocks = (Boolean) hasKey.invoke(root, "AddBlocks")
                 ? (byte[]) getByteArray.invoke(root, "AddBlocks") : null;
+        byte[] addBlocksHigh = (Boolean) hasKey.invoke(root, "AddBlocksHigh")
+                ? (byte[]) getByteArray.invoke(root, "AddBlocksHigh") : null;
 
         // Resolve SchematicaMapping id -> Block
         Map<Integer, Object> idToBlock = new HashMap<>();
@@ -390,7 +418,13 @@ public class RenderBridgeMod {
                         int high = ((idx & 1) == 0) ? (pair >> 4) : (pair & 0x0F);
                         bid |= (high << 8);
                     }
+                    if (addBlocksHigh != null) {
+                        bid |= ((addBlocksHigh[idx] & 0xFF) << 12);
+                    }
                     int meta = data[idx] & 0xFF;
+                    if (dataHigh != null) {
+                        meta |= ((dataHigh[idx] & 0xFF) << 8);
+                    }
                     Object blk = idToBlock.get(bid);
                     if (blk == null) blk = regGetById.invoke(blockReg, bid);
                     if (blk != null) {
@@ -399,6 +433,110 @@ public class RenderBridgeMod {
                 }
             }
         }
+
+        // Paste TileEntities (ForgeMultipart, ArchitectureCraft, Carpenter's Blocks, EnderIO, GT, etc.)
+        if ((Boolean) hasKey.invoke(root, "TileEntities")) {
+            Object teList = getTagList.invoke(root, "TileEntities", 10);
+            Method tagCount = findMethod(teList.getClass(), new Class<?>[0], "func_74745_c", "tagCount");
+            Method getAt = findMethod(teList.getClass(), new Class<?>[]{int.class}, "func_150305_b", "getCompoundTagAt");
+            Method createTE = findMethod(teCls, new Class<?>[]{nbtCls}, "func_145827_c", "createAndLoadEntity");
+            Field fX = findField(teCls, "field_145851_c", "xCoord");
+            Field fY = findField(teCls, "field_145848_d", "yCoord");
+            Field fZ = findField(teCls, "field_145849_e", "zCoord");
+
+            int nTe = (Integer) tagCount.invoke(teList);
+            int pastedTe = 0;
+            for (int i = 0; i < nTe; i++) {
+                try {
+                    Object teTag = getAt.invoke(teList, i);
+                    String tid = String.valueOf(getString.invoke(teTag, "id"));
+                    int wx = ox + (Integer) getInt.invoke(teTag, "x");
+                    int wy = oy + (Integer) getInt.invoke(teTag, "y");
+                    int wz = oz + (Integer) getInt.invoke(teTag, "z");
+                    setInt.invoke(teTag, "x", wx);
+                    setInt.invoke(teTag, "y", wy);
+                    setInt.invoke(teTag, "z", wz);
+
+                    if ((Boolean) hasKey.invoke(teTag, "cbAttrList")) {
+                        remapCarpentersUniqueIds(teTag, nbtCls);
+                    }
+
+                    Object te;
+                    if ("savedMultipart".equals(tid)) {
+                        Class<?> fmpCls = Class.forName("codechicken.multipart.TileMultipart");
+                        Method fmpCreate = fmpCls.getMethod("createFromNBT", nbtCls);
+                        te = fmpCreate.invoke(null, teTag);
+                    } else {
+                        te = createTE.invoke(null, teTag);
+                    }
+
+                    if (te != null) {
+                        fX.setInt(te, wx);
+                        fY.setInt(te, wy);
+                        fZ.setInt(te, wz);
+                        setTile.invoke(world, wx, wy, wz, te);
+                        markForUpdate.invoke(world, wx, wy, wz);
+                        if ("savedMultipart".equals(tid)) {
+                            try {
+                                Class<?> mhCls = Class.forName("codechicken.multipart.MultipartHelper");
+                                Class<?> worldCls = Class.forName("net.minecraft.world.World");
+                                Class<?> fmpCls = Class.forName("codechicken.multipart.TileMultipart");
+                                mhCls.getMethod("sendDescPacket", worldCls, fmpCls).invoke(null, world, te);
+                            } catch (Throwable ignored) {}
+                        }
+                        pastedTe++;
+                    }
+                } catch (Throwable teErr) {
+                    System.err.println("[RenderBridge] Warning: failed to paste TileEntity #" + i + ": " + teErr);
+                }
+            }
+            if (nTe > 0) {
+                System.out.println("[RenderBridge] Pasted " + pastedTe + "/" + nTe + " TileEntities.");
+            }
+        }
+    }
+
+    private void remapCarpentersUniqueIds(Object teTag, Class<?> nbtCls) {
+        try {
+            Method getTagList = findMethod(nbtCls, new Class<?>[]{String.class, int.class}, "func_150295_c", "getTagList");
+            Method getString = findMethod(nbtCls, new Class<?>[]{String.class}, "func_74779_i", "getString");
+            Method removeTag = findMethod(nbtCls, new Class<?>[]{String.class}, "func_82580_o", "removeTag");
+            Method setShort = findMethod(nbtCls, new Class<?>[]{String.class, short.class}, "func_74777_a", "setShort");
+            Method hasKey = findMethod(nbtCls, new Class<?>[]{String.class}, "func_74764_b", "hasKey");
+            Class<?> nbtBaseCls = Class.forName("net.minecraft.nbt.NBTBase");
+            Method getTag = findMethod(nbtCls, new Class<?>[]{String.class}, "func_74781_a", "getTag");
+            Method setTag = findMethod(nbtCls, new Class<?>[]{String.class, nbtBaseCls}, "func_74782_a", "setTag");
+
+            Object attrs = getTagList.invoke(teTag, "cbAttrList", 10);
+            Method tagCount = findMethod(attrs.getClass(), new Class<?>[0], "func_74745_c", "tagCount");
+            Method getAt = findMethod(attrs.getClass(), new Class<?>[]{int.class}, "func_150305_b", "getCompoundTagAt");
+
+            Object itemReg = GameData.getItemRegistry();
+            Method itemGet = findMethod(itemReg.getClass(), new Class<?>[]{String.class}, "func_82594_a", "getObject");
+            Class<?> itemCls = Class.forName("net.minecraft.item.Item");
+            Class<?> stackCls = Class.forName("net.minecraft.item.ItemStack");
+            Method stackWrite = findMethod(stackCls, new Class<?>[]{nbtCls}, "func_77955_b", "writeToNBT");
+
+            int n = (Integer) tagCount.invoke(attrs);
+            for (int i = 0; i < n; i++) {
+                Object attr = getAt.invoke(attrs, i);
+                String uid = String.valueOf(getString.invoke(attr, "cbUniqueId"));
+                if (uid == null || uid.isEmpty()) continue;
+                Object item = itemGet.invoke(itemReg, uid);
+                removeTag.invoke(attr, "idExt");
+                if (item == null) {
+                    setShort.invoke(attr, "id", (short) 0);
+                    continue;
+                }
+                Object stack = stackCls.getConstructor(itemCls).newInstance(item);
+                Object tmp = nbtCls.getConstructor().newInstance();
+                stackWrite.invoke(stack, tmp);
+                setTag.invoke(attr, "id", getTag.invoke(tmp, "id"));
+                if ((Boolean) hasKey.invoke(tmp, "idExt")) {
+                    setTag.invoke(attr, "idExt", getTag.invoke(tmp, "idExt"));
+                }
+            }
+        } catch (Throwable ignored) {}
     }
 
     private void failJob(String err) {

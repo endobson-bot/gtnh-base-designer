@@ -30,7 +30,11 @@
   .warn { font-size: 11px; color: #fbbf24; margin-top: 4px; }
   .ok { font-size: 11px; color: #4ade80; margin-top: 4px; }
 
-  #tooltip { position: fixed; pointer-events: none; background: rgba(12, 15, 22, 0.94); border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 5px 8px; font-size: 11px; display: none; z-index: 20; white-space: nowrap; }
+  #tooltip { position: fixed; pointer-events: none; background: rgba(12, 15, 22, 0.95); border: 1px solid rgba(255,255,255,0.22); border-radius: 6px; padding: 6px 9px; font-size: 11px; line-height: 1.4; display: none; z-index: 20; white-space: pre-line; max-width: 340px; }
+  .stage-badge { display: inline-block; font-size: 9px; padding: 1px 4px; border-radius: 3px; margin-right: 4px; font-weight: 600; vertical-align: middle; }
+  .st-1 { background: rgba(59,130,246,0.25); color: #93c5fd; }
+  .st-2a { background: rgba(16,185,129,0.25); color: #6ee7b7; }
+  .st-2b { background: rgba(245,158,11,0.25); color: #fcd34d; }
   body.headless #hud, body.headless #sidebar, body.headless #tooltip { display: none !important; }
 </style>
 </head>
@@ -51,6 +55,11 @@
     <div class="ctrl-row">
       <input type="range" id="slice-slider" min="0" max="10" value="10" />
     </div>
+    <div class="btn-row" id="stage-row">
+      <button id="btn-st-all" class="active">All (1+2)</button>
+      <button id="btn-st-1">Stage 1</button>
+      <button id="btn-st-2">Stage 2 Focus</button>
+    </div>
     <div class="btn-row">
       <button id="btn-grid" class="active">Chunk Grid</button>
       <button id="btn-night">Dusk Mode</button>
@@ -62,6 +71,11 @@
 <div id="sidebar">
   <div class="panel" id="bom-panel">
     <div class="title">Bill of Materials</div>
+    <div class="btn-row" id="bom-tabs" style="margin-bottom:6px;">
+      <button id="bom-tab-all" class="active">All</button>
+      <button id="bom-tab-s1">Stage 1</button>
+      <button id="bom-tab-s2">Stage 2</button>
+    </div>
     <div id="lint-box"></div>
     <div id="bom-list" style="margin-top:6px;"></div>
   </div>
@@ -79,6 +93,7 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
   const { width: W, height: H, length: L } = BUILD_DATA.dimensions;
   const palette = BUILD_DATA.palette;
   const voxels = BUILD_DATA.voxels;
+  const complexItems = BUILD_DATA.complex || [];
 
   // Spatial occupancy map for neighbor culling & AO
   const grid = new Int16Array(W * H * L);
@@ -89,6 +104,12 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
     const [x, y, z, p] = voxels[i];
     if (inBounds(x, y, z)) grid[idxOf(x, y, z)] = p;
   }
+  const complexMap = new Map();
+  for (let i = 0; i < complexItems.length; i++) {
+    const c = complexItems[i];
+    const [x, y, z] = c.pos;
+    if (inBounds(x, y, z)) complexMap.set(idxOf(x, y, z), c);
+  }
   const isOccluder = (x, y, z, maxY, single) => {
     if (!inBounds(x, y, z)) return false;
     if (single ? (y !== maxY) : (y > maxY)) return false;
@@ -98,7 +119,7 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
   const hasBlock = (x, y, z, maxY, single) => {
     if (!inBounds(x, y, z)) return false;
     if (single ? (y !== maxY) : (y > maxY)) return false;
-    return grid[idxOf(x, y, z)] >= 0;
+    return grid[idxOf(x, y, z)] >= 0 || complexMap.has(idxOf(x, y, z));
   };
 
   // -------------------------------------------------------------------------
@@ -376,8 +397,115 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
     }
   }
 
+  function addWedge(bucket, x, y, z, x0, y0, z0, x1, y1, z1, facing, upsideDown) {
+    // Emit a triangular prism sloping up toward `facing` (e, w, s, n).
+    // Build in canonical coordinates where high end is +X, then rotate around cell center.
+    const cx = (x0 + x1) * 0.5, cz = (z0 + z1) * 0.5;
+    const rx = (x1 - x0) * 0.5, rz = (z1 - z0) * 0.5;
+    const rot = (lx, lz) => {
+      if (facing === "e") return [cx + lx, cz + lz];
+      if (facing === "w") return [cx - lx, cz - lz];
+      if (facing === "s") return [cx - lz, cz + lx];
+      return [cx + lz, cz - lx]; // "n"
+    };
+    const yBase = upsideDown ? y1 : y0;
+    const yPeak = upsideDown ? y0 : y1;
+    const p = (lx, ly, lz) => { const [gx, gz] = rot(lx, lz); return [x + gx, y + ly, z + gz]; };
+    const a0 = p(-rx, yBase, -rz), a1 = p(rx, yBase, -rz), a2 = p(rx, yBase, rz), a3 = p(-rx, yBase, rz);
+    const b1 = p(rx, yPeak, -rz), b2 = p(rx, yPeak, rz);
+    const pushQuad = (q, shade) => {
+      const u = [q[1][0]-q[0][0], q[1][1]-q[0][1], q[1][2]-q[0][2]];
+      const v = [q[2][0]-q[0][0], q[2][1]-q[0][1], q[2][2]-q[0][2]];
+      let nx = u[1]*v[2]-u[2]*v[1], ny = u[2]*v[0]-u[0]*v[2], nz = u[0]*v[1]-u[1]*v[0];
+      const len = Math.hypot(nx, ny, nz) || 1; nx /= len; ny /= len; nz /= len;
+      const base = bucket.pos.length / 3;
+      for (let i = 0; i < 4; i++) {
+        bucket.pos.push(q[i][0], q[i][1], q[i][2]);
+        bucket.norm.push(nx, ny, nz);
+        bucket.col.push(shade, shade, shade);
+      }
+      bucket.uv.push(0,0, 1,0, 1,1, 0,1);
+      bucket.idx.push(base, base+1, base+2, base, base+2, base+3);
+    };
+    const pushTri = (t, shade) => {
+      const u = [t[1][0]-t[0][0], t[1][1]-t[0][1], t[1][2]-t[0][2]];
+      const v = [t[2][0]-t[0][0], t[2][1]-t[0][1], t[2][2]-t[0][2]];
+      let nx = u[1]*v[2]-u[2]*v[1], ny = u[2]*v[0]-u[0]*v[2], nz = u[0]*v[1]-u[1]*v[0];
+      const len = Math.hypot(nx, ny, nz) || 1; nx /= len; ny /= len; nz /= len;
+      const base = bucket.pos.length / 3;
+      for (let i = 0; i < 3; i++) {
+        bucket.pos.push(t[i][0], t[i][1], t[i][2]);
+        bucket.norm.push(nx, ny, nz);
+        bucket.col.push(shade, shade, shade);
+      }
+      bucket.uv.push(0,0, 1,0, 1,1);
+      bucket.idx.push(base, base+1, base+2);
+    };
+    if (!upsideDown) {
+      pushQuad([a0, a1, a2, a3], 0.65); // bottom
+      pushQuad([a1, b1, b2, a2], 0.86); // back vertical
+      pushQuad([a0, a3, b2, b1], 0.96); // slope
+      pushTri([a0, b1, a1], 0.90);
+      pushTri([a3, a2, b2], 0.90);
+    } else {
+      pushQuad([a0, a3, a2, a1], 1.00); // top
+      pushQuad([a2, b2, b1, a1], 0.86); // back vertical
+      pushQuad([a0, b1, b2, a3], 0.78); // underside slope
+      pushTri([a0, a1, b1], 0.88);
+      pushTri([a3, b2, a2], 0.88);
+    }
+  }
+
+  function addCylinder(bucket, x, y, z, x0, y0, z0, x1, y1, z1, axis = "y", segs = 12) {
+    const cx = x + (x0 + x1) * 0.5, cy = y + (y0 + y1) * 0.5, cz = z + (z0 + z1) * 0.5;
+    const rx = (x1 - x0) * 0.5, ry = (y1 - y0) * 0.5, rz = (z1 - z0) * 0.5;
+    const pt = (ang, endSign) => {
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      if (axis === "y") return [cx + rx * ca, cy + ry * endSign, cz + rz * sa];
+      if (axis === "z") return [cx + rx * ca, cy + ry * sa, cz + rz * endSign];
+      return [cx + rx * endSign, cy + ry * ca, cz + rz * sa];
+    };
+    const capCenter = (endSign) => {
+      if (axis === "y") return [cx, cy + ry * endSign, cz];
+      if (axis === "z") return [cx, cy, cz + rz * endSign];
+      return [cx + rx * endSign, cy, cz];
+    };
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i / segs) * Math.PI * 2;
+      const a1 = ((i + 1) / segs) * Math.PI * 2;
+      const p00 = pt(a0, -1), p10 = pt(a1, -1), p11 = pt(a1, 1), p01 = pt(a0, 1);
+      const midA = (a0 + a1) * 0.5;
+      const shade = 0.80 + 0.16 * Math.abs(Math.cos(midA));
+      const base = bucket.pos.length / 3;
+      const verts = [p00, p10, p11, p01];
+      for (const v of verts) {
+        bucket.pos.push(v[0], v[1], v[2]);
+        bucket.norm.push(Math.cos(midA), 0.15, Math.sin(midA));
+        bucket.col.push(shade, shade, shade);
+      }
+      bucket.uv.push(i / segs, 0, (i + 1) / segs, 0, (i + 1) / segs, 1, i / segs, 1);
+      bucket.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+      // Top & bottom caps
+      for (const sgn of [-1, 1]) {
+        const c = capCenter(sgn);
+        const qa = pt(a0, sgn), qb = pt(a1, sgn);
+        const cb = bucket.pos.length / 3;
+        const capShade = sgn > 0 ? 1.0 : 0.65;
+        const tv = sgn > 0 ? [c, qb, qa] : [c, qa, qb];
+        for (const v of tv) {
+          bucket.pos.push(v[0], v[1], v[2]);
+          bucket.norm.push(0, sgn, 0);
+          bucket.col.push(capShade, capShade, capShade);
+        }
+        bucket.uv.push(0.5, 0.5, 1, 0.5, 0.5, 1);
+        bucket.idx.push(cb, cb + 1, cb + 2);
+      }
+    }
+  }
+
   let currentMaxY = H - 1;
   let currentSingle = false;
+  let currentStageMode = "all"; // "all" | "stage1" | "stage2_focus"
   let raycastMeshes = [];
 
   function rebuildWorld(maxY, single) {
@@ -391,12 +519,15 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
     while (pointLightGroup.children.length) pointLightGroup.remove(pointLightGroup.children[0]);
     raycastMeshes = [];
 
+    const ghostShell = (currentStageMode === "stage2_focus");
+    const showStage2 = (currentStageMode !== "stage1");
+
     const buckets = new Map();
-    const getBucket = (spec, faceRole) => {
-      const key = `${spec.alias}|${faceRole}`;
+    const getBucket = (spec, faceRole, isGhost = ghostShell, isStage2 = false) => {
+      const key = `${spec.alias}|${faceRole}|${isGhost ? "g" : "s"}|${isStage2 ? "2" : "1"}`;
       let b = buckets.get(key);
       if (!b) {
-        b = { spec, faceRole, pos: [], norm: [], uv: [], col: [], idx: [] };
+        b = { spec, faceRole, isGhost, isStage2, pos: [], norm: [], uv: [], col: [], idx: [] };
         buckets.set(key, b);
       }
       return b;
@@ -492,6 +623,31 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
       }
     }
 
+    // Stage 2 complex blocks (Forge Microblocks, ArchitectureCraft, Carpenter's, TileEntities)
+    if (showStage2) {
+      for (let i = 0; i < complexItems.length; i++) {
+        const c = complexItems[i];
+        const [x, y, z] = c.pos;
+        if (single ? (y !== maxY) : (y > maxY)) continue;
+        if ((c.light || 0) >= 14) lightPositions.push([x + 0.5, y + 0.5, z + 0.5]);
+        const parts = c.parts || [];
+        for (let pi = 0; pi < parts.length; pi++) {
+          const pr = parts[pi];
+          const pspec = palette[pr.palette_idx];
+          if (!pspec) continue;
+          const b = getBucket(pspec, "side", false, true);
+          const [x0, y0, z0, x1, y1, z1] = pr.bounds;
+          if (pr.prim === "wedge") {
+            addWedge(b, x, y, z, x0, y0, z0, x1, y1, z1, pr.facing || "n", !!pr.upside_down);
+          } else if (pr.prim === "cylinder") {
+            addCylinder(b, x, y, z, x0, y0, z0, x1, y1, z1, pr.facing || "y", 12);
+          } else {
+            addSubBox(b, x, y, z, x0, y0, z0, x1, y1, z1);
+          }
+        }
+      }
+    }
+
     for (const b of buckets.values()) {
       if (!b.pos.length) continue;
       const geo = new THREE.BufferGeometry();
@@ -502,21 +658,23 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
       geo.setIndex(b.idx);
 
       const tex = makeTexture(b.spec, b.faceRole);
-      const isTransparent = b.spec.alpha < 0.99 || b.spec.shape === "bars";
+      const isGhost = !!b.isGhost;
+      const isTransparent = isGhost || b.spec.alpha < 0.99 || b.spec.shape === "bars";
       const mat = new THREE.MeshLambertMaterial({
         map: tex,
         vertexColors: true,
         transparent: isTransparent,
-        opacity: isTransparent ? 0.96 : 1.0,
-        alphaTest: b.spec.shape === "bars" ? 0.4 : 0.0,
+        opacity: isGhost ? 0.16 : (isTransparent ? 0.96 : 1.0),
+        depthWrite: !isGhost,
+        alphaTest: (!isGhost && b.spec.shape === "bars") ? 0.4 : 0.0,
         side: isTransparent ? THREE.DoubleSide : THREE.FrontSide,
-        emissive: b.spec.light > 0 ? new THREE.Color(0xffcc66) : new THREE.Color(0x000000),
-        emissiveIntensity: b.spec.light > 0 ? 0.45 : 0.0,
+        emissive: b.spec.light > 0 ? new THREE.Color(0xffcc66) : (ghostShell && b.isStage2 ? new THREE.Color(0x22d3ee) : new THREE.Color(0x000000)),
+        emissiveIntensity: b.spec.light > 0 ? 0.45 : (ghostShell && b.isStage2 ? 0.14 : 0.0),
       });
       const mesh = new THREE.Mesh(geo, mat);
-      mesh.renderOrder = isTransparent ? 2 : 0;
+      mesh.renderOrder = isGhost ? 1 : (b.isStage2 ? 3 : (isTransparent ? 2 : 0));
       worldGroup.add(mesh);
-      raycastMeshes.push(mesh);
+      if (!isGhost) raycastMeshes.push(mesh);
     }
 
     // Add up to 10 warm interior point lights sampled from emissive blocks
@@ -645,15 +803,29 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
     const hits = ray.intersectObjects(raycastMeshes, false);
     const tip = document.getElementById("tooltip");
     if (hits.length > 0) {
-      const pt = hits[0].point.clone().addScaledVector(hits[0].face.normal, -0.05);
+      const pt = hits[0].point.clone().addScaledVector(hits[0].face.normal, -0.02);
       const bx = Math.floor(pt.x), by = Math.floor(pt.y), bz = Math.floor(pt.z);
-      if (inBounds(bx, by, bz) && grid[idxOf(bx, by, bz)] >= 0) {
-        const sp = palette[grid[idxOf(bx, by, bz)]];
-        tip.style.display = "block";
-        tip.style.left = (e.clientX + 12) + "px";
-        tip.style.top = (e.clientY + 12) + "px";
-        tip.textContent = `${sp.label} (${sp.mc_name}:${sp.meta}) @ [${bx}, ${by}, ${bz}]`;
-        return;
+      if (inBounds(bx, by, bz)) {
+        const cxItem = complexMap.get(idxOf(bx, by, bz));
+        if (cxItem && currentStageMode !== "stage1") {
+          tip.style.display = "block";
+          tip.style.left = (e.clientX + 12) + "px";
+          tip.style.top = (e.clientY + 12) + "px";
+          const lines = [`[Stage ${String(cxItem.stage || "2").toUpperCase()}] ${cxItem.label} @ [${bx}, ${by}, ${bz}]`];
+          if (cxItem.details && cxItem.details.length) {
+            for (const d of cxItem.details) lines.push("  • " + d);
+          }
+          tip.textContent = lines.join("\n");
+          return;
+        }
+        if (grid[idxOf(bx, by, bz)] >= 0) {
+          const sp = palette[grid[idxOf(bx, by, bz)]];
+          tip.style.display = "block";
+          tip.style.left = (e.clientX + 12) + "px";
+          tip.style.top = (e.clientY + 12) + "px";
+          tip.textContent = `[Stage 1] ${sp.label} (${sp.mc_name}:${sp.meta}) @ [${bx}, ${by}, ${bz}]`;
+          return;
+        }
       }
     }
     tip.style.display = "none";
@@ -673,8 +845,9 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
   // HUD Wiring
   // -------------------------------------------------------------------------
   document.getElementById("build-title").textContent = BUILD_DATA.name;
+  const cxMeta = complexItems.length ? ` • ${complexItems.length.toLocaleString()} complex/TE` : "";
   document.getElementById("build-meta").textContent =
-    `${W}×${H}×${L} • ${BUILD_DATA.voxels.length.toLocaleString()} blocks • ${BUILD_DATA.lint.chunks_spanned[0]}×${BUILD_DATA.lint.chunks_spanned[1]} chunk(s)`;
+    `${W}×${H}×${L} • ${BUILD_DATA.voxels.length.toLocaleString()} shell${cxMeta} • ${BUILD_DATA.lint.chunks_spanned[0]}×${BUILD_DATA.lint.chunks_spanned[1]} chunk(s)`;
 
   const camRow = document.getElementById("cam-buttons");
   const presets = [
@@ -712,6 +885,28 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
     updateSlice();
   };
 
+  // Stage toggle buttons
+  const stageBtns = {
+    all: document.getElementById("btn-st-all"),
+    stage1: document.getElementById("btn-st-1"),
+    stage2_focus: document.getElementById("btn-st-2"),
+  };
+  const setStageMode = (mode) => {
+    currentStageMode = mode;
+    for (const [k, btn] of Object.entries(stageBtns)) {
+      if (btn) btn.classList.toggle("active", k === mode);
+    }
+    rebuildWorld(currentMaxY, currentSingle);
+    updateCamera();
+  };
+  if (complexItems.length === 0) {
+    document.getElementById("stage-row").style.display = "none";
+  } else {
+    stageBtns.all.onclick = () => setStageMode("all");
+    stageBtns.stage1.onclick = () => setStageMode("stage1");
+    stageBtns.stage2_focus.onclick = () => setStageMode("stage2_focus");
+  }
+
   const btnGrid = document.getElementById("btn-grid");
   btnGrid.onclick = () => {
     gridGroup.visible = !gridGroup.visible;
@@ -739,7 +934,7 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
     btnBom.classList.toggle("active", !vis);
   };
 
-  // Populate Lint & BOM
+  // Populate Lint & Stage-Split BOM
   const lintBox = document.getElementById("lint-box");
   if (BUILD_DATA.lint.warnings && BUILD_DATA.lint.warnings.length) {
     lintBox.innerHTML = BUILD_DATA.lint.warnings.map(w => `<div class="warn">⚠ ${w}</div>`).join("");
@@ -747,10 +942,39 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
     lintBox.innerHTML = `<div class="ok">✓ Lint clean (0 warnings)</div>`;
   }
   const bomList = document.getElementById("bom-list");
-  bomList.innerHTML = BUILD_DATA.bom.map(item => {
-    const st = item.stacks > 0 ? `${item.stacks}×64${item.remainder ? "+" + item.remainder : ""}` : `${item.count}`;
-    return `<div class="bom-row"><span>${item.item}</span><span class="bom-count">${item.count} (${st})</span></div>`;
-  }).join("");
+  const bomTabs = {
+    all: document.getElementById("bom-tab-all"),
+    stage1: document.getElementById("bom-tab-s1"),
+    stage2: document.getElementById("bom-tab-s2"),
+  };
+  const renderBom = (tabKey) => {
+    for (const [k, btn] of Object.entries(bomTabs)) {
+      if (btn) btn.classList.toggle("active", k === tabKey);
+    }
+    const items = (BUILD_DATA.bom_by_stage && BUILD_DATA.bom_by_stage[tabKey])
+      ? BUILD_DATA.bom_by_stage[tabKey]
+      : (tabKey === "all" ? BUILD_DATA.bom : []);
+    if (!items.length) {
+      bomList.innerHTML = `<div class="meta" style="margin-top:4px;">No items in this stage.</div>`;
+      return;
+    }
+    bomList.innerHTML = items.map(item => {
+      const name = item.item || item.label || item.mc_name;
+      const stacks = item.stacks !== undefined ? item.stacks : Math.floor(item.count / 64);
+      const rem = item.remainder !== undefined ? item.remainder : (item.count % 64);
+      const st = stacks > 0 ? `${stacks}×64${rem ? "+" + rem : ""}` : `${item.count}`;
+      const badge = item.stage ? `<span class="stage-badge st-${item.stage}">S${String(item.stage).toUpperCase()}</span>` : "";
+      return `<div class="bom-row"><span>${badge}${name}</span><span class="bom-count">${item.count} (${st})</span></div>`;
+    }).join("");
+  };
+  if (!BUILD_DATA.bom_by_stage) {
+    document.getElementById("bom-tabs").style.display = "none";
+  } else {
+    bomTabs.all.onclick = () => renderBom("all");
+    bomTabs.stage1.onclick = () => renderBom("stage1");
+    bomTabs.stage2.onclick = () => renderBom("stage2");
+  }
+  renderBom("all");
 
   // Initial build
   rebuildWorld(H - 1, false);
@@ -766,6 +990,7 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
       rebuildWorld(maxY, currentSingle);
       updateCamera();
     },
+    setStageMode(mode) { setStageMode(mode); },
     setChunkGrid(vis) { gridGroup.visible = !!vis; updateCamera(); },
     setNight(v) { setNight(!!v); },
     renderNow() { renderer.render(scene, activeCam); },

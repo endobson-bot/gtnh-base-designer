@@ -38,7 +38,8 @@ if str(_DSL_DIR) not in sys.path:
     sys.path.insert(0, str(_DSL_DIR))
 
 from mc_blocks import BlockSpec, ID_META_TO_ALIAS, MC_NAME_TO_ID, REGISTRY  # noqa: E402
-from mc_schematic import write_schematic  # noqa: E402
+from mc_complex import decode_arch_shape_nbt, decode_carpenter_nbt, decode_multipart_nbt  # noqa: E402
+from mc_schematic import NBTInt, write_schematic  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Minimal fast pure-Python NBT Reader (1.7.10 tags 0..11)
@@ -557,15 +558,86 @@ class ExtractedRegion:
         palette_list: List[Dict[str, Any]] = []
         key_to_idx: Dict[Tuple[str, int], int] = {}
         blocks_compact: List[List[int]] = []
+        complex_list: List[Dict[str, Any]] = []
         bom_counter: Counter[Tuple[str, str]] = Counter()
 
-        for (x, y, z), (mc_name, meta, _, _) in sorted(self.voxels.items()):
+        def ensure_palette_key(mc_name: str, meta: int) -> int:
             pkey = (mc_name, meta)
             if pkey not in key_to_idx:
                 pentry = _synthesize_palette_entry(mc_name, meta)
                 key_to_idx[pkey] = len(palette_list)
                 palette_list.append(pentry)
-            pidx = key_to_idx[pkey]
+            return key_to_idx[pkey]
+
+        # Index TileEntities by world (x, y, z)
+        te_by_pos: Dict[Tuple[int, int, int], Dict[str, Any]] = {}
+        for te in self.tile_entities:
+            if "x" in te and "y" in te and "z" in te:
+                te_by_pos[(int(te["x"]), int(te["y"]), int(te["z"]))] = te
+
+        for (x, y, z), (mc_name, meta, _, _) in sorted(self.voxels.items()):
+            te = te_by_pos.get((x, y, z))
+            if te is not None:
+                tid = str(te.get("id", ""))
+                decoded = None
+                if tid == "savedMultipart":
+                    decoded = decode_multipart_nbt(te)
+                elif tid == "gcewing.shape":
+                    decoded = decode_arch_shape_nbt(te)
+                elif tid.startswith("TileEntityCarpenters"):
+                    decoded = decode_carpenter_nbt(te, mc_name)
+                if decoded is not None:
+                    parts_json = []
+                    for prim in decoded.primitives:
+                        pspec = REGISTRY[prim.material_alias]
+                        pidx = ensure_palette_key(pspec.mc_name, pspec.meta)
+                        parts_json.append(
+                            {
+                                "prim": prim.prim,
+                                "bounds": [round(v, 4) for v in prim.bounds],
+                                "palette_idx": pidx,
+                                "facing": prim.facing,
+                                "upside_down": prim.upside_down,
+                            }
+                        )
+                    complex_list.append(
+                        {
+                            "pos": [x - min_x, y - min_y, z - min_z],
+                            "stage": decoded.stage,
+                            "category": decoded.category,
+                            "mc_name": decoded.mc_name,
+                            "te_id": decoded.te_id,
+                            "label": decoded.label,
+                            "details": list(decoded.details),
+                            "light": decoded.light,
+                            "occludes": decoded.occludes,
+                            "parts": parts_json,
+                        }
+                    )
+                    for b in decoded.bom_entries:
+                        bom_counter[(b.item, decoded.mc_name)] += b.count
+                    continue
+                if "mID" in te and isinstance(te["mID"], int):
+                    pidx = ensure_palette_key(mc_name, meta)
+                    mid = int(te["mID"])
+                    complex_list.append(
+                        {
+                            "pos": [x - min_x, y - min_y, z - min_z],
+                            "stage": "2b",
+                            "category": "gregtech",
+                            "mc_name": mc_name,
+                            "te_id": tid,
+                            "label": f"GregTech Machine (mID={mid})",
+                            "details": [f"Block: {mc_name}:{meta}", f"TE: {tid}", f"mID: {mid}"],
+                            "light": 0,
+                            "occludes": True,
+                            "parts": [{"prim": "box", "bounds": [0, 0, 0, 1, 1, 1], "palette_idx": pidx, "facing": "n", "upside_down": False}],
+                        }
+                    )
+                    bom_counter[(f"GregTech mID={mid}", mc_name)] += 1
+                    continue
+
+            pidx = ensure_palette_key(mc_name, meta)
             blocks_compact.append([x - min_x, y - min_y, z - min_z, pidx])
             pe = palette_list[pidx]
             bom_counter[(pe["label"], pe["mc_name"])] += 1
@@ -582,6 +654,7 @@ class ExtractedRegion:
             "origin": [min_x, min_y, min_z],
             "palette": palette_list,
             "voxels": blocks_compact,
+            "complex": complex_list,
             "cameras": {},
             "bom": bom,
             "lint": {
@@ -609,8 +682,8 @@ class ExtractedRegion:
             json.dump(data, f, separators=(",", ":"))
         return data
 
-    def export_schematic(self, path: str | Path) -> Dict[str, Any]:
-        """Export to a GTNH 1.7.10 Schematica .schematic file.
+    def export_schematic(self, path: str | Path, *, include_tile_entities: bool = True) -> Dict[str, Any]:
+        """Export to a GTNH 1.7.10 Schematica .schematic file (including TileEntities).
 
         Automatically remaps EndlessIDs block IDs (> 4095) into compact local IDs (256..4095)
         with exact SchematicaMapping entries so GTNH Schematica & RenderBridgeMod load them cleanly.
@@ -638,16 +711,30 @@ class ExtractedRegion:
             lx, ly, lz = x - min_x, y - min_y, z - min_z
             idx = lx + (ly * l + lz) * w
             block_ids[idx] = name_to_local_id[mc_name]
-            metadata[idx] = meta & 0x0F
+            metadata[idx] = meta & 0xFFFF
+
+        shifted_tes: List[Dict[str, Any]] = []
+        if include_tile_entities:
+            for te in self.tile_entities:
+                if "x" in te and "y" in te and "z" in te:
+                    tcopy = dict(te)
+                    tcopy["x"] = NBTInt(int(te["x"]) - min_x)
+                    tcopy["y"] = NBTInt(int(te["y"]) - min_y)
+                    tcopy["z"] = NBTInt(int(te["z"]) - min_z)
+                    shifted_tes.append(tcopy)
 
         Path(path).parent.mkdir(parents=True, exist_ok=True)
-        write_schematic(str(path), w, h, l, block_ids, metadata, name_to_local_id)
+        write_schematic(
+            str(path), w, h, l, block_ids, metadata, name_to_local_id,
+            tile_entities=shifted_tes,
+        )
         return {
             "path": str(path),
             "width": w,
             "height": h,
             "length": l,
             "blocks": len(self.voxels),
+            "tile_entities": len(shifted_tes),
             "unique_block_types": len(name_to_local_id) - 1,
         }
 

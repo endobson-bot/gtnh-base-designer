@@ -58,10 +58,12 @@ def render_views(
     width: int = 960,
     height: int = 720,
     cutaway_y: int | None = None,
+    compare_stages: bool = False,
 ) -> List[Path]:
     build_json_str = build_json_path.read_text(encoding="utf-8")
     data = json.loads(build_json_str)
     H = data["dimensions"]["height"]
+    has_complex = bool(data.get("complex"))
     html = build_html(build_json_str)
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -75,6 +77,7 @@ def render_views(
         tmp_html = Path(tf.name)
 
     rendered: List[Tuple[str, Path]] = []
+    stage_shots: List[Tuple[str, Path]] = []
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(
@@ -91,14 +94,14 @@ def render_views(
             page.wait_for_function("() => window.MCViewer !== undefined")
             page.evaluate("() => window.MCViewer.setHeadless(true)")
 
-            def snap(label: str, filename: str) -> None:
+            def snap(label: str, filename: str, target_list: List[Tuple[str, Path]] = rendered) -> None:
                 page.evaluate("() => window.MCViewer.renderNow()")
                 dest = out_dir / filename
                 page.screenshot(path=str(dest))
-                rendered.append((label, dest))
+                target_list.append((label, dest))
 
             # 1. Iso Front (day, with chunk grid)
-            page.evaluate(f"() => {{ window.MCViewer.setNight(false); window.MCViewer.setChunkGrid(true); window.MCViewer.setSlice({H - 1}, false); window.MCViewer.setPreset('iso_front'); }}")
+            page.evaluate(f"() => {{ window.MCViewer.setStageMode('all'); window.MCViewer.setNight(false); window.MCViewer.setChunkGrid(true); window.MCViewer.setSlice({H - 1}, false); window.MCViewer.setPreset('iso_front'); }}")
             snap("Iso Front", "iso_front.png")
 
             # 2. Iso Back
@@ -130,6 +133,16 @@ def render_views(
                 page.evaluate("() => { window.MCViewer.setNight(true); window.MCViewer.setPreset('iso_front'); }")
                 snap("Iso Front (Dusk)", "iso_dusk.png")
 
+            # 7. Optional Stage 1 vs Combined vs Stage 2 Focus comparison sheet
+            if compare_stages and has_complex:
+                page.evaluate(f"() => {{ window.MCViewer.setNight(false); window.MCViewer.setChunkGrid(true); window.MCViewer.setSlice({H - 1}, false); window.MCViewer.setPreset('iso_front'); }}")
+                page.evaluate("() => window.MCViewer.setStageMode('stage1')")
+                snap("Stage 1: Shell Only", "stage1_shell.png", stage_shots)
+                page.evaluate("() => window.MCViewer.setStageMode('all')")
+                snap("Stage 1 + 2: Combined", "stage_all.png", stage_shots)
+                page.evaluate("() => window.MCViewer.setStageMode('stage2_focus')")
+                snap("Stage 2 Focus (Ghosted Shell)", "stage2_focus.png", stage_shots)
+
             browser.close()
     finally:
         if tmp_html.exists():
@@ -137,7 +150,12 @@ def render_views(
 
     sheet_path = out_dir / "overview.png"
     make_contact_sheet(rendered, sheet_path, cols=3)
-    return [sheet_path] + [p for _, p in rendered]
+    outputs = [sheet_path] + [p for _, p in rendered]
+    if stage_shots:
+        cmp_path = out_dir / "stage1_vs_stage2.png"
+        make_contact_sheet(stage_shots, cmp_path, cols=3)
+        outputs.append(cmp_path)
+    return outputs
 
 
 def main() -> None:
@@ -148,9 +166,10 @@ def main() -> None:
     ap.add_argument("--width", type=int, default=960)
     ap.add_argument("--height", type=int, default=720)
     ap.add_argument("--cutaway-y", type=int, default=None)
+    ap.add_argument("--compare-stages", action="store_true", help="Render Stage 1 vs Combined vs Stage 2 Focus comparison sheet.")
     args = ap.parse_args()
 
-    paths = render_views(args.build_json, args.out_dir, args.html, args.width, args.height, args.cutaway_y)
+    paths = render_views(args.build_json, args.out_dir, args.html, args.width, args.height, args.cutaway_y, args.compare_stages)
     for p in paths:
         print(p)
 

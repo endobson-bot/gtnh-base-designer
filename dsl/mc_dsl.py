@@ -9,9 +9,29 @@ from __future__ import annotations
 import json
 from collections import Counter, deque
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 from mc_blocks import BlockSpec, REGISTRY, lookup_by_id_meta, resolve_block
+from mc_complex import (
+    CORNER_SLOTS,
+    EDGE_SLOTS,
+    FACE_SLOTS,
+    POST_AXES,
+    BomEntry,
+    EntityPlacement,
+    MicroPart,
+    TileEntityPlacement,
+    decode_arch_shape_nbt,
+    decode_carpenter_nbt,
+    decode_multipart_nbt,
+    make_arch_shape_placement,
+    make_carpenter_slope_placement,
+    make_enderio_painted_placement,
+    make_generic_te_placement,
+    make_multipart_placement,
+    mirror_te_placement,
+)
 from mc_schematic import read_schematic, write_schematic
 
 
@@ -28,12 +48,14 @@ class ReservedZone:
 
 
 class Build:
-    """Parametric 3D voxel blueprint with palette tokens, architectural helpers, linting, and Schematica I/O."""
+    """Parametric 3D voxel blueprint with palette tokens, complex TileEntities, two-stage export, linting, and Schematica I/O."""
 
     def __init__(self, name: str = "unnamed", palette: Optional[Dict[str, str]] = None) -> None:
         self.name = name
         self.palette: Dict[str, str] = dict(palette or {})
         self.voxels: Dict[Tuple[int, int, int], str] = {}
+        self.tile_entities: Dict[Tuple[int, int, int], TileEntityPlacement] = {}
+        self.entities: List[EntityPlacement] = []
         self.zones: List[ReservedZone] = []
         self.cameras: Dict[str, Dict[str, Any]] = {}
 
@@ -49,6 +71,7 @@ class Build:
 
     def set(self, x: int, y: int, z: int, block: Optional[str]) -> None:
         pos = (int(x), int(y), int(z))
+        self.tile_entities.pop(pos, None)
         if block is None or block == "air":
             self.voxels.pop(pos, None)
             return
@@ -218,15 +241,165 @@ class Build:
         return y_eave + steps
 
     # ------------------------------------------------------------------
+    # Stage 2A: Forge Microblocks, ArchitectureCraft, Carpenter's Blocks
+    # ------------------------------------------------------------------
+    def _set_te(self, x: int, y: int, z: int, te: TileEntityPlacement) -> None:
+        pos = (int(x), int(y), int(z))
+        self.voxels.pop(pos, None)
+        self.tile_entities[pos] = te
+
+    def micro_part(self, x: int, y: int, z: int, part_type: str, slot: int, size: int, material: str) -> None:
+        """Add a Forge Microblock part to (x, y, z), merging cleanly with existing parts in the same cell."""
+        pos = (int(x), int(y), int(z))
+        spec = self.resolve(material)
+        new_part = MicroPart(part_type, int(slot), int(size), spec.alias)
+        existing = self.tile_entities.get(pos)
+        if existing is not None and existing.kind_data.get("type") == "multipart":
+            parts = list(existing.kind_data["parts"]) + [new_part]
+        else:
+            parts = [new_part]
+        self._set_te(pos[0], pos[1], pos[2], make_multipart_placement(parts))
+
+    def micro_cover(self, x: int, y: int, z: int, face: str, material: str, thickness: int = 1) -> None:
+        """Place a Forge Microblock face cover/panel/slab (thickness in eighths: 1=2px, 2=4px, 4=8px)."""
+        slot = FACE_SLOTS[face.lower()]
+        self.micro_part(x, y, z, "mcr_face", slot, thickness, material)
+
+    def micro_hollow(self, x: int, y: int, z: int, face: str, material: str, thickness: int = 1) -> None:
+        """Place a Forge Microblock hollow cover/panel/slab (cable/pipe pass-through)."""
+        slot = FACE_SLOTS[face.lower()]
+        self.micro_part(x, y, z, "mcr_hllw", slot, thickness, material)
+
+    def micro_strip(self, x: int, y: int, z: int, edge: str, material: str, thickness: int = 1) -> None:
+        """Place a Forge Microblock edge strip (e.g. edge='top_n', 'bottom_s', 'nw', 'se')."""
+        slot = EDGE_SLOTS[edge.lower()]
+        self.micro_part(x, y, z, "mcr_edge", slot, thickness, material)
+
+    def micro_corner(self, x: int, y: int, z: int, corner: str, material: str, thickness: int = 1) -> None:
+        """Place a Forge Microblock corner nook (e.g. corner='top_nw', 'bottom_se')."""
+        slot = CORNER_SLOTS[corner.lower()]
+        self.micro_part(x, y, z, "mcr_cnr", slot, thickness, material)
+
+    def micro_post(self, x: int, y: int, z: int, axis: str, material: str, thickness: int = 2) -> None:
+        """Place a centered Forge Microblock post/pillar along 'x', 'y', or 'z'."""
+        ax = POST_AXES[axis.lower()]
+        self.micro_part(x, y, z, "mcr_post", ax, thickness, material)
+
+    def micro_cornice_ring(
+        self, x1: int, z1: int, x2: int, z2: int, y: int, material: str, *, thickness: int = 1, edge_pos: str = "top"
+    ) -> None:
+        """Run a continuous Forge Microblock molding/cornice strip along the interior perimeter of x1..x2, z1..z2."""
+        xa, xb = min(x1, x2), max(x1, x2)
+        za, zb = min(z1, z2), max(z1, z2)
+        for x in range(xa, xb + 1):
+            self.micro_strip(x, y, za, f"{edge_pos}_n", material, thickness=thickness)
+            self.micro_strip(x, y, zb, f"{edge_pos}_s", material, thickness=thickness)
+        for z in range(za, zb + 1):
+            self.micro_strip(xa, y, z, f"{edge_pos}_w", material, thickness=thickness)
+            self.micro_strip(xb, y, z, f"{edge_pos}_e", material, thickness=thickness)
+
+    def micro_wainscot(
+        self, x1: int, z1: int, x2: int, z2: int, y: int, face: str, panel_material: str, *, cap_material: Optional[str] = None
+    ) -> None:
+        """Add thin 2px wall wainscoting covers along a horizontal span, optionally topped with a cap strip."""
+        xa, xb = min(x1, x2), max(x1, x2)
+        za, zb = min(z1, z2), max(z1, z2)
+        f = face.lower()
+        edge_map = {"n": "top_n", "s": "top_s", "w": "top_w", "e": "top_e"}
+        for x in range(xa, xb + 1):
+            for z in range(za, zb + 1):
+                self.micro_cover(x, y, z, f, panel_material, thickness=1)
+                if cap_material and f in edge_map:
+                    self.micro_strip(x, y, z, edge_map[f], cap_material, thickness=2)
+
+    def arch_shape(
+        self,
+        x: int,
+        y: int,
+        z: int,
+        shape: str,
+        material: str,
+        *,
+        side: int = 0,
+        turn: int = 0,
+        secondary: Optional[str] = None,
+    ) -> None:
+        """Place an ArchitectureCraft shape block (roof_tile, arch_d1..d4c, pillar, window_frame, banister_plain, etc.)."""
+        base_spec = self.resolve(material)
+        sec_alias = self.resolve(secondary).alias if secondary else None
+        self._set_te(x, y, z, make_arch_shape_placement(shape, base_spec.alias, side=side, turn=turn, secondary_alias=sec_alias))
+
+    def carpenter_slope(
+        self, x: int, y: int, z: int, slope: str, cover: str, *, glowstone: bool = False
+    ) -> None:
+        """Place a Carpenter's Blocks slope with a portable cbUniqueId cover and optional glowstone illumination."""
+        cover_spec = self.resolve(cover)
+        self._set_te(x, y, z, make_carpenter_slope_placement(slope, cover_spec.alias, glowstone=glowstone))
+
+    # ------------------------------------------------------------------
+    # Stage 2B: EnderIO Painted Blocks, Generic TileEntities & Entities
+    # ------------------------------------------------------------------
+    def enderio_painted(
+        self,
+        x: int,
+        y: int,
+        z: int,
+        kind: str,
+        source: str,
+        *,
+        meta: int = 0,
+        facing: str = "n",
+        upside_down: bool = False,
+    ) -> None:
+        """Place an EnderIO painted block (glowstone, fence, stair, slab, wall)."""
+        src_spec = self.resolve(source)
+        self._set_te(x, y, z, make_enderio_painted_placement(kind, src_spec.alias, meta=meta, facing=facing, upside_down=upside_down))
+
+    def tile_entity(
+        self,
+        x: int,
+        y: int,
+        z: int,
+        mc_name: str,
+        te_id: str,
+        nbt: Dict[str, Any],
+        *,
+        meta: int = 0,
+        preview_like: str = "iron_block",
+        preview_bounds: Tuple[float, float, float, float, float, float] = (0.0, 0.0, 0.0, 1.0, 1.0, 1.0),
+        label: str = "",
+        details: Optional[List[str]] = None,
+        stage: str = "2b",
+        category: str = "tile_entity",
+        light: int = 0,
+        occludes: bool = False,
+    ) -> None:
+        """Place an arbitrary TileEntity-backed block (GT machines, Thaumcraft decor, BiblioCraft, vanilla TEs)."""
+        pspec = self.resolve(preview_like)
+        self._set_te(
+            x, y, z,
+            make_generic_te_placement(
+                mc_name, te_id, nbt, meta=meta, preview_alias=pspec.alias, preview_bounds=preview_bounds,
+                label=label, details=details, stage=stage, category=category, light=light, occludes=occludes,
+            ),
+        )
+
+    def add_entity(
+        self, entity_id: str, pos: Tuple[float, float, float], nbt: Dict[str, Any], label: str, *, bom_item: Optional[str] = None
+    ) -> None:
+        """Record a non-block entity (item frame, painting, armor stand) in Stage 2B."""
+        self.entities.append(EntityPlacement(entity_id=entity_id, pos=pos, nbt=dict(nbt), label=label, stage="2b", bom_item=bom_item))
+
+    # ------------------------------------------------------------------
     # Symmetry & GTNH zones
     # ------------------------------------------------------------------
     def mirror_x(self, axis_x: float) -> None:
-        """Mirror existing blocks across plane X = axis_x (flipping E/W stair facings)."""
+        """Mirror existing blocks & TileEntities across plane X = axis_x."""
         flip_dir = {"e": "w", "w": "e", "n": "n", "s": "s"}
         additions: Dict[Tuple[int, int, int], str] = {}
         for (x, y, z), alias in self.voxels.items():
             mx = int(round(2 * axis_x - x))
-            if (mx, y, z) in self.voxels:
+            if (mx, y, z) in self.voxels or (mx, y, z) in self.tile_entities:
                 continue
             spec = REGISTRY[alias]
             if spec.shape == "stair":
@@ -238,13 +411,21 @@ class Build:
                 additions[(mx, y, z)] = alias
         self.voxels.update(additions)
 
+        te_add: Dict[Tuple[int, int, int], TileEntityPlacement] = {}
+        for (x, y, z), te in self.tile_entities.items():
+            mx = int(round(2 * axis_x - x))
+            if (mx, y, z) in self.tile_entities or (mx, y, z) in self.voxels:
+                continue
+            te_add[(mx, y, z)] = mirror_te_placement(te, "x")
+        self.tile_entities.update(te_add)
+
     def mirror_z(self, axis_z: float) -> None:
-        """Mirror existing blocks across plane Z = axis_z (flipping N/S stair facings)."""
+        """Mirror existing blocks & TileEntities across plane Z = axis_z."""
         flip_dir = {"n": "s", "s": "n", "e": "e", "w": "w"}
         additions: Dict[Tuple[int, int, int], str] = {}
         for (x, y, z), alias in self.voxels.items():
             mz = int(round(2 * axis_z - z))
-            if (x, y, mz) in self.voxels:
+            if (x, y, mz) in self.voxels or (x, y, mz) in self.tile_entities:
                 continue
             spec = REGISTRY[alias]
             if spec.shape == "stair":
@@ -255,6 +436,14 @@ class Build:
             else:
                 additions[(x, y, mz)] = alias
         self.voxels.update(additions)
+
+        te_add: Dict[Tuple[int, int, int], TileEntityPlacement] = {}
+        for (x, y, z), te in self.tile_entities.items():
+            mz = int(round(2 * axis_z - z))
+            if (x, y, mz) in self.tile_entities or (x, y, mz) in self.voxels:
+                continue
+            te_add[(x, y, mz)] = mirror_te_placement(te, "z")
+        self.tile_entities.update(te_add)
 
     def reserve_zone(
         self,
@@ -285,36 +474,71 @@ class Build:
         self.cameras[name] = {"pos": list(pos), "target": list(target), "fov": fov}
 
     # ------------------------------------------------------------------
-    # Bounds, BOM, and Linting
+    # Bounds, Stage-Split BOM, and Linting
     # ------------------------------------------------------------------
+    def _all_positions(self) -> List[Tuple[int, int, int]]:
+        if not self.tile_entities:
+            return list(self.voxels.keys())
+        return list(self.voxels.keys()) + list(self.tile_entities.keys())
+
     def bounds(self) -> Tuple[Tuple[int, int, int], Tuple[int, int, int]]:
-        if not self.voxels:
+        pts = self._all_positions()
+        if not pts:
             return (0, 0, 0), (0, 0, 0)
-        xs = [p[0] for p in self.voxels]
-        ys = [p[1] for p in self.voxels]
-        zs = [p[2] for p in self.voxels]
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        zs = [p[2] for p in pts]
         return (min(xs), min(ys), min(zs)), (max(xs), max(ys), max(zs))
 
-    def bom(self) -> List[Dict[str, Any]]:
-        counts: Counter[str] = Counter()
-        for alias in self.voxels.values():
-            spec = REGISTRY[alias]
-            # Group stair orientations & slab top/bottom into crafting item
-            item_name = spec.display_name().replace(" (Top)", "").replace(" (X)", "").replace(" (Y)", "").replace(" (Z)", "")
-            counts[item_name] += 1
+    def bom(self, stage: str = "all") -> List[Dict[str, Any]]:
+        """Bill of Materials filtered by stage: 'all', '1', '2', '2a', or '2b'."""
+        counts: Counter[Tuple[str, str]] = Counter()  # (item_name, stage_tag)
+        if stage in ("all", "1", "stage1"):
+            for alias in self.voxels.values():
+                spec = REGISTRY[alias]
+                item_name = spec.display_name().replace(" (Top)", "").replace(" (X)", "").replace(" (Y)", "").replace(" (Z)", "")
+                counts[(item_name, "1")] += 1
+        if stage in ("all", "2", "stage2", "2a", "stage2a", "2b", "stage2b"):
+            for te in self.tile_entities.values():
+                if stage in ("2a", "stage2a") and te.stage != "2a":
+                    continue
+                if stage in ("2b", "stage2b") and te.stage != "2b":
+                    continue
+                for b in te.bom_entries:
+                    counts[(b.item, b.stage)] += b.count
+            if stage in ("all", "2", "stage2", "2b", "stage2b"):
+                for ent in self.entities:
+                    counts[(ent.bom_item or ent.label, "2b")] += 1
+
+        # Aggregate by item_name for output
+        by_item: Dict[str, Tuple[int, str]] = {}
+        for (item_name, st), cnt in counts.items():
+            prev = by_item.get(item_name)
+            by_item[item_name] = (cnt + (prev[0] if prev else 0), prev[1] if prev else st)
+
         out = []
-        for item_name, count in counts.most_common():
+        for item_name, (count, st) in sorted(by_item.items(), key=lambda kv: (-kv[1][0], kv[0])):
             stacks, rem = divmod(count, 64)
-            out.append({"item": item_name, "count": count, "stacks": stacks, "remainder": rem})
+            out.append({"item": item_name, "count": count, "stacks": stacks, "remainder": rem, "stage": st})
         return out
 
+    def bom_by_stage(self) -> Dict[str, List[Dict[str, Any]]]:
+        return {
+            "all": self.bom("all"),
+            "stage1": self.bom("1"),
+            "stage2": self.bom("2"),
+            "stage2a": self.bom("2a"),
+            "stage2b": self.bom("2b"),
+        }
+
     def lint(self) -> Dict[str, Any]:
-        """Run structural, chunk-alignment, reserved-zone, and interior lighting checks."""
+        """Run structural, chunk-alignment, reserved-zone, and interior lighting checks across Stage 1 + 2."""
         warnings: List[str] = []
         (min_x, min_y, min_z), (max_x, max_y, max_z) = self.bounds()
         w = max_x - min_x + 1
         h = max_y - min_y + 1
         l = max_z - min_z + 1
+        occupied = set(self.voxels.keys()) | set(self.tile_entities.keys())
 
         # 1. Reserved zone intrusions & chunk-boundary check for multiblocks
         for z in self.zones:
@@ -322,7 +546,7 @@ class Build:
             for x in range(z.x1, z.x2 + 1):
                 for y in range(z.y1, z.y2 + 1):
                     for zz in range(z.z1, z.z2 + 1):
-                        if (x, y, zz) in self.voxels:
+                        if (x, y, zz) in occupied:
                             intrusions += 1
             if intrusions > 0:
                 warnings.append(f"Zone '{z.name}' has {intrusions} solid block intrusions.")
@@ -330,13 +554,13 @@ class Build:
                 if (z.x1 // 16) != (z.x2 // 16) or (z.z1 // 16) != (z.z2 // 16):
                     warnings.append(f"Multiblock zone '{z.name}' straddles a 16x16 chunk boundary!")
 
-        # 2. Floating block check (block with zero 6-neighbors and above min_y)
+        # 2. Floating block check
         floating = 0
-        for x, y, z in self.voxels:
+        for x, y, z in occupied:
             if y == min_y:
                 continue
             has_neighbor = any(
-                (x + dx, y + dy, z + dz) in self.voxels
+                (x + dx, y + dy, z + dz) in occupied
                 for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
             )
             if not has_neighbor:
@@ -344,7 +568,7 @@ class Build:
         if floating > 0:
             warnings.append(f"Found {floating} completely disconnected floating block(s).")
 
-        # 3. Block-light BFS for interior mob-spawn check (light < 8 on walkable solid blocks under roof)
+        # 3. Block-light BFS (includes luminous Stage 2 microblocks & EnderIO painted glowstone!)
         light_map: Dict[Tuple[int, int, int], int] = {}
         q: deque[Tuple[int, int, int, int]] = deque()
         for pos, alias in self.voxels.items():
@@ -352,6 +576,10 @@ class Build:
             if em > 0:
                 light_map[pos] = em
                 q.append((pos[0], pos[1], pos[2], em))
+        for pos, te in self.tile_entities.items():
+            if te.light > 0:
+                light_map[pos] = max(light_map.get(pos, 0), te.light)
+                q.append((pos[0], pos[1], pos[2], te.light))
         while q:
             x, y, z, lv = q.popleft()
             if lv <= 1:
@@ -362,7 +590,8 @@ class Build:
                 if not (min_x <= nx <= max_x and min_y <= ny <= max_y and min_z <= nz <= max_z):
                     continue
                 nb = self.get(nx, ny, nz)
-                if nb is not None and nb.occludes:
+                nte = self.tile_entities.get((nx, ny, nz))
+                if (nb is not None and nb.occludes) or (nte is not None and nte.occludes):
                     continue
                 if light_map.get((nx, ny, nz), 0) < nlv:
                     light_map[(nx, ny, nz)] = nlv
@@ -373,26 +602,31 @@ class Build:
             spec = REGISTRY[alias]
             if not spec.occludes:
                 continue
-            # Walkable: 2 air blocks above, and at least one block somewhere above (interior)
-            if (x, y + 1, z) not in self.voxels and (x, y + 2, z) not in self.voxels:
-                has_roof = any((x, ry, z) in self.voxels for ry in range(y + 3, max_y + 1))
+            if (x, y + 1, z) not in occupied and (x, y + 2, z) not in occupied:
+                has_roof = any((x, ry, z) in occupied for ry in range(y + 3, max_y + 1))
                 if has_roof and light_map.get((x, y + 1, z), 0) < 8:
                     dark_spots += 1
         if dark_spots > 0:
             warnings.append(f"Interior lighting: {dark_spots} roofed floor tile(s) have block-light < 8 (mob spawn risk).")
 
+        s2a = sum(1 for te in self.tile_entities.values() if te.stage == "2a")
+        s2b = sum(1 for te in self.tile_entities.values() if te.stage == "2b")
         return {
             "name": self.name,
             "dimensions": {"width_x": w, "height_y": h, "length_z": l},
             "bounds": {"min": [min_x, min_y, min_z], "max": [max_x, max_y, max_z]},
-            "total_blocks": len(self.voxels),
+            "total_blocks": len(occupied),
+            "stage1_blocks": len(self.voxels),
+            "stage2a_tile_entities": s2a,
+            "stage2b_tile_entities": s2b,
+            "stage2b_entities": len(self.entities),
             "chunks_spanned": [((max_x // 16) - (min_x // 16) + 1), ((max_z // 16) - (min_z // 16) + 1)],
             "dark_interior_tiles": dark_spots,
             "warnings": warnings,
         }
 
     # ------------------------------------------------------------------
-    # Serialization: JSON & GTNH 1.7.10 .schematic
+    # Serialization: JSON (v2 with subvoxels & stages) & GTNH .schematic
     # ------------------------------------------------------------------
     def to_dict(self) -> Dict[str, Any]:
         (min_x, min_y, min_z), (max_x, max_y, max_z) = self.bounds()
@@ -400,7 +634,7 @@ class Build:
         alias_to_idx: Dict[str, int] = {}
         blocks_compact: List[List[int]] = []
 
-        for (x, y, z), alias in sorted(self.voxels.items()):
+        def ensure_palette(alias: str) -> int:
             if alias not in alias_to_idx:
                 spec = REGISTRY[alias]
                 alias_to_idx[alias] = len(palette_list)
@@ -421,7 +655,40 @@ class Build:
                         "label": spec.display_name(),
                     }
                 )
-            blocks_compact.append([x - min_x, y - min_y, z - min_z, alias_to_idx[alias]])
+            return alias_to_idx[alias]
+
+        for (x, y, z), alias in sorted(self.voxels.items()):
+            pidx = ensure_palette(alias)
+            blocks_compact.append([x - min_x, y - min_y, z - min_z, pidx])
+
+        complex_list: List[Dict[str, Any]] = []
+        for (x, y, z), te in sorted(self.tile_entities.items()):
+            parts_json = []
+            for prim in te.primitives:
+                pidx = ensure_palette(prim.material_alias)
+                parts_json.append(
+                    {
+                        "prim": prim.prim,
+                        "bounds": [round(v, 4) for v in prim.bounds],
+                        "palette_idx": pidx,
+                        "facing": prim.facing,
+                        "upside_down": prim.upside_down,
+                    }
+                )
+            complex_list.append(
+                {
+                    "pos": [x - min_x, y - min_y, z - min_z],
+                    "stage": te.stage,
+                    "category": te.category,
+                    "mc_name": te.mc_name,
+                    "te_id": te.te_id,
+                    "label": te.label,
+                    "details": list(te.details),
+                    "light": te.light,
+                    "occludes": te.occludes,
+                    "parts": parts_json,
+                }
+            )
 
         shifted_cams = {}
         for cname, cam in self.cameras.items():
@@ -441,19 +708,30 @@ class Build:
             "origin": [min_x, min_y, min_z],
             "palette": palette_list,
             "voxels": blocks_compact,
+            "complex": complex_list,
             "cameras": shifted_cams,
-            "bom": self.bom(),
+            "bom": self.bom("all"),
+            "bom_by_stage": self.bom_by_stage(),
             "lint": self.lint(),
         }
 
     def save_json(self, path: str) -> Dict[str, Any]:
         data = self.to_dict()
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
             json.dump(data, f, separators=(",", ":"))
         return data
 
-    def export_schematic(self, path: str) -> Dict[str, Any]:
-        """Export to a 1.7.10 GTNH Schematica .schematic file (EndlessIDs-safe via SchematicaMapping)."""
+    def export_schematic(self, path: str, *, stage: str = "all") -> Dict[str, Any]:
+        """Export to a 1.7.10 GTNH Schematica .schematic file (EndlessIDs-safe via SchematicaMapping).
+
+        stage:
+          - 'all': Stage 1 voxels + all Stage 2A & 2B TileEntities + Entities (best for GTNH RenderBridgeMod).
+          - '1' / 'stage1': Stage 1 voxels only (clean structural shell, zero TileEntities).
+          - '2a' / 'stage2a': Stage 2A Schematica-printable TileEntities only (same bounding box & origin!).
+          - '2' / 'stage2': All Stage 2A + 2B TileEntities only (same bounding box & origin!).
+          - 'schematica_safe': Stage 1 voxels + Stage 2A Schematica-printable TileEntities (excludes manual 2B TEs).
+        """
         (min_x, min_y, min_z), (max_x, max_y, max_z) = self.bounds()
         width = max_x - min_x + 1
         height = max_y - min_y + 1
@@ -464,30 +742,100 @@ class Build:
         mapping: Dict[str, int] = {"minecraft:air": 0}
         next_local_id = 200  # Vanilla 1.7.10 IDs end at 175; 200..4095 are safe local IDs remapped via SchematicaMapping
 
-        for (x, y, z), alias in self.voxels.items():
-            spec = REGISTRY[alias]
-            if spec.mc_name not in mapping:
-                if spec.mc_name.startswith("minecraft:") and 0 <= spec.block_id <= 199:
-                    mapping[spec.mc_name] = spec.block_id
+        def alloc_id(mc_name: str, default_id: int = -1) -> int:
+            nonlocal next_local_id
+            if mc_name not in mapping:
+                if mc_name.startswith("minecraft:") and 0 <= default_id <= 199:
+                    mapping[mc_name] = default_id
                 else:
-                    mapping[spec.mc_name] = next_local_id
+                    mapping[mc_name] = next_local_id
                     next_local_id += 1
-            local_id = mapping[spec.mc_name]
-            lx, ly, lz = x - min_x, y - min_y, z - min_z
-            idx = lx + (ly * length + lz) * width
-            block_ids[idx] = local_id
-            metadata[idx] = spec.meta
+            return mapping[mc_name]
 
-        write_schematic(path, width, height, length, block_ids, metadata, mapping)
-        return {"path": path, "width": width, "height": height, "length": length, "blocks": len(self.voxels), "unique_blocks": len(mapping) - 1}
+        placed_blocks = 0
+        if stage in ("all", "1", "stage1", "schematica_safe"):
+            for (x, y, z), alias in self.voxels.items():
+                spec = REGISTRY[alias]
+                local_id = alloc_id(spec.mc_name, spec.block_id)
+                lx, ly, lz = x - min_x, y - min_y, z - min_z
+                idx = lx + (ly * length + lz) * width
+                block_ids[idx] = local_id
+                metadata[idx] = spec.meta
+                placed_blocks += 1
+
+        exported_tes: List[Dict[str, Any]] = []
+        if stage in ("all", "2", "stage2", "2a", "stage2a", "schematica_safe"):
+            for (x, y, z), te in sorted(self.tile_entities.items()):
+                if stage in ("2a", "stage2a", "schematica_safe") and te.stage != "2a":
+                    continue
+                local_id = alloc_id(te.mc_name)
+                lx, ly, lz = x - min_x, y - min_y, z - min_z
+                idx = lx + (ly * length + lz) * width
+                block_ids[idx] = local_id
+                metadata[idx] = te.meta
+                exported_tes.append(te.to_schematic_nbt(lx, ly, lz))
+                placed_blocks += 1
+
+        exported_ents: List[Dict[str, Any]] = []
+        if stage in ("all", "2", "stage2"):
+            for ent in self.entities:
+                enbt = dict(ent.nbt)
+                enbt["id"] = ent.entity_id
+                enbt["Pos"] = [ent.pos[0] - min_x, ent.pos[1] - min_y, ent.pos[2] - min_z]
+                exported_ents.append(enbt)
+
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        write_schematic(
+            path, width, height, length, block_ids, metadata, mapping,
+            tile_entities=exported_tes, entities=exported_ents,
+        )
+        return {
+            "path": path,
+            "stage": stage,
+            "width": width,
+            "height": height,
+            "length": length,
+            "blocks": placed_blocks,
+            "tile_entities": len(exported_tes),
+            "entities": len(exported_ents),
+            "unique_blocks": len(mapping) - 1,
+        }
+
+    def export_two_stage(self, out_dir: str | Path, prefix: Optional[str] = None) -> Dict[str, Any]:
+        """Export the full two-stage bundle: JSON + stage1_shell + stage2_detail + full schematics."""
+        out = Path(out_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        name = prefix or self.name
+        json_path = str(out / f"{name}.json")
+        s1_path = str(out / f"{name}_stage1_shell.schematic")
+        s2a_path = str(out / f"{name}_stage2_detail.schematic")
+        full_path = str(out / f"{name}_full.schematic")
+
+        self.save_json(json_path)
+        s1 = self.export_schematic(s1_path, stage="1")
+        s2a = self.export_schematic(s2a_path, stage="2a")
+        full = self.export_schematic(full_path, stage="all")
+        return {
+            "json": json_path,
+            "stage1_shell": s1,
+            "stage2_detail": s2a,
+            "full": full,
+        }
 
     @classmethod
     def from_schematic(cls, path: str, name: Optional[str] = None) -> "Build":
-        """Import an existing 1.7.10 .schematic file into a Build."""
+        """Import an existing 1.7.10 .schematic file (including TileEntities) into a Build."""
         raw = read_schematic(path)
         w, h, l = raw["width"], raw["height"], raw["length"]
         ids, metas = raw["block_ids"], raw["metadata"]
+        id_to_name = {int(v): str(k) for k, v in raw["mapping"].items()}
         b = cls(name=name or path.rsplit("/", 1)[-1])
+
+        te_by_pos: Dict[Tuple[int, int, int], Dict[str, Any]] = {}
+        for te in raw.get("tile_entities", []):
+            if "x" in te and "y" in te and "z" in te:
+                te_by_pos[(int(te["x"]), int(te["y"]), int(te["z"]))] = te
+
         for y in range(h):
             for z in range(l):
                 for x in range(w):
@@ -495,7 +843,34 @@ class Build:
                     bid = ids[idx]
                     if bid == 0:
                         continue
-                    spec = lookup_by_id_meta(bid, metas[idx])
+                    mc_name = id_to_name.get(bid)
+                    te_nbt = te_by_pos.get((x, y, z))
+                    if te_nbt is not None:
+                        tid = str(te_nbt.get("id", ""))
+                        decoded = None
+                        if tid == "savedMultipart":
+                            decoded = decode_multipart_nbt(te_nbt)
+                        elif tid == "gcewing.shape":
+                            decoded = decode_arch_shape_nbt(te_nbt)
+                        elif tid.startswith("TileEntityCarpenters"):
+                            decoded = decode_carpenter_nbt(te_nbt, mc_name or "CarpentersBlocks:blockCarpentersSlope")
+                        if decoded is not None:
+                            b.tile_entities[(x, y, z)] = decoded
+                            continue
+                        # Preserve unknown TE generically
+                        clean_nbt = {k: v for k, v in te_nbt.items() if k not in ("id", "x", "y", "z")}
+                        b.tile_entities[(x, y, z)] = make_generic_te_placement(
+                            mc_name or f"id:{bid}", tid or "unknown", clean_nbt, meta=metas[idx]
+                        )
+                        continue
+                    spec = None
+                    if mc_name:
+                        try:
+                            spec = resolve_block(f"{mc_name}:{metas[idx]}" if metas[idx] else mc_name)
+                        except KeyError:
+                            spec = None
+                    if spec is None:
+                        spec = lookup_by_id_meta(bid, metas[idx])
                     if spec is not None:
                         b.voxels[(x, y, z)] = spec.alias
         return b
