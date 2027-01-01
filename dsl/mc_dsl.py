@@ -453,7 +453,7 @@ class Build:
         return data
 
     def export_schematic(self, path: str) -> Dict[str, Any]:
-        """Export to a 1.7.10 GTNH Schematica .schematic file."""
+        """Export to a 1.7.10 GTNH Schematica .schematic file (EndlessIDs-safe via SchematicaMapping)."""
         (min_x, min_y, min_z), (max_x, max_y, max_z) = self.bounds()
         width = max_x - min_x + 1
         height = max_y - min_y + 1
@@ -462,17 +462,24 @@ class Build:
         block_ids = [0] * size
         metadata = [0] * size
         mapping: Dict[str, int] = {"minecraft:air": 0}
+        next_local_id = 200  # Vanilla 1.7.10 IDs end at 175; 200..4095 are safe local IDs remapped via SchematicaMapping
 
         for (x, y, z), alias in self.voxels.items():
             spec = REGISTRY[alias]
+            if spec.mc_name not in mapping:
+                if spec.mc_name.startswith("minecraft:") and 0 <= spec.block_id <= 199:
+                    mapping[spec.mc_name] = spec.block_id
+                else:
+                    mapping[spec.mc_name] = next_local_id
+                    next_local_id += 1
+            local_id = mapping[spec.mc_name]
             lx, ly, lz = x - min_x, y - min_y, z - min_z
             idx = lx + (ly * length + lz) * width
-            block_ids[idx] = spec.block_id
+            block_ids[idx] = local_id
             metadata[idx] = spec.meta
-            mapping[spec.mc_name] = spec.block_id
 
         write_schematic(path, width, height, length, block_ids, metadata, mapping)
-        return {"path": path, "width": width, "height": height, "length": length, "blocks": len(self.voxels)}
+        return {"path": path, "width": width, "height": height, "length": length, "blocks": len(self.voxels), "unique_blocks": len(mapping) - 1}
 
     @classmethod
     def from_schematic(cls, path: str, name: Optional[str] = None) -> "Build":

@@ -227,23 +227,226 @@ def _init_vanilla_1710() -> None:
 
 _init_vanilla_1710()
 
+# Auto-allocated synthetic IDs (>= 1000) for modded blocks; export_schematic remaps
+# them to compact local IDs + SchematicaMapping so they are EndlessIDs-safe everywhere.
+_NEXT_MOD_ID = 1000
+
+
+def register_mod_block(
+    alias: str,
+    mc_name: str,
+    meta: int = 0,
+    *,
+    shape: str = "full",
+    facing: str = "",
+    upside_down: bool = False,
+    occludes: bool = True,
+    light: int = 0,
+    tex_key: str = "stone_brick",
+    color: Tuple[int, int, int] = (140, 140, 140),
+    alpha: float = 1.0,
+    label: str = "",
+) -> BlockSpec:
+    global _NEXT_MOD_ID
+    bid = MC_NAME_TO_ID.get(mc_name)
+    if bid is None:
+        bid = _NEXT_MOD_ID
+        _NEXT_MOD_ID += 1
+        MC_NAME_TO_ID[mc_name] = bid
+    return register_block(
+        BlockSpec(
+            alias=alias,
+            mc_name=mc_name,
+            block_id=bid,
+            meta=meta,
+            shape=shape,
+            facing=facing,
+            upside_down=upside_down,
+            occludes=occludes,
+            light=light,
+            tex_key=tex_key,
+            color=color,
+            alpha=alpha,
+            label=label or alias.replace("_", " ").title(),
+        )
+    )
+
+
+def _register_mod_stairs(prefix: str, mc_name: str, tex_key: str, color: Tuple[int, int, int], title: str) -> None:
+    for fdir, fmeta in (("e", 0), ("w", 1), ("s", 2), ("n", 3)):
+        register_mod_block(f"{prefix}_stairs:{fdir}", mc_name, fmeta, shape="stair", facing=fdir, upside_down=False, occludes=False, tex_key=tex_key, color=color, label=f"{title} Stairs")
+        register_mod_block(f"{prefix}_stairs:{fdir}_top", mc_name, fmeta | 4, shape="stair", facing=fdir, upside_down=True, occludes=False, tex_key=tex_key, color=color, label=f"{title} Stairs (Top)")
+
+
+def _register_mod_slab(prefix: str, mc_name: str, base_meta: int, tex_key: str, color: Tuple[int, int, int], title: str) -> None:
+    register_mod_block(f"{prefix}_slab", mc_name, base_meta, shape="slab_bottom", occludes=False, tex_key=tex_key, color=color, label=f"{title} Slab")
+    register_mod_block(f"{prefix}_slab_top", mc_name, base_meta | 8, shape="slab_top", occludes=False, tex_key=tex_key, color=color, label=f"{title} Slab (Top)")
+
+
+def _init_gtnh_292_decorative() -> None:
+    # ------------------------------------------------------------------
+    # Et Futurum Requiem (Deepslate, Blackstone, Smooth Quartz, Copper, Purpur, End Bricks, Tuff, Amethyst)
+    # ------------------------------------------------------------------
+    register_mod_block("deepslate", "etfuturum:deepslate", 0, tex_key="stone", color=(76, 76, 82), label="Deepslate")
+    register_mod_block("cobbled_deepslate", "etfuturum:cobbled_deepslate", 0, tex_key="cobblestone", color=(72, 72, 78), label="Cobbled Deepslate")
+    register_mod_block("polished_deepslate", "etfuturum:polished_deepslate", 0, tex_key="smooth_stone", color=(74, 74, 80), label="Polished Deepslate")
+    register_mod_block("deepslate_bricks", "etfuturum:deepslate_bricks", 0, tex_key="stone_brick", color=(68, 68, 74), label="Deepslate Bricks")
+    register_mod_block("deepslate_tiles", "etfuturum:deepslate_bricks", 2, tex_key="stone_brick", color=(56, 56, 62), label="Deepslate Tiles")
+    register_mod_block("chiseled_deepslate", "etfuturum:deepslate_bricks", 4, tex_key="chiseled_stone_brick", color=(66, 66, 72), label="Chiseled Deepslate")
+    register_mod_block("deepslate_brick_wall", "etfuturum:deepslate_brick_wall", 0, shape="wall", occludes=False, tex_key="stone_brick", color=(68, 68, 74), label="Deepslate Brick Wall")
+    _register_mod_stairs("deepslate_brick", "etfuturum:deepslate_brick_stairs", "stone_brick", (68, 68, 74), "Deepslate Brick")
+    _register_mod_stairs("deepslate_tile", "etfuturum:deepslate_tile_stairs", "stone_brick", (56, 56, 62), "Deepslate Tile")
+    _register_mod_stairs("polished_deepslate", "etfuturum:polished_deepslate_stairs", "smooth_stone", (74, 74, 80), "Polished Deepslate")
+    _register_mod_slab("deepslate_brick", "etfuturum:deepslate_brick_slab", 0, "stone_brick", (68, 68, 74), "Deepslate Brick")
+
+    register_mod_block("blackstone", "etfuturum:blackstone", 0, tex_key="stone", color=(42, 38, 46), label="Blackstone")
+    register_mod_block("polished_blackstone", "etfuturum:blackstone", 1, tex_key="smooth_stone", color=(48, 44, 54), label="Polished Blackstone")
+    register_mod_block("polished_blackstone_bricks", "etfuturum:blackstone", 2, tex_key="stone_brick", color=(44, 40, 48), label="Polished Blackstone Bricks")
+    register_mod_block("chiseled_blackstone", "etfuturum:blackstone", 4, tex_key="chiseled_stone_brick", color=(52, 48, 58), label="Chiseled Polished Blackstone")
+    register_mod_block("gilded_blackstone", "etfuturum:gilded_blackstone", 0, tex_key="cobblestone", color=(76, 62, 42), label="Gilded Blackstone")
+    register_mod_block("blackstone_wall", "etfuturum:blackstone_wall", 0, shape="wall", occludes=False, tex_key="stone_brick", color=(44, 40, 48), label="Blackstone Wall")
+    _register_mod_stairs("blackstone", "etfuturum:blackstone_stairs", "stone", (42, 38, 46), "Blackstone")
+    _register_mod_stairs("polished_blackstone_brick", "etfuturum:polished_blackstone_brick_stairs", "stone_brick", (44, 40, 48), "Polished Blackstone Brick")
+    _register_mod_slab("blackstone", "etfuturum:blackstone_slab", 0, "stone", (42, 38, 46), "Blackstone")
+
+    register_mod_block("smooth_quartz", "etfuturum:smooth_quartz", 0, tex_key="quartz_block", color=(238, 234, 226), label="Smooth Quartz")
+    register_mod_block("quartz_bricks", "etfuturum:quartz_bricks", 0, tex_key="stone_brick", color=(234, 230, 222), label="Quartz Bricks")
+    register_mod_block("calcite", "etfuturum:calcite", 0, tex_key="stone", color=(224, 224, 218), label="Calcite")
+    _register_mod_stairs("smooth_quartz", "etfuturum:smooth_quartz_stairs", "quartz_block", (238, 234, 226), "Smooth Quartz")
+    _register_mod_slab("smooth_quartz", "etfuturum:smooth_quartz_slab", 0, "quartz_block", (238, 234, 226), "Smooth Quartz")
+
+    register_mod_block("tuff", "etfuturum:tuff", 0, tex_key="stone", color=(108, 109, 102), label="Tuff")
+    register_mod_block("tuff_bricks", "etfuturum:tuff", 2, tex_key="stone_brick", color=(104, 106, 99), label="Tuff Bricks")
+    register_mod_block("tuff_wall", "etfuturum:tuff_wall", 0, shape="wall", occludes=False, tex_key="stone_brick", color=(104, 106, 99), label="Tuff Wall")
+    _register_mod_stairs("tuff_brick", "etfuturum:tuff_brick_stairs", "stone_brick", (104, 106, 99), "Tuff Brick")
+
+    register_mod_block("copper_block", "etfuturum:copper_block", 0, tex_key="iron_block", color=(192, 107, 79), label="Block of Copper")
+    register_mod_block("exposed_copper", "etfuturum:copper_block", 1, tex_key="iron_block", color=(161, 125, 103), label="Exposed Copper")
+    register_mod_block("weathered_copper", "etfuturum:copper_block", 2, tex_key="iron_block", color=(100, 160, 119), label="Weathered Copper")
+    register_mod_block("oxidized_copper", "etfuturum:copper_block", 3, tex_key="iron_block", color=(82, 162, 132), label="Oxidized Copper")
+    register_mod_block("cut_copper", "etfuturum:copper_block", 4, tex_key="smooth_stone", color=(191, 106, 80), label="Cut Copper")
+    register_mod_block("waxed_cut_copper", "etfuturum:copper_block", 12, tex_key="smooth_stone", color=(191, 106, 80), label="Waxed Cut Copper")
+    register_mod_block("chiseled_copper", "etfuturum:chiseled_copper", 8, tex_key="chiseled_stone_brick", color=(191, 106, 80), label="Waxed Chiseled Copper")
+    register_mod_block("amethyst_block", "etfuturum:amethyst_block", 0, tex_key="quartz_block", color=(133, 97, 191), label="Block of Amethyst")
+    register_mod_block("purpur_block", "etfuturum:purpur_block", 0, tex_key="stone_brick", color=(169, 125, 169), label="Purpur Block")
+    register_mod_block("purpur_pillar", "etfuturum:purpur_pillar", 0, shape="pillar", facing="y", tex_key="quartz_pillar", color=(171, 129, 171), label="Purpur Pillar")
+    _register_mod_stairs("purpur", "etfuturum:purpur_stairs", "stone_brick", (169, 125, 169), "Purpur")
+    _register_mod_slab("purpur", "etfuturum:purpur_slab", 0, "stone_brick", (169, 125, 169), "Purpur")
+    register_mod_block("end_bricks", "etfuturum:end_bricks", 0, tex_key="stone_brick", color=(218, 224, 162), label="End Stone Bricks")
+    register_mod_block("end_brick_wall", "etfuturum:end_brick_wall", 0, shape="wall", occludes=False, tex_key="stone_brick", color=(218, 224, 162), label="End Stone Brick Wall")
+    _register_mod_stairs("end_brick", "etfuturum:end_brick_stairs", "stone_brick", (218, 224, 162), "End Stone Brick")
+    _register_mod_slab("end_brick", "etfuturum:end_brick_slab", 0, "stone_brick", (218, 224, 162), "End Stone Brick")
+
+    # ------------------------------------------------------------------
+    # Thaumcraft 4 (Arcane Stone, Eldritch Stone, Greatwood, Silverwood)
+    # ------------------------------------------------------------------
+    register_mod_block("tc_arcane_stone", "Thaumcraft:blockCosmeticSolid", 6, tex_key="smooth_stone", color=(96, 94, 114), label="Arcane Stone")
+    register_mod_block("tc_arcane_brick", "Thaumcraft:blockCosmeticSolid", 7, tex_key="stone_brick", color=(92, 90, 112), label="Arcane Stone Brick")
+    register_mod_block("tc_ancient_stone", "Thaumcraft:blockCosmeticSolid", 11, tex_key="stone_brick", color=(76, 78, 86), label="Ancient Stone")
+    register_mod_block("tc_eldritch_stone", "Thaumcraft:blockCosmeticSolid", 15, tex_key="chiseled_stone_brick", color=(62, 60, 74), label="Eldritch Stone")
+    register_mod_block("tc_amber_block", "Thaumcraft:blockCosmeticOpaque", 0, shape="glass", occludes=False, tex_key="stained_glass", color=(226, 148, 38), alpha=0.82, label="Amber Block")
+    register_mod_block("tc_amber_brick", "Thaumcraft:blockCosmeticOpaque", 1, shape="glass", occludes=False, tex_key="bricks", color=(218, 138, 32), alpha=0.88, label="Amber Brick")
+    register_mod_block("tc_greatwood_planks", "Thaumcraft:blockWoodenDevice", 6, tex_key="dark_oak_planks", color=(76, 54, 44), label="Greatwood Planks")
+    register_mod_block("tc_silverwood_planks", "Thaumcraft:blockWoodenDevice", 7, tex_key="birch_planks", color=(204, 210, 218), label="Silverwood Planks")
+    _register_mod_stairs("tc_arcane", "Thaumcraft:blockStairsArcaneStone", "stone_brick", (92, 90, 112), "Arcane Stone")
+    _register_mod_stairs("tc_eldritch", "Thaumcraft:blockStairsEldritch", "stone_brick", (62, 60, 74), "Eldritch Stone")
+    _register_mod_slab("tc_arcane", "Thaumcraft:blockCosmeticSlabStone", 0, "stone_brick", (92, 90, 112), "Arcane Stone")
+    _register_mod_slab("tc_eldritch", "Thaumcraft:blockCosmeticSlabStone", 1, "stone_brick", (62, 60, 74), "Eldritch Stone")
+
+    # ------------------------------------------------------------------
+    # Railcraft (Abyssal, Quarried, Infernal, Frostbound, Bloodstained)
+    # ------------------------------------------------------------------
+    for rname, mc_n, rgb in (
+        ("rc_abyssal", "Railcraft:brick.abyssal", (48, 54, 62)),
+        ("rc_quarried", "Railcraft:brick.quarried", (218, 216, 206)),
+        ("rc_infernal", "Railcraft:brick.infernal", (92, 64, 52)),
+        ("rc_frostbound", "Railcraft:brick.frostbound", (152, 184, 208)),
+        ("rc_bloodstained", "Railcraft:brick.bloodstained", (108, 58, 58)),
+        ("rc_bleachedbone", "Railcraft:brick.bleachedbone", (212, 205, 186)),
+    ):
+        title = rname.replace("rc_", "Railcraft ").title()
+        register_mod_block(f"{rname}_brick", mc_n, 0, tex_key="stone_brick", color=rgb, label=f"{title} Brick")
+        register_mod_block(f"{rname}_fitted", mc_n, 1, tex_key="smooth_stone", color=rgb, label=f"{title} Fitted")
+        register_mod_block(f"{rname}_block", mc_n, 2, tex_key="stone", color=rgb, label=f"{title} Block")
+        register_mod_block(f"{rname}_carved", mc_n, 4, tex_key="chiseled_stone_brick", color=rgb, label=f"{title} Carved")
+        register_mod_block(f"{rname}_ornate", mc_n, 5, tex_key="chiseled_stone_brick", color=rgb, label=f"{title} Ornate")
+
+    # ------------------------------------------------------------------
+    # Chisel (Marble, Limestone, Tyrian, Voidstone, Runic Voidstone, Futura,
+    #         Nether Brass, Bronze, Arcane, Laboratory, Factory, Temple, Holystone, Grimstone)
+    # ------------------------------------------------------------------
+    register_mod_block("chisel_marble", "chisel:marble", 0, tex_key="quartz_block", color=(228, 228, 228), label="Chisel Marble")
+    register_mod_block("chisel_marble_brick", "chisel:marble", 1, tex_key="stone_brick", color=(226, 226, 226), label="Chisel Marble Bricks")
+    register_mod_block("chisel_marble_panel", "chisel:marble", 7, tex_key="smooth_stone", color=(230, 230, 230), label="Chisel Marble Panel")
+    register_mod_block("chisel_marble_pillar", "chisel:marble_pillar", 0, shape="pillar", facing="y", tex_key="quartz_pillar", color=(228, 228, 228), label="Chisel Marble Pillar")
+    _register_mod_stairs("chisel_marble", "chisel:marble_stairs.0", "quartz_block", (228, 228, 228), "Chisel Marble")
+    _register_mod_slab("chisel_marble", "chisel:marble_slab", 0, "quartz_block", (228, 228, 228), "Chisel Marble")
+
+    register_mod_block("chisel_limestone", "chisel:limestone", 0, tex_key="sandstone", color=(208, 202, 174), label="Chisel Limestone")
+    register_mod_block("chisel_limestone_brick", "chisel:limestone", 1, tex_key="stone_brick", color=(204, 198, 170), label="Chisel Limestone Bricks")
+    _register_mod_stairs("chisel_limestone", "chisel:limestone_stairs.0", "sandstone", (208, 202, 174), "Chisel Limestone")
+    _register_mod_slab("chisel_limestone", "chisel:limestone_slab", 0, "sandstone", (208, 202, 174), "Chisel Limestone")
+
+    # Tyrian (dark ornate magitech plating)
+    register_mod_block("chisel_tyrian_plate", "chisel:tyrian", 0, tex_key="smooth_stone", color=(66, 72, 78), label="Tyrian Futuristic Plate")
+    register_mod_block("chisel_tyrian_shiny", "chisel:tyrian", 2, tex_key="chiseled_stone_brick", color=(78, 86, 94), label="Tyrian Ornate Plate")
+    register_mod_block("chisel_tyrian_dark", "chisel:tyrian", 5, tex_key="stone_brick", color=(48, 52, 60), label="Tyrian Dark Plate")
+    register_mod_block("chisel_tyrian_blue", "chisel:tyrian", 9, tex_key="smooth_stone", color=(52, 72, 92), label="Tyrian Blue-Steel Plate")
+    register_mod_block("chisel_tyrian_gold", "chisel:tyrian", 11, tex_key="chiseled_stone_brick", color=(96, 86, 60), label="Tyrian Gilded Plate")
+
+    # Voidstone & Runic Voidstone (Thaumcraft-perfect!)
+    register_mod_block("chisel_voidstone", "chisel:voidstone", 0, tex_key="obsidian", color=(38, 30, 52), label="Voidstone")
+    register_mod_block("chisel_voidstone_brick", "chisel:voidstone", 3, tex_key="stone_brick", color=(44, 34, 60), label="Voidstone Bricks")
+    register_mod_block("chisel_voidstone_pillar", "chisel:voidstonePillar", 0, shape="pillar", facing="y", tex_key="quartz_pillar", color=(46, 36, 64), label="Voidstone Pillar")
+    register_mod_block("chisel_voidstone_runic_purple", "chisel:voidstoneRunic", 10, tex_key="chiseled_stone_brick", light=0, color=(94, 48, 138), label="Runic Voidstone (Purple)")
+    register_mod_block("chisel_voidstone_runic_cyan", "chisel:voidstoneRunic", 9, tex_key="chiseled_stone_brick", light=0, color=(42, 112, 132), label="Runic Voidstone (Cyan)")
+    register_mod_block("chisel_voidstone_runic_gold", "chisel:voidstoneRunic", 4, tex_key="chiseled_stone_brick", light=0, color=(158, 128, 48), label="Runic Voidstone (Gold)")
+
+    # Arcane, Futura, Brass, Bronze, Lab, Factory, Temple, Holystone, Grimstone, Prismarine
+    register_mod_block("chisel_arcane", "chisel:arcane", 0, tex_key="stone_brick", color=(98, 92, 124), label="Chisel Arcane Stone")
+    register_mod_block("chisel_arcane_rune", "chisel:arcane", 4, tex_key="chiseled_stone_brick", color=(108, 98, 136), label="Chisel Arcane Runic")
+    register_mod_block("chisel_futura_screen", "chisel:futura", 0, tex_key="chiseled_stone_brick", color=(62, 112, 128), label="Futura Screen")
+    register_mod_block("chisel_futura_controller", "chisel:futura", 2, tex_key="chiseled_stone_brick", color=(96, 68, 138), label="Futura Controller")
+    register_mod_block("chisel_nether_brass", "chisel:nether_brassBlock", 0, tex_key="iron_block", color=(166, 128, 62), label="Chisel Nether Brass")
+    register_mod_block("chisel_bronze", "chisel:bronzeblock", 0, tex_key="iron_block", color=(178, 124, 68), label="Chisel Bronze Block")
+    register_mod_block("chisel_lab_tile", "chisel:laboratoryblock", 0, tex_key="smooth_stone", color=(216, 220, 224), label="Laboratory Tile")
+    register_mod_block("chisel_lab_panel", "chisel:laboratoryblock", 2, tex_key="stone_brick", color=(204, 210, 216), label="Laboratory Panel")
+    register_mod_block("chisel_factory_dark", "chisel:factoryblock", 6, tex_key="smooth_stone", color=(78, 76, 74), label="Factory Dark Plate")
+    register_mod_block("chisel_temple", "chisel:templeblock", 0, tex_key="stone_brick", color=(88, 116, 112), label="Temple Block")
+    register_mod_block("chisel_holystone", "chisel:holystone", 0, tex_key="stone_brick", color=(218, 214, 198), label="Holystone")
+    register_mod_block("chisel_grimstone", "chisel:grimstone", 0, tex_key="stone_brick", color=(58, 56, 58), label="Grimstone")
+    register_mod_block("chisel_prismarine", "chisel:prismarineBlock", 0, tex_key="stone_brick", color=(96, 162, 152), label="Chisel Prismarine")
+    register_mod_block("chisel_dark_prismarine", "chisel:darkprismarineBlock", 0, tex_key="stone_brick", color=(52, 92, 82), label="Chisel Dark Prismarine")
+    register_mod_block("chisel_glowstone_ornate", "chisel:glowstone", 1, tex_key="glowstone", light=15, color=(236, 206, 124), label="Chisel Ornate Glowstone")
+    register_mod_block("chisel_glowstone_neon", "chisel:glowstone", 14, tex_key="glowstone", light=15, color=(244, 224, 148), label="Chisel Neon Glowstone")
+
+    # Ztones (sleek architectural tiles + flat lamps)
+    register_mod_block("ztones_korp", "Ztones:tile.korpBlock", 0, tex_key="smooth_stone", color=(62, 64, 68), label="Ztones Korp")
+    register_mod_block("ztones_korp_dark", "Ztones:tile.korpBlock", 15, tex_key="smooth_stone", color=(40, 42, 46), label="Ztones Korp Dark")
+    register_mod_block("ztones_myst", "Ztones:tile.mystBlock", 0, tex_key="stone_brick", color=(92, 66, 118), label="Ztones Myst")
+    register_mod_block("ztones_aurora", "Ztones:auroraBlock", 0, tex_key="quartz_block", color=(112, 192, 212), label="Ztones Aurora")
+    register_mod_block("ztones_lamp_flat", "Ztones:lampf", 0, tex_key="glowstone", light=15, color=(240, 244, 250), label="Ztones Flat Lamp")
+
+
+_init_gtnh_292_decorative()
+
 
 def resolve_block(name_or_alias: str) -> BlockSpec:
-    """Resolve an alias like 'stone_brick', 'quartz_stairs:n_top', or raw 'minecraft:stone:0'."""
+    """Resolve an alias like 'deepslate_bricks', 'chisel_marble_stairs:n_top', or raw 'modid:name[:meta]'."""
     key = name_or_alias.strip()
     if key in REGISTRY:
         return REGISTRY[key]
-    # Try raw format: minecraft:name[:meta]
-    if key.startswith("minecraft:"):
+    # Support raw 'modid:blockname' or 'modid:blockname:meta' for any GTNH block
+    if ":" in key:
         parts = key.split(":")
         mc_name = f"{parts[0]}:{parts[1]}"
-        meta = int(parts[2]) if len(parts) > 2 else 0
+        meta = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else 0
         if mc_name in MC_NAME_TO_ID:
             bid = MC_NAME_TO_ID[mc_name]
             alias = ID_META_TO_ALIAS.get((bid, meta))
             if alias:
                 return REGISTRY[alias]
-            return BlockSpec(key, mc_name, bid, meta, label=mc_name)
+        return register_mod_block(key, mc_name, meta, label=f"{mc_name}:{meta}")
     raise KeyError(f"Unknown block alias '{name_or_alias}'. Check mc_blocks.REGISTRY.")
 
 
