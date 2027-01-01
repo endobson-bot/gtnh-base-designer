@@ -1,0 +1,50 @@
+{
+  "site_center": [
+    120,
+    62,
+    152
+  ],
+  "origin": [
+    68,
+    55,
+    72
+  ],
+  "voxels": 57381,
+  "tile_entities": 433,
+  "bundle": {
+    "json": "/home/antigravity/endobson-bot/gtnh-base-designer/out/south_a_inworld_v2/south_a_v2_f2_2b.json",
+    "stage1_shell": {
+      "path": "/home/antigravity/endobson-bot/gtnh-base-designer/out/south_a_inworld_v2/south_a_v2_f2_2b_stage1_shell.schematic",
+      "stage": "1",
+      "width": 104,
+      "height": 99,
+      "length": 132,
+      "blocks": 57381,
+      "tile_entities": 0,
+      "entities": 0,
+      "unique_blocks": 35
+    },
+    "stage2_detail": {
+      "path": "/home/antigravity/endobson-bot/gtnh-base-designer/out/south_a_inworld_v2/south_a_v2_f2_2b_stage2_detail.schematic",
+      "stage": "2a",
+      "width": 104,
+      "height": 99,
+      "length": 132,
+      "blocks": 433,
+      "tile_entities": 433,
+      "entities": 0,
+      "unique_blocks": 1
+    },
+    "full": {
+      "path": "/home/antigravity/endobson-bot/gtnh-base-designer/out/south_a_inworld_v2/south_a_v2_f2_2b_full.schematic",
+      "stage": "all",
+      "width": 104,
+      "height": 99,
+      "length": 132,
+      "blocks": 57814,
+      "tile_entities": 433,
+      "entities": 0,
+      "unique_blocks": 36
+    }
+  }
+}
