@@ -22,12 +22,18 @@ Complete design package for the **Grand F2 Void Citadel (Variant 2B — Patterne
   - **Floor 3 (`17×17` open-air arena):** Symmetrical 16-pedestal Infusion Altar + 4 corner Runic/Cyan Essentia Mirror / AE2 Provider plinths + overhead floating arcane rings & translucent crystalline beacon.
 - **Stage 2A Forge Microblocks (`433` GTNH `microblocks.cfg`-verified parts):** Overhanging balcony cornice moldings, portal jamb pilasters + amethyst spring-line bosses + dripstone lintels, 4px obsidian Gothic lancet mullions, interior wainscoting & ceiling crown moldings, F3 pillar fluting ribs, and a walkable 2px octagonal altar dais step.
 
-## 3. Rendered Previews (Live GTNH 2.9.2 + Complementary Unbound)
+## 3. Concept Reference Images (`references/`)
+These three storyboard concepts define the locked-in architectural direction:
+- **Original D (Dark Stone + Glowing Arcane Palette):** [`references/01_original_d_palette.jpg`](references/01_original_d_palette.jpg)
+- **Style S2 (Layered 8-Fold Symmetrical Arched Colonnade):** [`references/02_s2_architecture.jpg`](references/02_s2_architecture.jpg)
+- **Option F2 (Locked-In Fusion — S2 Architecture × D Palette):** [`references/03_f2_target_fusion.jpg`](references/03_f2_target_fusion.jpg)
+
+## 4. Rendered Previews (Live GTNH 2.9.2 + Complementary Unbound)
 - **In-World Wide Spire + Gothic Bridge + Citadel:** [`docs/south_a_v2_hero_showcase.png`](../../docs/south_a_v2_hero_showcase.png)
 - **Stage 1 vs. Stage 2A Forge Microblocks Close-Ups:** [`docs/south_a_microblocks_comparison.png`](../../docs/south_a_microblocks_comparison.png)
 - **Shell + Stairs vs. Furnished Interior Sketches:** [`docs/f2_2b_patterned_shell_vs_furnished.png`](../../docs/f2_2b_patterned_shell_vs_furnished.png)
 
-## 4. Schematics Included (`schematics/`)
+## 5. Schematics Included (`schematics/`)
 | File | Blocks | TileEntities | Purpose |
 | :--- | ---: | ---: | :--- |
 | `south_a_v2_full.schematic` | 57,814 | 433 | Complete in-world Spire + Bridge + Furnished Tower + Microblocks (paste at `68, 55, 72`) |
@@ -38,7 +44,7 @@ Complete design package for the **Grand F2 Void Citadel (Variant 2B — Patterne
 | `tower_only_furnished_with_microblocks.schematic` | 13,666 | 433 | Standalone Furnished Tower + 433 Forge Microblocks |
 | `tower_only_microblocks_overlay.schematic` | 433 | 433 | Standalone Tower Microblocks overlay |
 
-## 5. Generator Source Files
+## 6. Generator Source Files
 - Tower & Microblocks: [`examples/f2_2b_multicolor.py`](../../examples/f2_2b_multicolor.py)
 - Widened Overhang-Free Spire: [`examples/south_a_rock_spire.py`](../../examples/south_a_rock_spire.py)
 - In-World Composite + Gothic Bridge: [`examples/south_a_inworld_citadel.py`](../../examples/south_a_inworld_citadel.py)
@@ -51,7 +57,7 @@ python3 renderer/render_build.py out/south_a_inworld_v2/south_a_v2_f2_2b.json \
   --html out/south_a_inworld_v2/viewer.html
 ```
 
-## 6. Bill of Materials Summary
+## 7. Bill of Materials Summary
 
 ### Full Composite (Wide Spire + Gothic Bridge + Furnished Tower + Microblocks)
 Full list in [`bom_full_spire_bridge_tower.json`](bom_full_spire_bridge_tower.json):
