@@ -1,0 +1,22 @@
+{
+  "world_name": "GTNH_Base_Preview_Bee_And_Thaumcraft",
+  "spawn": [26, 89, 118],
+  "keep_boxes": [
+    [-96, -32, 224, 240]
+  ],
+  "pastes": [
+    {
+      "paste_meta": "south_a_thaumcraft_citadel/paste_meta.json"
+    },
+    {
+      "label": "west_bee_trainshed",
+      "schematic": "west_bee_trainshed/schematics/west_bee_trainshed.schematic",
+      "origin": [-45, 70, 114],
+      "skip_air": true,
+      "clear_boxes": [
+        [-44, 73, 116, 4, 97, 142],
+        [5, 80, 126, 20, 95, 132]
+      ]
+    }
+  ]
+}

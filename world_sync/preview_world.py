@@ -544,6 +544,7 @@ class PasteSpec:
     origin: Tuple[int, int, int]
     skip_air: bool = True
     clear_box: Optional[Tuple[int, int, int, int, int, int]] = None  # world coords x1,y1,z1,x2,y2,z2
+    clear_boxes: List[Tuple[int, int, int, int, int, int]] = field(default_factory=list)
     label: str = ""
 
 
@@ -767,10 +768,13 @@ def build_preview_world(
                     raise KeyError(msg)
                 report["warnings"].append(msg)
 
-            # Optional clear_box before pasting
+            # Optional clear_box / clear_boxes before pasting
             cleared = 0
+            boxes_to_clear: List[Tuple[int, int, int, int, int, int]] = []
             if spec.clear_box is not None:
-                x1, y1, z1, x2, y2, z2 = spec.clear_box
+                boxes_to_clear.append(spec.clear_box)
+            boxes_to_clear.extend(spec.clear_boxes)
+            for x1, y1, z1, x2, y2, z2 in boxes_to_clear:
                 for wy in range(max(0, y1), min(255, y2) + 1):
                     for wz in range(z1, z2 + 1):
                         cz = wz >> 4
@@ -1037,6 +1041,8 @@ def _load_manifest(manifest_path: Path) -> Tuple[List[PasteSpec], Dict[str, Any]
                 spec.origin = tuple(int(v) for v in item["origin"])  # type: ignore[assignment]
             if "clear_box" in item and item["clear_box"] is not None:
                 spec.clear_box = tuple(int(v) for v in item["clear_box"])  # type: ignore[assignment]
+            if "clear_boxes" in item and item["clear_boxes"]:
+                spec.clear_boxes = [tuple(int(v) for v in b) for b in item["clear_boxes"]]  # type: ignore[misc]
             pastes.append(spec)
         else:
             p = Path(item["schematic"])
@@ -1044,12 +1050,14 @@ def _load_manifest(manifest_path: Path) -> Tuple[List[PasteSpec], Dict[str, Any]
                 p = (base_dir / p).resolve()
             ox, oy, oz = [int(v) for v in item["origin"]]
             cb = tuple(int(v) for v in item["clear_box"]) if item.get("clear_box") else None
+            cbs = [tuple(int(v) for v in b) for b in item.get("clear_boxes", [])]
             pastes.append(
                 PasteSpec(
                     schematic=p,
                     origin=(ox, oy, oz),
                     skip_air=bool(item.get("skip_air", True)),
                     clear_box=cb,  # type: ignore[arg-type]
+                    clear_boxes=cbs,  # type: ignore[arg-type]
                     label=str(item.get("label", p.name)),
                 )
             )
