@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MC Voxel Viewer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #141821; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #e6edf3; }
+  #canvas-wrap { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  #hud { position: fixed; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 8px; z-index: 10; max-width: 300px; pointer-events: none; }
+  .panel { background: rgba(18, 22, 32, 0.88); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 12px; pointer-events: auto; box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
+  .title { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 2px; }
+  .meta { font-size: 11px; color: #9fb0c7; }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  button { background: rgba(255,255,255,0.08); color: #e6edf3; border: 1px solid rgba(255,255,255,0.14); border-radius: 6px; padding: 4px 8px; font-size: 11px; cursor: pointer; transition: background 0.12s; }
+  button:hover { background: rgba(255,255,255,0.18); }
+  button.active { background: #3b82f6; border-color: #60a5fa; color: #fff; }
+
+  .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; margin-top: 6px; }
+  input[type=range] { flex: 1; accent-color: #3b82f6; }
+
+  #sidebar { position: fixed; top: 12px; right: 12px; bottom: 12px; width: 250px; z-index: 10; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  #bom-panel { flex: 1; overflow-y: auto; pointer-events: auto; }
+  .bom-row { display: flex; justify-content: space-between; font-size: 11px; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .bom-count { color: #93c5fd; font-variant-numeric: tabular-nums; white-space: nowrap; margin-left: 8px; }
+  .warn { font-size: 11px; color: #fbbf24; margin-top: 4px; }
+  .ok { font-size: 11px; color: #4ade80; margin-top: 4px; }
+
+  #tooltip { position: fixed; pointer-events: none; background: rgba(12, 15, 22, 0.94); border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 5px 8px; font-size: 11px; display: none; z-index: 20; white-space: nowrap; }
+  body.headless #hud, body.headless #sidebar, body.headless #tooltip { display: none !important; }
+</style>
+</head>
+<body>
+<div id="canvas-wrap"></div>
+
+<div id="hud">
+  <div class="panel">
+    <div class="title" id="build-title">Build</div>
+    <div class="meta" id="build-meta"></div>
+    <div class="btn-row" id="cam-buttons"></div>
+  </div>
+  <div class="panel">
+    <div class="ctrl-row">
+      <span>Y-Slice: <strong id="slice-val">All</strong></span>
+      <button id="btn-single">Single Layer</button>
+    </div>
+    <div class="ctrl-row">
+      <input type="range" id="slice-slider" min="0" max="10" value="10" />
+    </div>
+    <div class="btn-row">
+      <button id="btn-grid" class="active">Chunk Grid</button>
+      <button id="btn-night">Dusk Mode</button>
+      <button id="btn-bom" class="active">Materials</button>
+    </div>
+  </div>
+</div>
+
+<div id="sidebar">
+  <div class="panel" id="bom-panel">
+    <div class="title">Bill of Materials</div>
+    <div id="lint-box"></div>
+    <div id="bom-list" style="margin-top:6px;"></div>
+  </div>
+</div>
+
+<div id="tooltip"></div>
+
+<script>/*__THREE_JS__*/</script>
+<script>
+const BUILD_DATA = /*__BUILD_JSON__*/null;
+
+(function() {
+  if (!BUILD_DATA) return;
+
+  const { width: W, height: H, length: L } = BUILD_DATA.dimensions;
+  const palette = BUILD_DATA.palette;
+  const voxels = BUILD_DATA.voxels;
+
+  // Spatial occupancy map for neighbor culling & AO
+  const grid = new Int16Array(W * H * L);
+  grid.fill(-1);
+  const idxOf = (x, y, z) => (y * L + z) * W + x;
+  const inBounds = (x, y, z) => x >= 0 && x < W && y >= 0 && y < H && z >= 0 && z < L;
+  for (let i = 0; i < voxels.length; i++) {
+    const [x, y, z, p] = voxels[i];
+    if (inBounds(x, y, z)) grid[idxOf(x, y, z)] = p;
+  }
+  const isOccluder = (x, y, z, maxY, single) => {
+    if (!inBounds(x, y, z)) return false;
+    if (single ? (y !== maxY) : (y > maxY)) return false;
+    const p = grid[idxOf(x, y, z)];
+    return p >= 0 && palette[p].occludes;
+  };
+  const hasBlock = (x, y, z, maxY, single) => {
+    if (!inBounds(x, y, z)) return false;
+    if (single ? (y !== maxY) : (y > maxY)) return false;
+    return grid[idxOf(x, y, z)] >= 0;
+  };
+
+  // -------------------------------------------------------------------------
+  // Procedural 16x16 Minecraft-style textures (crisp NearestFilter pixel art)
+  // -------------------------------------------------------------------------
+  function hash2(x, y, seed) {
+    let n = (x * 374761393 + y * 668265263 + seed * 1442695041) | 0;
+    n = (n ^ (n >> 13)) * 1274126177;
+    return ((n ^ (n >> 16)) >>> 0) / 4294967295;
+  }
+  function clamp(v) { return Math.max(0, Math.min(255, Math.round(v))); }
+
+  const texCache = new Map();
+  function makeTexture(spec, faceRole = "side") {
+    const key = `${spec.tex_key}|${spec.color.join(",")}|${spec.alpha}|${faceRole}`;
+    if (texCache.has(key)) return texCache.get(key);
+
+    const c = document.createElement("canvas");
+    c.width = 16; c.height = 16;
+    const ctx = c.getContext("2d");
+    const img = ctx.createImageData(16, 16);
+    const d = img.data;
+    const [br, bg, bb] = spec.color;
+    const tk = spec.tex_key || "stone";
+    const seed = tk.split("").reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7);
+
+    for (let y = 0; y < 16; y++) {
+      for (let x = 0; x < 16; x++) {
+        let r = br, g = bg, b = bb, a = Math.round(spec.alpha * 255);
+        const n = (hash2(x, y, seed) - 0.5) * 2; // -1..1
+
+        if (tk === "stone_brick" || tk === "cracked_stone_brick" || tk === "mossy_stone_brick") {
+          const mortar = (y === 0 || y === 8) || (y < 8 ? x === 0 : x === 8);
+          const shade = mortar ? -34 : n * 10 + ((x === 1 || y === 1 || y === 9) ? 10 : 0);
+          r += shade; g += shade; b += shade;
+          if (tk === "cracked_stone_brick" && ((x + y === 11 && x >= 4 && x <= 10) || (x === 6 && y >= 2 && y <= 6))) {
+            r -= 40; g -= 40; b -= 40;
+          }
+          if (tk === "mossy_stone_brick" && hash2(x >> 1, y >> 1, 99) > 0.65) {
+            r = 86 + n * 12; g = 122 + n * 14; b = 68 + n * 10;
+          }
+        } else if (tk === "chiseled_stone_brick" || tk === "chiseled_quartz" || tk === "chiseled_sandstone") {
+          const ring = Math.min(x, y, 15 - x, 15 - y);
+          const shade = (ring === 0 || ring === 3 || ring === 6) ? -28 : (ring === 1 || ring === 4 ? 12 : n * 6);
+          r += shade; g += shade; b += shade;
+        } else if (tk === "smooth_stone" || tk === "stone_slab") {
+          const border = (x === 0 || y === 0 || x === 15 || y === 15);
+          const mid = (tk === "stone_slab" && (y === 7 || y === 8));
+          const shade = border ? -22 : (mid ? -28 : n * 6);
+          r += shade; g += shade; b += shade;
+        } else if (tk === "bricks" || tk === "nether_brick") {
+          const mortar = (y % 4 === 0) || ((Math.floor(y / 4) % 2 === 0) ? (x % 8 === 0) : ((x + 4) % 8 === 0));
+          if (mortar) {
+            if (tk === "bricks") { r = 198; g = 194; b = 186; }
+            else { r -= 16; g -= 12; b -= 12; }
+          } else {
+            const v = n * 14 + (hash2(x >> 2, y >> 2, seed) - 0.5) * 18;
+            r += v; g += v * 0.8; b += v * 0.8;
+          }
+        } else if (tk.endsWith("_planks")) {
+          const seam = (y % 4 === 0) || ((Math.floor(y / 4) % 2 === 0) ? x === 0 : x === 8);
+          const grain = (hash2(x >> 1, y, seed) - 0.5) * 14;
+          const shade = seam ? -28 : grain + (y % 4 === 1 ? 8 : 0);
+          r += shade; g += shade * 0.9; b += shade * 0.8;
+        } else if (tk.endsWith("_log")) {
+          if (faceRole === "end") {
+            const dx = Math.abs(x - 7.5), dy = Math.abs(y - 7.5);
+            const dist = Math.max(dx, dy);
+            if (dist > 6.2) { r += n * 8; g += n * 8; b += n * 8; }
+            else {
+              const ring = (Math.floor(dist) % 2 === 0) ? 45 : 22;
+              r += ring + n * 6; g += ring * 0.9 + n * 6; b += ring * 0.7 + n * 6;
+            }
+          } else {
+            const stripe = (hash2(x, y >> 2, seed) - 0.5) * 28;
+            r += stripe; g += stripe * 0.9; b += stripe * 0.85;
+          }
+        } else if (tk === "quartz_pillar") {
+          if (faceRole === "end") {
+            const ring = Math.min(x, y, 15 - x, 15 - y);
+            const shade = (ring === 0 || ring === 4) ? -18 : n * 4;
+            r += shade; g += shade; b += shade;
+          } else {
+            const flute = (x % 4 === 0) ? -18 : (x % 4 === 1 ? 8 : n * 3);
+            r += flute; g += flute; b += flute;
+          }
+        } else if (tk === "glass" || tk === "stained_glass") {
+          const border = (x === 0 || y === 0 || x === 15 || y === 15);
+          const glint = (x + y === 5 || x + y === 6 || (x === 3 && y === 4) || (x === 12 && y === 11));
+          if (border) { r = Math.min(255, r + 25); g = Math.min(255, g + 25); b = Math.min(255, b + 25); a = 220; }
+          else if (glint) { r = 250; g = 253; b = 255; a = 195; }
+          else { a = Math.round(spec.alpha * 255); }
+        } else if (tk === "glowstone") {
+          const cell = hash2(x >> 1, y >> 1, 42);
+          const shade = cell > 0.6 ? 28 : (cell < 0.25 ? -45 : 0);
+          r += shade; g += shade * 0.85; b += shade * 0.6;
+        } else if (tk === "redstone_lamp_on" || tk === "redstone_lamp_off") {
+          const frame = (x === 0 || y === 0 || x === 15 || y === 15 || x === 7 || x === 8 || y === 7 || y === 8);
+          if (frame) { r -= 55; g -= 48; b -= 35; }
+          else {
+            const glow = tk === "redstone_lamp_on" ? 28 : -8;
+            r += glow + n * 8; g += glow * 0.8 + n * 8; b += glow * 0.5 + n * 6;
+          }
+        } else if (tk === "bookshelf") {
+          if (faceRole === "end") {
+            const seam = (y % 4 === 0);
+            const shade = seam ? -22 : n * 8;
+            r = 162 + shade; g = 130 + shade; b = 78 + shade;
+          } else if (y === 0 || y === 1 || y === 7 || y === 8 || y === 14 || y === 15) {
+            r = 152 + n * 8; g = 118 + n * 8; b = 70 + n * 6;
+          } else {
+            const book = hash2(x >> 1, y > 7 ? 2 : 1, 77);
+            if (book < 0.25) { r = 150; g = 46; b = 42; }
+            else if (book < 0.5) { r = 48; g = 92; b = 148; }
+            else if (book < 0.75) { r = 64; g = 122; b = 62; }
+            else { r = 195; g = 175; b = 110; }
+            if (x % 2 === 0) { r -= 16; g -= 16; b -= 16; }
+          }
+        } else if (tk === "grass" && faceRole === "side") {
+          if (y < 4) { r = 104 + n * 12; g = 154 + n * 14; b = 70 + n * 8; }
+          else { r = 134 + n * 12; g = 96 + n * 10; b = 67 + n * 8; }
+        } else if (tk === "cobblestone" || tk === "mossy_cobblestone") {
+          const patch = hash2(x >> 2, y >> 2, seed);
+          const edge = (x % 4 === 0 || y % 4 === 0) ? -22 : 0;
+          const v = (patch - 0.5) * 32 + n * 8 + edge;
+          r += v; g += v; b += v;
+          if (tk === "mossy_cobblestone" && patch > 0.62) { r = 82; g = 120; b = 68; }
+        } else if (tk === "iron_bars") {
+          const bar = (x === 3 || x === 4 || x === 11 || x === 12 || y === 3 || y === 12);
+          if (!bar) a = 0;
+          else { const s = n * 16; r += s; g += s; b += s; a = 240; }
+        } else {
+          // Stone, hardened clay, wool, sand, iron, quartz, leaves, etc.
+          const amp = (tk === "hardened_clay" || tk === "quartz_block") ? 5 : 11;
+          r += n * amp; g += n * amp; b += n * amp;
+        }
+
+        const p = (y * 16 + x) * 4;
+        d[p] = clamp(r); d[p + 1] = clamp(g); d[p + 2] = clamp(b); d[p + 3] = clamp(a);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    const tex = new THREE.CanvasTexture(c);
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
+    tex.generateMipmaps = false;
+    texCache.set(key, tex);
+    return tex;
+  }
+
+  // -------------------------------------------------------------------------
+  // Scene, Renderer, Lights
+  // -------------------------------------------------------------------------
+  const wrap = document.getElementById("canvas-wrap");
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  wrap.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xcbdcf0);
+
+  const hemiLight = new THREE.HemisphereLight(0xf4f8ff, 0x6b707c, 0.85);
+  scene.add(hemiLight);
+
+  const sunLight = new THREE.DirectionalLight(0xfff5e4, 0.85);
+  sunLight.position.set(W * 1.4, H * 2.2 + 20, L * 1.1);
+  scene.add(sunLight);
+
+  const fillLight = new THREE.DirectionalLight(0xc7dcf5, 0.28);
+  fillLight.position.set(-W * 1.2, H * 0.9 + 8, -L * 1.3);
+  scene.add(fillLight);
+
+  const pointLightGroup = new THREE.Group();
+  scene.add(pointLightGroup);
+
+  const worldGroup = new THREE.Group();
+  scene.add(worldGroup);
+
+  // Chunk & ground grid overlay
+  const gridGroup = new THREE.Group();
+  scene.add(gridGroup);
+  function buildGridOverlay() {
+    while (gridGroup.children.length) gridGroup.remove(gridGroup.children[0]);
+    const matMinor = new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.28 });
+    const matChunk = new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.85 });
+    const ox = BUILD_DATA.origin[0], oz = BUILD_DATA.origin[2];
+
+    const minorPts = [];
+    const chunkPts = [];
+    for (let x = 0; x <= W; x++) {
+      const isChunk = ((x + ox) % 16 === 0);
+      const target = isChunk ? chunkPts : minorPts;
+      target.push(x, 0.01, 0, x, 0.01, L);
+      if (isChunk) {
+        chunkPts.push(x, 0.01, 0, x, H + 0.5, 0);
+        chunkPts.push(x, 0.01, L, x, H + 0.5, L);
+      }
+    }
+    for (let z = 0; z <= L; z++) {
+      const isChunk = ((z + oz) % 16 === 0);
+      const target = isChunk ? chunkPts : minorPts;
+      target.push(0, 0.01, z, W, 0.01, z);
+    }
+    if (minorPts.length) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(minorPts, 3));
+      gridGroup.add(new THREE.LineSegments(g, matMinor));
+    }
+    if (chunkPts.length) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(chunkPts, 3));
+      gridGroup.add(new THREE.LineSegments(g, matChunk));
+    }
+  }
+  buildGridOverlay();
+
+  // -------------------------------------------------------------------------
+  // Meshing: Baked AO full-block quads + accurate stairs/slabs/fences/panes
+  // -------------------------------------------------------------------------
+  const FACES = [
+    { dir: [1, 0, 0],  corners: [[1,0,1],[1,0,0],[1,1,0],[1,1,1]], uvs: [[0,0],[1,0],[1,1],[0,1]], role: "x", shade: 0.86 },
+    { dir: [-1, 0, 0], corners: [[0,0,0],[0,0,1],[0,1,1],[0,1,0]], uvs: [[0,0],[1,0],[1,1],[0,1]], role: "x", shade: 0.86 },
+    { dir: [0, 1, 0],  corners: [[0,1,1],[1,1,1],[1,1,0],[0,1,0]], uvs: [[0,0],[1,0],[1,1],[0,1]], role: "y", shade: 1.00 },
+    { dir: [0, -1, 0], corners: [[0,0,0],[1,0,0],[1,0,1],[0,0,1]], uvs: [[0,0],[1,0],[1,1],[0,1]], role: "y", shade: 0.62 },
+    { dir: [0, 0, 1],  corners: [[0,0,1],[1,0,1],[1,1,1],[0,1,1]], uvs: [[0,0],[1,0],[1,1],[0,1]], role: "z", shade: 0.92 },
+    { dir: [0, 0, -1], corners: [[1,0,0],[0,0,0],[0,1,0],[1,1,0]], uvs: [[0,0],[1,0],[1,1],[0,1]], role: "z", shade: 0.92 },
+  ];
+  const AO_CURVE = [1.0, 0.82, 0.64, 0.48];
+
+  function vertexAO(x, y, z, dir, corner, maxY, single) {
+    // Tangent offsets along the face plane
+    const [nx, ny, nz] = dir;
+    const ox = corner[0] ? 1 : -1;
+    const oy = corner[1] ? 1 : -1;
+    const oz = corner[2] ? 1 : -1;
+    let s1 = 0, s2 = 0, c = 0;
+    if (nx !== 0) {
+      s1 = isOccluder(x + nx, y + oy, z, maxY, single) ? 1 : 0;
+      s2 = isOccluder(x + nx, y, z + oz, maxY, single) ? 1 : 0;
+      c  = isOccluder(x + nx, y + oy, z + oz, maxY, single) ? 1 : 0;
+    } else if (ny !== 0) {
+      s1 = isOccluder(x + ox, y + ny, z, maxY, single) ? 1 : 0;
+      s2 = isOccluder(x, y + ny, z + oz, maxY, single) ? 1 : 0;
+      c  = isOccluder(x + ox, y + ny, z + oz, maxY, single) ? 1 : 0;
+    } else {
+      s1 = isOccluder(x + ox, y, z + nz, maxY, single) ? 1 : 0;
+      s2 = isOccluder(x, y + oy, z + nz, maxY, single) ? 1 : 0;
+      c  = isOccluder(x + ox, y + oy, z + nz, maxY, single) ? 1 : 0;
+    }
+    const occ = (s1 && s2) ? 3 : (s1 + s2 + c);
+    return AO_CURVE[occ];
+  }
+
+  function addSubBox(bucket, x, y, z, x0, y0, z0, x1, y1, z1) {
+    const boxes = [
+      { n: [1,0,0],  v: [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]], s: 0.86 },
+      { n: [-1,0,0], v: [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], s: 0.86 },
+      { n: [0,1,0],  v: [[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]], s: 1.00 },
+      { n: [0,-1,0], v: [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], s: 0.65 },
+      { n: [0,0,1],  v: [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], s: 0.92 },
+      { n: [0,0,-1], v: [[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]], s: 0.92 },
+    ];
+    for (const f of boxes) {
+      const base = bucket.pos.length / 3;
+      for (let i = 0; i < 4; i++) {
+        const [vx, vy, vz] = f.v[i];
+        bucket.pos.push(x + vx, y + vy, z + vz);
+        bucket.norm.push(f.n[0], f.n[1], f.n[2]);
+        bucket.col.push(f.s, f.s, f.s);
+      }
+      bucket.uv.push(0,0, 1,0, 1,1, 0,1);
+      bucket.idx.push(base, base+1, base+2, base, base+2, base+3);
+    }
+  }
+
+  let currentMaxY = H - 1;
+  let currentSingle = false;
+  let raycastMeshes = [];
+
+  function rebuildWorld(maxY, single) {
+    currentMaxY = maxY;
+    currentSingle = single;
+    while (worldGroup.children.length) {
+      const ch = worldGroup.children[0];
+      if (ch.geometry) ch.geometry.dispose();
+      worldGroup.remove(ch);
+    }
+    while (pointLightGroup.children.length) pointLightGroup.remove(pointLightGroup.children[0]);
+    raycastMeshes = [];
+
+    const buckets = new Map();
+    const getBucket = (spec, faceRole) => {
+      const key = `${spec.alias}|${faceRole}`;
+      let b = buckets.get(key);
+      if (!b) {
+        b = { spec, faceRole, pos: [], norm: [], uv: [], col: [], idx: [] };
+        buckets.set(key, b);
+      }
+      return b;
+    };
+
+    const lightPositions = [];
+
+    for (let i = 0; i < voxels.length; i++) {
+      const [x, y, z, pIdx] = voxels[i];
+      if (single ? (y !== maxY) : (y > maxY)) continue;
+      const spec = palette[pIdx];
+      if (spec.light >= 14) lightPositions.push([x + 0.5, y + 0.5, z + 0.5]);
+
+      const shape = spec.shape;
+      if (shape === "full" || shape === "pillar" || shape === "glass") {
+        for (const f of FACES) {
+          const nx = x + f.dir[0], ny = y + f.dir[1], nz = z + f.dir[2];
+          if (spec.occludes && isOccluder(nx, ny, nz, maxY, single)) continue;
+          if (!spec.occludes && inBounds(nx, ny, nz) && (single ? ny === maxY : ny <= maxY)) {
+            const np = grid[idxOf(nx, ny, nz)];
+            if (np === pIdx) continue; // cull internal glass-to-glass faces
+          }
+          // Determine texture role (end vs side for pillars/logs/bookshelf/grass)
+          let role = "side";
+          if (shape === "pillar") {
+            const axis = spec.facing || "y";
+            role = (f.role === axis) ? "end" : "side";
+          } else if (spec.tex_key === "bookshelf" || spec.tex_key === "grass") {
+            role = (f.role === "y") ? "end" : "side";
+          }
+          const b = getBucket(spec, role);
+          const base = b.pos.length / 3;
+          const aos = [];
+          for (let ci = 0; ci < 4; ci++) {
+            const c = f.corners[ci];
+            b.pos.push(x + c[0], y + c[1], z + c[2]);
+            b.norm.push(f.dir[0], f.dir[1], f.dir[2]);
+            b.uv.push(f.uvs[ci][0], f.uvs[ci][1]);
+            const ao = spec.light > 0 ? 1.0 : vertexAO(x, y, z, f.dir, c, maxY, single);
+            aos.push(ao);
+            const v = ao * f.shade;
+            b.col.push(v, v, v);
+          }
+          // Flip quad diagonal to avoid AO interpolation artifacts
+          if (aos[0] + aos[2] > aos[1] + aos[3]) {
+            b.idx.push(base, base+1, base+2, base, base+2, base+3);
+          } else {
+            b.idx.push(base+1, base+2, base+3, base+1, base+3, base);
+          }
+        }
+      } else if (shape === "slab_bottom") {
+        addSubBox(getBucket(spec, "side"), x, y, z, 0, 0, 0, 1, 0.5, 1);
+      } else if (shape === "slab_top") {
+        addSubBox(getBucket(spec, "side"), x, y, z, 0, 0.5, 0, 1, 1, 1);
+      } else if (shape === "carpet") {
+        addSubBox(getBucket(spec, "side"), x, y, z, 0, 0, 0, 1, 0.08, 1);
+      } else if (shape === "stair") {
+        const b = getBucket(spec, "side");
+        const up = spec.upside_down;
+        // Base slab
+        addSubBox(b, x, y, z, 0, up ? 0.5 : 0, 0, 1, up ? 1 : 0.5, 1);
+        // Step half (1.7.10: e=+X, w=-X, s=+Z, n=-Z)
+        const sy0 = up ? 0 : 0.5, sy1 = up ? 0.5 : 1;
+        if (spec.facing === "e") addSubBox(b, x, y, z, 0.5, sy0, 0, 1, sy1, 1);
+        else if (spec.facing === "w") addSubBox(b, x, y, z, 0, sy0, 0, 0.5, sy1, 1);
+        else if (spec.facing === "s") addSubBox(b, x, y, z, 0, sy0, 0.5, 1, sy1, 1);
+        else addSubBox(b, x, y, z, 0, sy0, 0, 1, sy1, 0.5);
+      } else if (shape === "fence" || shape === "wall") {
+        const b = getBucket(spec, "side");
+        const r = shape === "wall" ? 0.25 : 0.125;
+        addSubBox(b, x, y, z, 0.5 - r, 0, 0.5 - r, 0.5 + r, 1, 0.5 + r);
+        const hr = shape === "wall" ? 0.18 : 0.07;
+        const hy0 = shape === "wall" ? 0 : 0.25, hy1 = shape === "wall" ? 0.82 : 0.85;
+        if (hasBlock(x + 1, y, z, maxY, single)) addSubBox(b, x, y, z, 0.5, hy0, 0.5 - hr, 1, hy1, 0.5 + hr);
+        if (hasBlock(x - 1, y, z, maxY, single)) addSubBox(b, x, y, z, 0, hy0, 0.5 - hr, 0.5, hy1, 0.5 + hr);
+        if (hasBlock(x, y, z + 1, maxY, single)) addSubBox(b, x, y, z, 0.5 - hr, hy0, 0.5, 0.5 + hr, hy1, 1);
+        if (hasBlock(x, y, z - 1, maxY, single)) addSubBox(b, x, y, z, 0.5 - hr, hy0, 0, 0.5 + hr, hy1, 0.5);
+      } else if (shape === "pane" || shape === "bars") {
+        const b = getBucket(spec, "side");
+        const r = 0.07;
+        const e = hasBlock(x + 1, y, z, maxY, single);
+        const w = hasBlock(x - 1, y, z, maxY, single);
+        const s = hasBlock(x, y, z + 1, maxY, single);
+        const n = hasBlock(x, y, z - 1, maxY, single);
+        addSubBox(b, x, y, z, 0.5 - r, 0, 0.5 - r, 0.5 + r, 1, 0.5 + r);
+        if (e) addSubBox(b, x, y, z, 0.5, 0, 0.5 - r, 1, 1, 0.5 + r);
+        if (w) addSubBox(b, x, y, z, 0, 0, 0.5 - r, 0.5, 1, 0.5 + r);
+        if (s) addSubBox(b, x, y, z, 0.5 - r, 0, 0.5, 0.5 + r, 1, 1);
+        if (n) addSubBox(b, x, y, z, 0.5 - r, 0, 0, 0.5 + r, 1, 0.5);
+      } else if (shape === "torch") {
+        const b = getBucket(spec, "side");
+        addSubBox(b, x, y, z, 0.43, 0, 0.43, 0.57, 0.68, 0.57);
+      }
+    }
+
+    for (const b of buckets.values()) {
+      if (!b.pos.length) continue;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(b.pos, 3));
+      geo.setAttribute("normal", new THREE.Float32BufferAttribute(b.norm, 3));
+      geo.setAttribute("uv", new THREE.Float32BufferAttribute(b.uv, 2));
+      geo.setAttribute("color", new THREE.Float32BufferAttribute(b.col, 3));
+      geo.setIndex(b.idx);
+
+      const tex = makeTexture(b.spec, b.faceRole);
+      const isTransparent = b.spec.alpha < 0.99 || b.spec.shape === "bars";
+      const mat = new THREE.MeshLambertMaterial({
+        map: tex,
+        vertexColors: true,
+        transparent: isTransparent,
+        opacity: isTransparent ? 0.96 : 1.0,
+        alphaTest: b.spec.shape === "bars" ? 0.4 : 0.0,
+        side: isTransparent ? THREE.DoubleSide : THREE.FrontSide,
+        emissive: b.spec.light > 0 ? new THREE.Color(0xffcc66) : new THREE.Color(0x000000),
+        emissiveIntensity: b.spec.light > 0 ? 0.45 : 0.0,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.renderOrder = isTransparent ? 2 : 0;
+      worldGroup.add(mesh);
+      raycastMeshes.push(mesh);
+    }
+
+    // Add up to 10 warm interior point lights sampled from emissive blocks
+    const step = Math.max(1, Math.ceil(lightPositions.length / 10));
+    for (let i = 0; i < lightPositions.length; i += step) {
+      const [lx, ly, lz] = lightPositions[i];
+      const pl = new THREE.PointLight(0xffd28a, 0.55, 13, 1.5);
+      pl.position.set(lx, ly - 0.2, lz);
+      pointLightGroup.add(pl);
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Camera & lightweight Orbit/Pan/Zoom Controls
+  // -------------------------------------------------------------------------
+  const cx = W / 2, cy = H / 2, cz = L / 2;
+  const radius = Math.max(W, H, L) * 1.15;
+
+  let perspCam = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 500);
+  let orthoCam = new THREE.OrthographicCamera(-radius, radius, radius, -radius, -200, 500);
+  let activeCam = perspCam;
+
+  const orbit = {
+    target: new THREE.Vector3(cx, cy * 0.85, cz),
+    theta: Math.PI * 0.24,
+    phi: Math.PI * 0.34,
+    dist: Math.max(W, H, L) * 1.95,
+    mode: "orbit", // "orbit" | "custom" | "ortho"
+  };
+
+  function updateCamera() {
+    const aspect = wrap.clientWidth / Math.max(1, wrap.clientHeight);
+    if (orbit.mode === "ortho") {
+      const halfH = Math.max(W, H, L) * 0.68;
+      orthoCam.left = -halfH * aspect;
+      orthoCam.right = halfH * aspect;
+      orthoCam.top = halfH;
+      orthoCam.bottom = -halfH;
+      orthoCam.updateProjectionMatrix();
+      activeCam = orthoCam;
+    } else {
+      perspCam.aspect = aspect;
+      perspCam.updateProjectionMatrix();
+      activeCam = perspCam;
+      if (orbit.mode === "orbit") {
+        const sp = Math.sin(orbit.phi);
+        perspCam.position.set(
+          orbit.target.x + orbit.dist * sp * Math.sin(orbit.theta),
+          orbit.target.y + orbit.dist * Math.cos(orbit.phi),
+          orbit.target.z + orbit.dist * sp * Math.cos(orbit.theta)
+        );
+        perspCam.lookAt(orbit.target);
+      }
+    }
+    renderer.render(scene, activeCam);
+  }
+
+  function setPreset(name) {
+    orbit.target.set(cx, cy * 0.85, cz);
+    const d = Math.max(W, H, L) * 1.95;
+    if (name === "iso_front") {
+      orbit.mode = "orbit"; perspCam.fov = 40;
+      orbit.theta = Math.PI * 0.22; orbit.phi = Math.PI * 0.35; orbit.dist = d;
+    } else if (name === "iso_back") {
+      orbit.mode = "orbit"; perspCam.fov = 40;
+      orbit.theta = -Math.PI * 0.78; orbit.phi = Math.PI * 0.35; orbit.dist = d;
+    } else if (name === "elev_front") {
+      orbit.mode = "ortho";
+      orthoCam.position.set(cx, cy, cz + radius * 2);
+      orthoCam.up.set(0, 1, 0);
+      orthoCam.lookAt(cx, cy, cz);
+    } else if (name === "elev_side") {
+      orbit.mode = "ortho";
+      orthoCam.position.set(cx + radius * 2, cy, cz);
+      orthoCam.up.set(0, 1, 0);
+      orthoCam.lookAt(cx, cy, cz);
+    } else if (name === "top") {
+      orbit.mode = "ortho";
+      orthoCam.position.set(cx, cy + radius * 2, cz + 0.001);
+      orthoCam.up.set(0, 0, -1);
+      orthoCam.lookAt(cx, cy, cz);
+    } else if (BUILD_DATA.cameras && BUILD_DATA.cameras[name]) {
+      const c = BUILD_DATA.cameras[name];
+      orbit.mode = "custom";
+      perspCam.fov = c.fov || 72;
+      perspCam.position.set(c.pos[0], c.pos[1], c.pos[2]);
+      perspCam.lookAt(c.target[0], c.target[1], c.target[2]);
+    }
+    updateCamera();
+  }
+
+  // Mouse interaction (left drag = orbit, right/shift drag = pan, wheel = zoom)
+  let dragging = false, dragBtn = 0, lastX = 0, lastY = 0;
+  renderer.domElement.addEventListener("contextmenu", e => e.preventDefault());
+  renderer.domElement.addEventListener("mousedown", e => {
+    dragging = true; dragBtn = e.button; lastX = e.clientX; lastY = e.clientY;
+    if (orbit.mode !== "orbit") { orbit.mode = "orbit"; perspCam.fov = 45; }
+  });
+  window.addEventListener("mouseup", () => { dragging = false; });
+  window.addEventListener("mousemove", e => {
+    if (dragging) {
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      if (dragBtn === 2 || e.shiftKey) {
+        const panScale = orbit.dist * 0.0015;
+        const right = new THREE.Vector3().setFromMatrixColumn(perspCam.matrix, 0);
+        const up = new THREE.Vector3().setFromMatrixColumn(perspCam.matrix, 1);
+        orbit.target.addScaledVector(right, -dx * panScale);
+        orbit.target.addScaledVector(up, dy * panScale);
+      } else {
+        orbit.theta -= dx * 0.008;
+        orbit.phi = Math.max(0.08, Math.min(Math.PI - 0.08, orbit.phi - dy * 0.008));
+      }
+      updateCamera();
+      return;
+    }
+    // Hover tooltip raycast
+    if (document.body.classList.contains("headless")) return;
+    const rect = renderer.domElement.getBoundingClientRect();
+    const mouse = new THREE.Vector2(
+      ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      -((e.clientY - rect.top) / rect.height) * 2 + 1
+    );
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(mouse, activeCam);
+    const hits = ray.intersectObjects(raycastMeshes, false);
+    const tip = document.getElementById("tooltip");
+    if (hits.length > 0) {
+      const pt = hits[0].point.clone().addScaledVector(hits[0].face.normal, -0.05);
+      const bx = Math.floor(pt.x), by = Math.floor(pt.y), bz = Math.floor(pt.z);
+      if (inBounds(bx, by, bz) && grid[idxOf(bx, by, bz)] >= 0) {
+        const sp = palette[grid[idxOf(bx, by, bz)]];
+        tip.style.display = "block";
+        tip.style.left = (e.clientX + 12) + "px";
+        tip.style.top = (e.clientY + 12) + "px";
+        tip.textContent = `${sp.label} (${sp.mc_name}:${sp.meta}) @ [${bx}, ${by}, ${bz}]`;
+        return;
+      }
+    }
+    tip.style.display = "none";
+  });
+  renderer.domElement.addEventListener("wheel", e => {
+    e.preventDefault();
+    if (orbit.mode !== "orbit") { orbit.mode = "orbit"; perspCam.fov = 45; }
+    orbit.dist = Math.max(3, Math.min(200, orbit.dist * (1 + e.deltaY * 0.001)));
+    updateCamera();
+  }, { passive: false });
+  window.addEventListener("resize", () => {
+    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+    updateCamera();
+  });
+
+  // -------------------------------------------------------------------------
+  // HUD Wiring
+  // -------------------------------------------------------------------------
+  document.getElementById("build-title").textContent = BUILD_DATA.name;
+  document.getElementById("build-meta").textContent =
+    `${W}×${H}×${L} • ${BUILD_DATA.voxels.length.toLocaleString()} blocks • ${BUILD_DATA.lint.chunks_spanned[0]}×${BUILD_DATA.lint.chunks_spanned[1]} chunk(s)`;
+
+  const camRow = document.getElementById("cam-buttons");
+  const presets = [
+    ["iso_front", "Iso Front"],
+    ["iso_back", "Iso Back"],
+    ["elev_front", "Front"],
+    ["elev_side", "Side"],
+    ["top", "Top"],
+  ];
+  for (const cname of Object.keys(BUILD_DATA.cameras || {})) {
+    presets.push([cname, cname.replace(/_/g, " ")]);
+  }
+  for (const [id, label] of presets) {
+    const btn = document.createElement("button");
+    btn.textContent = label;
+    btn.onclick = () => setPreset(id);
+    camRow.appendChild(btn);
+  }
+
+  const slider = document.getElementById("slice-slider");
+  slider.max = H - 1;
+  slider.value = H - 1;
+  const sliceVal = document.getElementById("slice-val");
+  const btnSingle = document.getElementById("btn-single");
+  const updateSlice = () => {
+    const y = parseInt(slider.value, 10);
+    sliceVal.textContent = (!currentSingle && y === H - 1) ? "All" : (currentSingle ? `Y = ${y}` : `0..${y}`);
+    rebuildWorld(y, currentSingle);
+    updateCamera();
+  };
+  slider.addEventListener("input", updateSlice);
+  btnSingle.onclick = () => {
+    currentSingle = !currentSingle;
+    btnSingle.classList.toggle("active", currentSingle);
+    updateSlice();
+  };
+
+  const btnGrid = document.getElementById("btn-grid");
+  btnGrid.onclick = () => {
+    gridGroup.visible = !gridGroup.visible;
+    btnGrid.classList.toggle("active", gridGroup.visible);
+    updateCamera();
+  };
+
+  let isNight = false;
+  const setNight = (v) => {
+    isNight = v;
+    document.getElementById("btn-night").classList.toggle("active", isNight);
+    scene.background = new THREE.Color(isNight ? 0x131926 : 0xcbdcf0);
+    hemiLight.intensity = isNight ? 0.30 : 0.85;
+    sunLight.intensity = isNight ? 0.22 : 0.85;
+    pointLightGroup.children.forEach(pl => { pl.intensity = isNight ? 1.25 : 0.55; });
+    updateCamera();
+  };
+  document.getElementById("btn-night").onclick = () => setNight(!isNight);
+
+  const btnBom = document.getElementById("btn-bom");
+  const sidebar = document.getElementById("sidebar");
+  btnBom.onclick = () => {
+    const vis = sidebar.style.display !== "none";
+    sidebar.style.display = vis ? "none" : "flex";
+    btnBom.classList.toggle("active", !vis);
+  };
+
+  // Populate Lint & BOM
+  const lintBox = document.getElementById("lint-box");
+  if (BUILD_DATA.lint.warnings && BUILD_DATA.lint.warnings.length) {
+    lintBox.innerHTML = BUILD_DATA.lint.warnings.map(w => `<div class="warn">⚠ ${w}</div>`).join("");
+  } else {
+    lintBox.innerHTML = `<div class="ok">✓ Lint clean (0 warnings)</div>`;
+  }
+  const bomList = document.getElementById("bom-list");
+  bomList.innerHTML = BUILD_DATA.bom.map(item => {
+    const st = item.stacks > 0 ? `${item.stacks}×64${item.remainder ? "+" + item.remainder : ""}` : `${item.count}`;
+    return `<div class="bom-row"><span>${item.item}</span><span class="bom-count">${item.count} (${st})</span></div>`;
+  }).join("");
+
+  // Initial build
+  rebuildWorld(H - 1, false);
+  setPreset("iso_front");
+
+  // Programmatic API for headless Playwright rendering
+  window.MCViewer = {
+    setHeadless(flag) { document.body.classList.toggle("headless", !!flag); },
+    setPreset(name) { setPreset(name); },
+    setSlice(maxY, single = false) {
+      slider.value = maxY;
+      currentSingle = !!single;
+      rebuildWorld(maxY, currentSingle);
+      updateCamera();
+    },
+    setChunkGrid(vis) { gridGroup.visible = !!vis; updateCamera(); },
+    setNight(v) { setNight(!!v); },
+    renderNow() { renderer.render(scene, activeCam); },
+  };
+})();
+</script>
+</body>
+</html>
