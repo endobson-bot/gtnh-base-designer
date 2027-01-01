@@ -16,9 +16,10 @@ from typing import List, Tuple
 from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
 
-SKILL_DIR = Path(__file__).resolve().parent.parent
-THREE_JS_PATH = SKILL_DIR / "assets" / "three.min.js"
-TEMPLATE_PATH = SKILL_DIR / "assets" / "viewer_template.html"
+_HERE = Path(__file__).resolve().parent
+ASSETS_DIR = (_HERE / "assets") if (_HERE / "assets").exists() else (_HERE.parent / "assets")
+THREE_JS_PATH = ASSETS_DIR / "three.min.js"
+TEMPLATE_PATH = ASSETS_DIR / "viewer_template.html"
 
 
 def build_html(build_json_str: str) -> str:
