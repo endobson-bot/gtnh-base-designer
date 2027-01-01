@@ -27,7 +27,7 @@ def build_workshop() -> Build:
             "floor_a": "smooth_stone_double_slab",
             "floor_b": "stone_brick",
             "glass": "cyan_stained_glass_pane",
-            "light": "lit_redstone_lamp",
+            "light": "glowstone",
         },
     )
 
@@ -112,9 +112,9 @@ def build_workshop() -> Build:
         b.set(8, 10, z, "@light")
 
     # Cameras for both Three.js and headless GTNH beauty shots
-    b.add_camera("exterior_iso", pos=(25.0, 14.0, 26.0), target=(8.0, 6.0, 8.0), fov=55)
-    b.add_camera("exterior_front", pos=(8.0, 4.5, 25.0), target=(8.0, 5.5, 8.0), fov=60)
-    b.add_camera("interior", pos=(7.5, 3.2, 12.2), target=(7.5, 3.8, 2.0), fov=75)
+    b.add_camera("exterior_iso", pos=(24.0, 12.5, 25.0), target=(8.0, 5.5, 8.0), fov=55)
+    b.add_camera("exterior_front", pos=(8.0, 5.0, 24.5), target=(8.0, 6.0, 8.0), fov=60)
+    b.add_camera("interior", pos=(7.5, 3.8, 11.2), target=(7.5, 4.4, 2.0), fov=78)
     return b
 
 
