@@ -262,6 +262,10 @@ public class RenderBridgeMod {
                     Object caps = findField(mp.getClass(), "field_71075_bZ", "capabilities").get(mp);
                     findField(caps.getClass(), "field_75101_c", "allowFlying").setBoolean(caps, true);
                     findField(caps.getClass(), "field_75100_b", "isFlying").setBoolean(caps, true);
+                    findField(caps.getClass(), "field_75098_d", "isCreativeMode").setBoolean(caps, true);
+                    try {
+                        findMethod(mp.getClass(), new Class<?>[0], "func_71016_p", "sendPlayerAbilities").invoke(mp);
+                    } catch (Throwable ignored) {}
                     Object netHandler = findField(mp.getClass(), "field_71135_a", "playerNetServerHandler").get(mp);
                     findMethod(netHandler.getClass(),
                             new Class<?>[]{double.class, double.class, double.class, float.class, float.class},

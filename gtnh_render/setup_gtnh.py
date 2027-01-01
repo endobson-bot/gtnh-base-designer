@@ -23,20 +23,34 @@ from typing import Any, Dict, List, Optional, Tuple
 
 
 def _download_one(url: str, dest: Path) -> Tuple[str, bool, str]:
+    import time
     if dest.exists() and dest.stat().st_size > 0:
         return (str(dest), True, "cached")
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".tmp")
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "gtnh-base-designer/1.0"})
-        with urllib.request.urlopen(req, timeout=60) as resp, open(tmp, "wb") as out:
-            shutil.copyfileobj(resp, out)
-        tmp.replace(dest)
-        return (str(dest), True, "downloaded")
-    except Exception as e:
-        if tmp.exists():
-            tmp.unlink()
-        return (str(dest), False, f"{url} -> {e}")
+    urls = [url]
+    if url.startswith("https://repo1.maven.org/maven2/"):
+        urls.append(url.replace("https://repo1.maven.org/maven2/", "https://maven-central.storage-download.googleapis.com/maven2/", 1))
+    last_err = ""
+    for candidate_url in urls:
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(candidate_url, headers={"User-Agent": "gtnh-base-designer/1.0"})
+                with urllib.request.urlopen(req, timeout=60) as resp, open(tmp, "wb") as out:
+                    shutil.copyfileobj(resp, out)
+                tmp.replace(dest)
+                return (str(dest), True, "downloaded")
+            except Exception as e:
+                last_err = f"{candidate_url} -> {e}"
+                if tmp.exists():
+                    tmp.unlink()
+                if "429" in str(e):
+                    break  # immediately try mirror
+                if "503" in str(e) or "502" in str(e):
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                break
+    return (str(dest), False, last_err)
 
 
 def _rules_allow_linux(rules: Optional[List[Dict[str, Any]]]) -> bool:

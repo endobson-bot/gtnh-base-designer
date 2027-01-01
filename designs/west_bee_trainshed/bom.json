@@ -1,0 +1,205 @@
+[
+  {
+    "item": "Tuff Bricks",
+    "count": 3693,
+    "stacks": 57,
+    "remainder": 45,
+    "stage": "1"
+  },
+  {
+    "item": "Deepslate Bricks",
+    "count": 2733,
+    "stacks": 42,
+    "remainder": 45,
+    "stage": "1"
+  },
+  {
+    "item": "Bricks",
+    "count": 1388,
+    "stacks": 21,
+    "remainder": 44,
+    "stage": "1"
+  },
+  {
+    "item": "Glass",
+    "count": 1022,
+    "stacks": 15,
+    "remainder": 62,
+    "stage": "1"
+  },
+  {
+    "item": "Dark Oak Planks",
+    "count": 544,
+    "stacks": 8,
+    "remainder": 32,
+    "stage": "1"
+  },
+  {
+    "item": "Polished Blackstone Bricks",
+    "count": 530,
+    "stacks": 8,
+    "remainder": 18,
+    "stage": "1"
+  },
+  {
+    "item": "Cut Copper",
+    "count": 515,
+    "stacks": 8,
+    "remainder": 3,
+    "stage": "1"
+  },
+  {
+    "item": "Chisel Nether Brass",
+    "count": 479,
+    "stacks": 7,
+    "remainder": 31,
+    "stage": "1"
+  },
+  {
+    "item": "Deepslate Tile Stairs",
+    "count": 432,
+    "stacks": 6,
+    "remainder": 48,
+    "stage": "1"
+  },
+  {
+    "item": "Light Gray Stained Glass Pane",
+    "count": 396,
+    "stacks": 6,
+    "remainder": 12,
+    "stage": "1"
+  },
+  {
+    "item": "Yellow Stained Glass",
+    "count": 373,
+    "stacks": 5,
+    "remainder": 53,
+    "stage": "1"
+  },
+  {
+    "item": "Deepslate Tiles",
+    "count": 255,
+    "stacks": 3,
+    "remainder": 63,
+    "stage": "1"
+  },
+  {
+    "item": "Spruce Planks",
+    "count": 228,
+    "stacks": 3,
+    "remainder": 36,
+    "stage": "1"
+  },
+  {
+    "item": "Oak Planks",
+    "count": 168,
+    "stacks": 2,
+    "remainder": 40,
+    "stage": "1"
+  },
+  {
+    "item": "Amber Brick",
+    "count": 132,
+    "stacks": 2,
+    "remainder": 4,
+    "stage": "1"
+  },
+  {
+    "item": "Deepslate Brick Stairs",
+    "count": 120,
+    "stacks": 1,
+    "remainder": 56,
+    "stage": "1"
+  },
+  {
+    "item": "Iron Bars",
+    "count": 102,
+    "stacks": 1,
+    "remainder": 38,
+    "stage": "1"
+  },
+  {
+    "item": "Orange Stained Glass",
+    "count": 72,
+    "stacks": 1,
+    "remainder": 8,
+    "stage": "1"
+  },
+  {
+    "item": "Spruce Slab",
+    "count": 72,
+    "stacks": 1,
+    "remainder": 8,
+    "stage": "1"
+  },
+  {
+    "item": "Chisel Bronze Block",
+    "count": 58,
+    "stacks": 0,
+    "remainder": 58,
+    "stage": "1"
+  },
+  {
+    "item": "Lantern (Hanging)",
+    "count": 49,
+    "stacks": 0,
+    "remainder": 49,
+    "stage": "1"
+  },
+  {
+    "item": "Grass Block",
+    "count": 33,
+    "stacks": 0,
+    "remainder": 33,
+    "stage": "1"
+  },
+  {
+    "item": "Oak Leaves",
+    "count": 22,
+    "stacks": 0,
+    "remainder": 22,
+    "stage": "1"
+  },
+  {
+    "item": "Bookshelf",
+    "count": 18,
+    "stacks": 0,
+    "remainder": 18,
+    "stage": "1"
+  },
+  {
+    "item": "Factory Dark Plate",
+    "count": 18,
+    "stacks": 0,
+    "remainder": 18,
+    "stage": "1"
+  },
+  {
+    "item": "Lantern (Standing)",
+    "count": 13,
+    "stacks": 0,
+    "remainder": 13,
+    "stage": "1"
+  },
+  {
+    "item": "Amber Block",
+    "count": 12,
+    "stacks": 0,
+    "remainder": 12,
+    "stage": "1"
+  },
+  {
+    "item": "Block of Copper",
+    "count": 9,
+    "stacks": 0,
+    "remainder": 9,
+    "stage": "1"
+  },
+  {
+    "item": "Colored Glowstone (Orange)",
+    "count": 9,
+    "stacks": 0,
+    "remainder": 9,
+    "stage": "1"
+  }
+]

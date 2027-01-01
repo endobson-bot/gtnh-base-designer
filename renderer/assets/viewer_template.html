@@ -177,6 +177,7 @@
 <div id="mobile-bar">
   <div id="mobile-title">Build</div>
   <div class="btn-row">
+    <button id="mob-btn-walk">Walk</button>
     <button id="mob-btn-controls">Controls</button>
     <button id="mob-btn-bom">Materials</button>
   </div>
@@ -1409,6 +1410,7 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
   if (btnShadows) btnShadows.onclick = () => setShadows(!renderer.shadowMap.enabled);
 
   const btnWalk = document.getElementById("btn-walk");
+  const mobBtnWalk = document.getElementById("mob-btn-walk");
   const walkHint = document.getElementById("walk-hint");
   const walkPad = document.getElementById("walk-pad");
   const btnWalkExit = document.getElementById("btn-walk-exit");
@@ -1432,6 +1434,7 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
       orbit.mode = "walk";
       perspCam.fov = 72;
       if (btnWalk) btnWalk.classList.add("active");
+      if (mobBtnWalk) mobBtnWalk.classList.add("active");
       if (walkHint) walkHint.style.display = "block";
       if (walkPad) walkPad.style.display = "flex";
       if (typeof isMobileViewport === "function" && isMobileViewport() && typeof setHudOpen === "function") {
@@ -1443,12 +1446,14 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
       perspCam.fov = 40;
       walk.keys.clear();
       if (btnWalk) btnWalk.classList.remove("active");
+      if (mobBtnWalk) mobBtnWalk.classList.remove("active");
       if (walkHint) walkHint.style.display = "none";
       if (walkPad) walkPad.style.display = "none";
     }
     updateCamera();
   };
   if (btnWalk) btnWalk.onclick = () => setWalkMode(orbit.mode !== "walk");
+  if (mobBtnWalk) mobBtnWalk.onclick = () => setWalkMode(orbit.mode !== "walk");
   if (btnWalkExit) btnWalkExit.onclick = (e) => { e.stopPropagation(); setWalkMode(false); };
   if (walkPad) {
     walkPad.querySelectorAll(".wpad-btn[data-key]").forEach(btn => {

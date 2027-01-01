@@ -1,0 +1,18 @@
+{
+  "paste_origin_world": [
+    -44,
+    70,
+    115
+  ],
+  "main_floor_world_y": 74,
+  "mezzanine_world_y": 81,
+  "vault_apex_world_y": 96,
+  "next_west_bay_origin_world": [
+    -60,
+    70,
+    115
+  ],
+  "sky_checked_columns": 228,
+  "sky_violations": 0,
+  "total_blocks": 13495
+}
