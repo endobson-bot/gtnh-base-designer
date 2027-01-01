@@ -8,9 +8,9 @@
   },
   {
     "item": "Deepslate Tiles",
-    "count": 2230,
+    "count": 2233,
     "stacks": 34,
-    "remainder": 54,
+    "remainder": 57,
     "stage": "1"
   },
   {
@@ -36,9 +36,9 @@
   },
   {
     "item": "Arcane Stone",
-    "count": 608,
+    "count": 622,
     "stacks": 9,
-    "remainder": 32,
+    "remainder": 46,
     "stage": "1"
   },
   {
@@ -133,14 +133,21 @@
     "stage": "2a"
   },
   {
-    "item": "Lantern (Standing)",
+    "item": "Arcane Stone Brick",
+    "count": 64,
+    "stacks": 1,
+    "remainder": 0,
+    "stage": "1"
+  },
+  {
+    "item": "Soul Lantern (Standing)",
     "count": 63,
     "stacks": 0,
     "remainder": 63,
     "stage": "1"
   },
   {
-    "item": "Soul Lantern (Standing)",
+    "item": "Lantern (Standing)",
     "count": 62,
     "stacks": 0,
     "remainder": 62,
@@ -154,13 +161,6 @@
     "stage": "2a"
   },
   {
-    "item": "Arcane Stone Brick",
-    "count": 58,
-    "stacks": 0,
-    "remainder": 58,
-    "stage": "1"
-  },
-  {
     "item": "Colored Glowstone (Cyan)",
     "count": 57,
     "stacks": 0,
@@ -168,10 +168,24 @@
     "stage": "1"
   },
   {
-    "item": "Bookshelf",
-    "count": 56,
+    "item": "Greatwood Planks",
+    "count": 55,
     "stacks": 0,
-    "remainder": 56,
+    "remainder": 55,
+    "stage": "1"
+  },
+  {
+    "item": "Deepslate Brick Slab",
+    "count": 41,
+    "stacks": 0,
+    "remainder": 41,
+    "stage": "1"
+  },
+  {
+    "item": "Bookshelf",
+    "count": 40,
+    "stacks": 0,
+    "remainder": 40,
     "stage": "1"
   },
   {
@@ -182,17 +196,17 @@
     "stage": "1"
   },
   {
-    "item": "Deepslate Brick Slab",
-    "count": 38,
+    "item": "Runic Voidstone (Cyan)",
+    "count": 37,
     "stacks": 0,
-    "remainder": 38,
+    "remainder": 37,
     "stage": "1"
   },
   {
-    "item": "Runic Voidstone (Cyan)",
-    "count": 35,
+    "item": "Cyan Stained Glass",
+    "count": 32,
     "stacks": 0,
-    "remainder": 35,
+    "remainder": 32,
     "stage": "1"
   },
   {
@@ -203,6 +217,13 @@
     "stage": "2a"
   },
   {
+    "item": "Purple Stained Glass",
+    "count": 31,
+    "stacks": 0,
+    "remainder": 31,
+    "stage": "1"
+  },
+  {
     "item": "Colored Glowstone (Magenta)",
     "count": 29,
     "stacks": 0,
@@ -210,17 +231,10 @@
     "stage": "1"
   },
   {
-    "item": "Greatwood Planks",
-    "count": 26,
+    "item": "Light Blue Stained Glass",
+    "count": 25,
     "stacks": 0,
-    "remainder": 26,
-    "stage": "1"
-  },
-  {
-    "item": "Cyan Stained Glass",
-    "count": 24,
-    "stacks": 0,
-    "remainder": 24,
+    "remainder": 25,
     "stage": "1"
   },
   {
@@ -252,13 +266,6 @@
     "stage": "1"
   },
   {
-    "item": "Purple Stained Glass",
-    "count": 23,
-    "stacks": 0,
-    "remainder": 23,
-    "stage": "1"
-  },
-  {
     "item": "Arcane Stone Slab",
     "count": 20,
     "stacks": 0,
@@ -273,10 +280,10 @@
     "stage": "1"
   },
   {
-    "item": "Light Blue Stained Glass",
-    "count": 18,
+    "item": "Magenta Stained Glass",
+    "count": 20,
     "stacks": 0,
-    "remainder": 18,
+    "remainder": 20,
     "stage": "1"
   },
   {
@@ -292,13 +299,6 @@
     "stacks": 0,
     "remainder": 16,
     "stage": "2a"
-  },
-  {
-    "item": "Magenta Stained Glass",
-    "count": 14,
-    "stacks": 0,
-    "remainder": 14,
-    "stage": "1"
   },
   {
     "item": "Microblock Cover (2px) (Polished Blackstone)",
@@ -336,6 +336,13 @@
     "stage": "1"
   },
   {
+    "item": "chisel:futura:4",
+    "count": 5,
+    "stacks": 0,
+    "remainder": 5,
+    "stage": "1"
+  },
+  {
     "item": "Amber Brick",
     "count": 4,
     "stacks": 0,
@@ -344,9 +351,9 @@
   },
   {
     "item": "Chisel Nether Brass",
-    "count": 2,
+    "count": 3,
     "stacks": 0,
-    "remainder": 2,
+    "remainder": 3,
     "stage": "1"
   },
   {
@@ -358,13 +365,6 @@
   },
   {
     "item": "Spruce Stairs",
-    "count": 1,
-    "stacks": 0,
-    "remainder": 1,
-    "stage": "1"
-  },
-  {
-    "item": "chisel:futura:4",
     "count": 1,
     "stacks": 0,
     "remainder": 1,

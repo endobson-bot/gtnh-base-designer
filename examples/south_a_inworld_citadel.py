@@ -179,6 +179,120 @@ def _add_north_gothic_bridge(b: Build) -> None:
             b.set(0, arch_y + 2, z_end, "lantern")
 
 
+def _add_spire_undercroft_cavern(b: Build, y_offset: int) -> None:
+    """Carve a paved, vaulted subterranean Growth Cavern inside the hollow rock spire (world Y=65)
+    with a clean 2-wide descending stairwell from Floor 1 (world Y=92) and an Elevator/AE2 shaft marker.
+    """
+    from f2_2b_multicolor import octagon_points, octagon_corners, STAIR_MAT
+
+    y_cav = 10                     # Local y=10 -> world Y=65 (3 blocks above frozen lake Y=62)
+    y_cav_ceil = 28                # 18-block-high vaulted subterranean cavern!
+    y_f1_floor = y_offset + Y1_BOT - 1  # Local y=36 -> world Y=91 (Floor 1 floor slab)
+
+    # 1. Carve clean octagonal cavern volume & lay dark-stone paved floor with octagonal star inlay
+    cav_fill, cav_perim = octagon_points(18, 10)
+    for x, z in cav_fill:
+        # Clear cavern interior air (y=11..28)
+        for y in range(y_cav + 1, y_cav_ceil + 1):
+            b.set(x, y, z, None)
+        # Solid 2-block-thick floor & subfloor
+        b.set(x, y_cav - 1, z, "deepslate")
+        on_axis = (x == 0 or z == 0 or abs(x) == abs(z))
+        if (x, z) in cav_perim:
+            b.set(x, y_cav, z, _frame_at(x, y_cav, z))
+        elif on_axis and (abs(x) > 1 or abs(z) > 1):
+            b.set(x, y_cav, z, "tc_arcane_stone")
+        else:
+            b.set(x, y_cav, z, _floor_at(x, y_cav, z))
+
+    # Mob-proof octagonal star-spoke recessed lighting in the Undercroft Cavern
+    for d, col_card, col_diag in (
+        (6, "color_glowstone_purple", "color_glowstone_cyan"),
+        (12, "color_glowstone_blue", "color_glowstone_purple"),
+    ):
+        for lx, lz in ((d, 0), (-d, 0), (0, d), (0, -d)):
+            if (lx, lz) in cav_fill:
+                b.set(lx, y_cav, lz, col_card)
+        dd = int(round(d * 0.72))
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                if (sx * dd, sz * dd) in cav_fill:
+                    b.set(sx * dd, y_cav, sz * dd, col_diag)
+    b.set(0, y_cav, 0, "color_glowstone_cyan")
+
+    # 2. Eight structural dark-stone cavern pillars with lantern sconces
+    for idx, (px, pz) in enumerate(octagon_corners(13, 7)):
+        for y in range(y_cav + 1, y_cav_ceil + 1):
+            blk = "chiseled_blackstone" if y in (y_cav + 1, y_cav_ceil) else _frame_at(px, y, pz)
+            b.set(px, y, pz, blk)
+        # Inward sconce pedestal + standing lantern
+        ix = px - (1 if px > 0 else (-1 if px < 0 else 0))
+        iz = pz - (1 if pz > 0 else (-1 if pz < 0 else 0))
+        b.set(ix, y_cav + 1, iz, "chiseled_blackstone")
+        b.set(ix, y_cav + 2, iz, "soul_lantern" if idx % 2 == 0 else "lantern")
+
+    # 3. OpenBlocks Elevator / AE2 Vertical Conduit Marker aligned between Floor 1 and Cavern at (0, z=-7)
+    b.set(0, y_f1_floor, -7, "chisel:futura:4")
+    b.set(0, y_cav, -7, "chisel:futura:4")
+
+    # 4. Clean 2-Wide Descending Switchback Stairwell (Floor 1 y=36 -> Undercroft Cavern y=10)
+    # Floor 1 entry at x=5..6, z=5..9 (clear of central dais, all 4 portals, SE jar wall & Alchemical Furnace!)
+    # Flight 1 (5 steps): descends South (+Z) through plinth y=36..32, z=5..9, x=5..6
+    for i in range(5):
+        y = y_f1_floor - i
+        z = 5 + i
+        for x in (5, 6):
+            b.place_stair(x, y, z, STAIR_MAT, "n")  # climb North back up to Floor 1
+            b.set(x, y - 1, z, _frame_at(x, y - 1, z))
+            b.clear(x, y + 1, z, x, min(y_f1_floor + 3, y + 4), z)
+
+    # Guard balustrade on Floor 1 around the stairwell opening (open on North z=4 entry)
+    for z in range(5, 10):
+        b.set(4, y_f1_floor + 1, z, "blackstone_wall")
+        b.set(7, y_f1_floor + 1, z, "blackstone_wall")
+    for x in (4, 5, 6, 7):
+        b.set(x, y_f1_floor + 1, 10, "blackstone_wall")
+    b.set(4, y_f1_floor + 1, 5, "chiseled_blackstone")
+    b.set(4, y_f1_floor + 2, 5, "soul_lantern")
+    b.set(7, y_f1_floor + 1, 5, "chiseled_blackstone")
+    b.set(7, y_f1_floor + 2, 5, "lantern")
+
+    # Mid-landing 1 at y=31 (x=5..6, z=10..11)
+    for x in (5, 6):
+        for z in (10, 11):
+            b.set(x, 31, z, _frame_at(x, 31, z))
+            b.clear(x, 32, z, x, 35, z)
+    b.set(6, 32, 11, "lantern")
+
+    # Flight 2 (10 steps): descends West (-X) from x=4..-5, z=10..11, y=30..21
+    for i in range(10):
+        y = 30 - i
+        x = 4 - i
+        for z in (10, 11):
+            b.place_stair(x, y, z, STAIR_MAT, "e")  # climb East back up
+            b.set(x, y - 1, z, _frame_at(x, y - 1, z))
+            b.clear(x, y + 1, z, x, y + 4, z)
+
+    # Mid-landing 2 at y=20 (x=-7..-6, z=10..11)
+    for x in (-7, -6):
+        for z in (10, 11):
+            b.set(x, 20, z, _frame_at(x, 20, z))
+            b.clear(x, 21, z, x, 24, z)
+    b.set(-7, 21, 11, "soul_lantern")
+
+    # Flight 3 (10 steps): descends North (-Z) from z=9..0, x=-7..-6, y=19..10 -> Undercroft Cavern floor!
+    for i in range(10):
+        y = 19 - i
+        z = 9 - i
+        for x in (-7, -6):
+            b.place_stair(x, y, z, STAIR_MAT, "s")  # climb South back up
+            b.set(x, y - 1, z, _frame_at(x, y - 1, z))
+            b.clear(x, y + 1, z, x, y + 4, z)
+    # Lantern flanking bottom of cavern stairs
+    b.set(-8, y_cav + 1, 0, "chiseled_blackstone")
+    b.set(-8, y_cav + 2, 0, "lantern")
+
+
 def build_south_a_citadel_inworld(*, furnished: bool = True, microblocks: bool = True) -> Tuple[Build, Tuple[int, int, int]]:
     """Combine widened South A rock spire + Gothic North Viaduct Bridge + Variant 2B citadel + microblocks."""
     spire = build_south_a_rock_spire(hollow=True, include_water_ring=False)
@@ -196,6 +310,8 @@ def build_south_a_citadel_inworld(*, furnished: bool = True, microblocks: bool =
 
     # Add the grand Gothic arched bridge connecting spire North apron -> real North shore!
     _add_north_gothic_bridge(spire)
+    # Carve the subterranean Undercroft Growth Cavern & Floor 1 access stairwell inside the hollow spire!
+    _add_spire_undercroft_cavern(spire, y_offset)
 
     (min_x, min_y, min_z), _ = spire.bounds()
     origin = (SITE_X + min_x, WORLD_ORIGIN_Y + min_y, SITE_Z + min_z)
@@ -231,11 +347,11 @@ def build_south_a_citadel_inworld(*, furnished: bool = True, microblocks: bool =
             "target": list(world_cam(120.0, tower_y0 + 12.0, 152.0)),
             "fov": 58.0,
         },
-        # 5. Eye-level walkup right on the bridge approach looking up through the shoreline gatehouse to the citadel!
-        "bridge_walkup": {
-            "pos": list(world_cam(120.0, 68.5, 70.0)),
-            "target": list(world_cam(120.0, tower_y0 + 16.0, 152.0)),
-            "fov": 66.0,
+        # 5. Subterranean Undercroft Growth Cavern interior view inside the hollow rock spire!
+        "cavern_interior": {
+            "pos": list(world_cam(120.0 + 12.0, WORLD_ORIGIN_Y + 14.5, 152.0 - 12.0)),
+            "target": list(world_cam(120.0 - 4.0, WORLD_ORIGIN_Y + 13.0, 152.0 + 4.0)),
+            "fov": 74.0,
         },
     }
     return spire, origin

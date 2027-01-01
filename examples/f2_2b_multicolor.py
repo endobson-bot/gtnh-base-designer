@@ -695,6 +695,7 @@ def add_interior_details(b: Build) -> Build:
         b.set(dx, Y1_BOT + 1, dz, "tc_amber_brick")
         b.set(dx, Y1_BOT + 2, dz, "soul_lantern" if dx != 0 else "lantern")
 
+    # 4-tier Greatwood Essentia Jar Galleries along SE & SW diagonal walls (28 jars per bay = 56 total!)
     jar_colors = ["cyan_stained_glass", "purple_stained_glass", "magenta_stained_glass", "light_blue_stained_glass"]
     for idx, (sx, sz) in enumerate(((1, 1), (-1, 1))):
         for k in range(-3, 4):
@@ -702,16 +703,29 @@ def add_interior_details(b: Build) -> Build:
             az = 18 - ax
             x, z = sx * ax, sz * az
             if b.get(x, Y1_BOT, z) is None:
-                b.set(x, Y1_BOT, z, "tc_greatwood_planks")
-                b.set(x, Y1_BOT + 1, z, jar_colors[(idx + k) % len(jar_colors)])
-                b.set(x, Y1_BOT + 2, z, "tc_greatwood_planks")
-                b.set(x, Y1_BOT + 3, z, jar_colors[(idx + k + 2) % len(jar_colors)])
-                b.set(x, Y1_BOT + 4, z, "deepslate_brick_slab_top")
+                # 4 vertical tiers of jars (y+1, y+3, y+5, y+7) separated by Greatwood shelves
+                for tier in range(4):
+                    b.set(x, Y1_BOT + tier * 2, z, "tc_greatwood_planks")
+                    b.set(x, Y1_BOT + tier * 2 + 1, z, jar_colors[(idx + k + tier) % len(jar_colors)])
+                b.set(x, Y1_BOT + 8, z, "deepslate_brick_slab_top")
         b.set(sx * 8, Y1_BOT, sz * 8, "lantern")
 
-    for sgn in (-1, 1):
-        b.fill(sgn * 5, Y1_BOT, 12, sgn * 6, Y1_BOT + 3, 12, "bookshelf")
-        b.set(sgn * 5, Y1_BOT + 4, 12, "lantern")
+    # South-East inner alcove (x=5..7, z=11..13): Advanced Alchemical Furnace 3x3x3 multiblock mockup
+    for x in range(5, 8):
+        for z in range(11, 14):
+            if b.get(x, Y1_BOT, z) is None:
+                b.set(x, Y1_BOT, z, "tc_arcane_stone")
+                b.set(x, Y1_BOT + 1, z, "chisel_nether_brass" if (x == 6 and z == 11) else "tc_arcane_brick")
+                b.set(x, Y1_BOT + 2, z, "color_glowstone_magenta" if (x == 6 and z == 12) else "tc_arcane_stone")
+    b.set(6, Y1_BOT + 3, 12, "soul_lantern")
+
+    # South-West inner alcove (x=-7..-5, z=11..12): Thaumic Energistics AE2 Essentia Drives & Terminal bank
+    for x in range(-7, -4):
+        b.set(x, Y1_BOT, 12, "deepslate_tiles")
+        b.set(x, Y1_BOT + 1, 12, "chisel:futura:4" if x == -6 else "chisel:voidstoneRunic:9")
+        b.set(x, Y1_BOT + 2, 12, "chisel:futura:4")
+        b.set(x, Y1_BOT + 3, 12, "deepslate_brick_slab_top")
+    b.set(-6, Y1_BOT + 4, 12, "lantern")
 
     # ------------------------------------------------------------------
     # 2. FLOOR 2 — Arcane Research Study, Library & Central Energized Node Chamber
