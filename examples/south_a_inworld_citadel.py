@@ -1,17 +1,23 @@
-"""Composite South A Natural Rock Spire + Grand F2 Variant 2B (Patterned Arcane + Forge Microblocks)
-for live in-world GTNH 2.9.2 + Complementary Unbound rendering on the real server map at (104, 62, 136).
+"""Composite Shifted South A Natural Rock Spire + Gothic Arched Viaduct Bridge +
+Grand F2 Variant 2B (Patterned Arcane + Forge Microblocks) for live in-world GTNH 2.9.2 rendering.
 
-Exports:
-  - Stage 1 schematic (spire + full-block Variant 2B shell/interiors, printer-ready)
-  - Full Stage 1+2 schematic (spire + Variant 2B + Forge Microblocks trim)
-  - Build JSON with real-world-aligned camera poses (from the real base terrace, lakefront, and microblock close-ups)
-  - Paste origin JSON so daemon.py can paste directly into saves/south_a_world with --skip-air --no-clear
+Site Center: (120, 62, 152) — shifted +1 chunk East (+16 X) and +1 chunk South (+16 Z)
+from (104, 62, 136) for generous open frozen lake clearance from the base shoreline.
+
+North Viaduct Bridge (along X = 120, local x = 0):
+  - Connects the spire's North staircase apron (world Z = 124, Y = 87, local z = -28, y = 32)
+    straight North across the frozen lake to the real grassy shoreline (world Z = 76, Y = 65,
+    local z = -76, y = 10) right next to the base's eastern stairs.
+  - 7-block-wide grand Gothic dark-stone viaduct (5-block walkable roadway + 1-block parapets)
+    with 3 soaring pointed stone arches, lakebed-anchored piers (Y=55), subtle Runic Voidstone
+    pier accents, standing Lanterns & Soul Lanterns, and a shoreline gatehouse archway!
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Tuple
@@ -24,20 +30,157 @@ from mc_dsl import Build
 from south_a_rock_spire import CROWN_Y, WATER_Y, WORLD_ORIGIN_Y, build_south_a_rock_spire
 from f2_2b_multicolor import (
     Y1_BOT,
-    Y2_BOT,
     Y3_BOT,
     add_interior_details,
     add_microblock_details,
     build_2b_multicolor_shell,
+    _wall_at,
+    _frame_at,
+    _floor_at,
 )
 
-# Real server world coordinates of South A site center
-SITE_X = 104
-SITE_Z = 136
+# Shifted +1 chunk East (+16 X) and +1 chunk South (+16 Z) from (104, 62, 136)
+SITE_X = 120
+SITE_Z = 152
+
+
+def _add_north_gothic_bridge(b: Build) -> None:
+    """Build a grand Gothic arched dark-stone viaduct from the spire's North plateau to the real North shore.
+
+    Local coordinates (relative to SITE_X=120, WORLD_ORIGIN_Y=55, SITE_Z=152):
+      - Spire North plateau landing: z = -28, deck y = CROWN_Y (32, world Y = 87)
+      - Shoreline plaza landing    : z = -76, deck y = 10 (world Y = 65)
+      - Total span: 48 blocks (z = -28 down to z = -76)
+      - Smooth stepped descent: drops 22 blocks over 44 blocks (1 block every 2 blocks of Z)
+        with polished_blackstone_brick stairs facing South (+Z) so you can sprint smoothly all the way up!
+    """
+    z_start = -28   # Spire North apron (world Z=124, Y=87)
+    z_end = -76     # Real North shore (world Z=76, Y=65)
+    y_start = CROWN_Y  # 32 (world Y=87)
+    y_end = 10         # 10 (world Y=65)
+
+    hw_walk = 2     # Walkable deck: x in -2..2 (5 blocks wide)
+    hw_full = 3     # Parapets at x = +-3 (7 blocks overall)
+
+    # Pier positions along Z (3 soaring arched spans across the frozen lake!)
+    pier_zs = [-38, -52, -66, -76]
+
+    def deck_y_at(z: int) -> int:
+        # Flat landing on spire end (-28..-30) and shore end (-74..-76), smooth 1-in-2 slope between
+        if z >= -30:
+            return y_start
+        if z <= -74:
+            return y_end
+        t = (-30 - z) / float(-30 - (-74))  # 0 at spire -> 1 at shore
+        return int(round(y_start + (y_end - y_start) * t))
+
+    # 1. Deck, stairs, parapets & lanterns along the entire span
+    for z in range(z_end, z_start + 1):
+        dy = deck_y_at(z)
+        dy_south = deck_y_at(min(z_start, z + 1))
+        is_step = (dy_south > dy)
+
+        # Clear headroom above the deck (in case spire rim rock protrudes at z=-28..-32)
+        for x in range(-hw_walk, hw_walk + 1):
+            for cy in range(dy + 1, dy + 7):
+                b.set(x, cy, z, None)
+
+        # Roadway deck & structural underside (2 blocks thick)
+        for x in range(-hw_full, hw_full + 1):
+            b.set(x, dy - 1, z, _frame_at(x, dy - 1, z))
+            if abs(x) == hw_full:
+                # Raised curb & parapet wall
+                b.set(x, dy, z, _frame_at(x, dy, z))
+                is_post = (z in pier_zs) or (z in (-31, -45, -59, -73))
+                if is_post:
+                    b.set(x, dy + 1, z, "chiseled_blackstone")
+                    b.set(x, dy + 2, z, "soul_lantern" if (z in pier_zs) else "lantern")
+                else:
+                    b.set(x, dy + 1, z, "blackstone_wall")
+            else:
+                # Walkable surface: smooth stair when rising +1 toward the spire, else dark-stone paving with center runner
+                if is_step:
+                    b.set(x, dy, z, _floor_at(x, dy, z))
+                    b.place_stair(x, dy + 1, z, "polished_blackstone_brick", "s")
+                else:
+                    if x == 0:
+                        b.set(x, dy, z, "tc_arcane_stone" if (z % 2 == 0) else "polished_blackstone_bricks")
+                    else:
+                        b.set(x, dy, z, _floor_at(x, dy, z))
+
+    # 2. Lakebed-anchored stone piers (y=0 -> deck_y) with Gothic cutwaters & Runic Voidstone accents
+    for pz in pier_zs:
+        py_top = deck_y_at(pz) - 1
+        for dz in (-1, 0, 1):
+            for x in range(-hw_full, hw_full + 1):
+                for y in range(0, py_top + 1):
+                    # Flared cutwater footing below waterline +2
+                    if y <= WATER_Y + 2:
+                        b.set(x, y, pz + dz, "deepslate_bricks" if (y % 2 == 0) else "blackstone")
+                    else:
+                        b.set(x, y, pz + dz, _wall_at(x, y, pz + dz))
+            # Pointed cutwater prow extending +-1 in X below waterline
+            for sx in (-1, 1):
+                for y in range(0, min(py_top, WATER_Y + 3)):
+                    b.set(sx * (hw_full + 1), y, pz, "deepslate_bricks")
+                if py_top >= WATER_Y + 4:
+                    b.set(sx * (hw_full + 1), WATER_Y + 3, pz, "blackstone_slab")
+        # Subtle glowing Runic Voidstone & Amethyst pier lantern jewel facing E/W
+        if py_top >= WATER_Y + 5:
+            ymid = (WATER_Y + 3 + py_top) // 2
+            for sx in (-1, 1):
+                b.set(sx * hw_full, ymid, pz, "chisel:voidstoneRunic:9")
+                b.set(sx * hw_full, ymid - 1, pz, "crying_obsidian")
+                b.set(sx * hw_full, ymid + 1, pz, "crying_obsidian")
+
+    # 3. Soaring Gothic Stone Arches between consecutive piers (and from first pier to spire crag)
+    arch_spans = [(-26, -38), (-38, -52), (-52, -66), (-66, -76)]
+    for za, zb in arch_spans:
+        z_lo, z_hi = min(za, zb), max(za, zb)
+        span_len = z_hi - z_lo
+        z_mid = (z_lo + z_hi) / 2.0
+        half_span = span_len / 2.0
+        for z in range(z_lo + 1, z_hi):
+            dy = deck_y_at(z)
+            # Elliptical/pointed arch intrados curve: highest at midspan, dropping smoothly into piers
+            u = abs(z - z_mid) / max(1.0, half_span)  # 0 at crown, 1 at pier
+            arch_drop = int(round((u ** 1.85) * min(9.0, max(3.0, (dy - WATER_Y - 2) * 0.75))))
+            y_arch_bot = max(WATER_Y + 1, dy - 2 - arch_drop)
+            for y in range(y_arch_bot, dy - 1):
+                # Outer spandrel ribs at x = +-3 (solid) and subtle inner arch soffit at x = -2..2 on the arch ring itself
+                for sx in (-1, 1):
+                    b.set(sx * hw_full, y, z, _frame_at(sx * hw_full, y, z))
+                if y == y_arch_bot:
+                    for x in range(-hw_walk, hw_walk + 1):
+                        b.set(x, y, z, "polished_blackstone_bricks")
+
+    # 4. Shoreline Landing Gatehouse Arch & Plaza (world Z = 76..72, Y = 65)
+    y_shore = y_end
+    for z in range(z_end - 4, z_end + 1):
+        for x in range(-4, 5):
+            # Foundation down to lakebed/ground so no floating corners
+            for fy in range(y_shore - 4, y_shore + 1):
+                b.set(x, fy, z, _floor_at(x, fy, z) if fy == y_shore else "deepslate_bricks")
+            for cy in range(y_shore + 1, y_shore + 8):
+                b.set(x, cy, z, None)
+    # Twin Gothic gatehouse pillars flanking the bridge entrance at z = z_end (world Z=76)
+    for sx in (-1, 1):
+        px = sx * 3
+        for y in range(y_shore + 1, y_shore + 8):
+            b.set(px, y, z_end, "chiseled_blackstone" if y in (y_shore + 1, y_shore + 7) else _frame_at(px, y, z_end))
+        b.set(px, y_shore + 8, z_end, "soul_lantern")
+        b.set(px, y_shore + 4, z_end, "chisel:voidstoneRunic:10")
+    # Pointed overhead arch lintel connecting the gatehouse pillars
+    for x in range(-2, 3):
+        arch_y = y_shore + 7 + (1 if abs(x) <= 1 else 0)
+        b.set(x, arch_y, z_end, _frame_at(x, arch_y, z_end))
+        if x == 0:
+            b.set(0, arch_y + 1, z_end, "color_glowstone_cyan")
+            b.set(0, arch_y + 2, z_end, "lantern")
 
 
 def build_south_a_citadel_inworld(*, furnished: bool = True, microblocks: bool = True) -> Tuple[Build, Tuple[int, int, int]]:
-    """Combine South A rock spire (no fake water ring) + Variant 2B citadel + optional microblocks."""
+    """Combine widened South A rock spire + Gothic North Viaduct Bridge + Variant 2B citadel + microblocks."""
     spire = build_south_a_rock_spire(hollow=True, include_water_ring=False)
     tower = build_2b_multicolor_shell(include_stairs=True)
     if furnished:
@@ -51,58 +194,48 @@ def build_south_a_citadel_inworld(*, furnished: bool = True, microblocks: bool =
     for (tx, ty, tz), te in tower.tile_entities.items():
         spire.tile_entities[(tx, ty + y_offset, tz)] = te
 
-    # Compute normalized world paste origin:
-    # Build.export_schematic() shifts (min_x, min_y, min_z) -> (0, 0, 0),
-    # so world (SITE_X + lx, WORLD_ORIGIN_Y + ly, SITE_Z + lz) corresponds to:
-    #   origin = (SITE_X + min_x, WORLD_ORIGIN_Y + min_y, SITE_Z + min_z)
+    # Add the grand Gothic arched bridge connecting spire North apron -> real North shore!
+    _add_north_gothic_bridge(spire)
+
     (min_x, min_y, min_z), _ = spire.bounds()
     origin = (SITE_X + min_x, WORLD_ORIGIN_Y + min_y, SITE_Z + min_z)
 
     def world_cam(wx: float, wy: float, wz: float) -> Tuple[float, float, float]:
-        # Build.save_json() normalizes cameras by subtracting (min_x, min_y, min_z),
-        # and daemon.py adds `origin` back! So passing build-local coords (wx - SITE_X, wy - WORLD_ORIGIN_Y, wz - SITE_Z)
-        # maps to exact world coordinates (wx, wy, wz)!
         return (wx - SITE_X, wy - WORLD_ORIGIN_Y, wz - SITE_Z)
 
     tower_y0 = WORLD_ORIGIN_Y + y_offset  # World Y=88
 
-    spire.name = "South A Rock Spire + Grand F2 2B (Patterned Arcane + Microblocks)"
+    spire.name = "South A Shifted Wide Spire + Gothic Bridge + Grand F2 2B"
     spire.cameras = {
-        # 1. View directly from the real base terrace (NW hill) looking SE across the frozen lake!
-        "from_base_terrace": {
-            "pos": list(world_cam(46.0, 108.0, 76.0)),
-            "target": list(world_cam(104.0, tower_y0 + 18.0, 136.0)),
-            "fov": 58.0,
-        },
-        # 2. Hero lakefront view from SE looking NW (real base & snowy ridge behind the citadel!)
-        "lake_hero_se": {
-            "pos": list(world_cam(168.0, 88.0, 198.0)),
-            "target": list(world_cam(104.0, tower_y0 + 14.0, 136.0)),
-            "fov": 56.0,
-        },
-        # 3. Low dramatic view from SW frozen lake showing spire crags, skerries & rising tower
+        # 1. Hero view from SW frozen lake showing real base on left, widened overhang-free spire, bridge & tower!
         "lake_low_sw": {
-            "pos": list(world_cam(44.0, 74.0, 186.0)),
-            "target": list(world_cam(104.0, tower_y0 + 10.0, 136.0)),
+            "pos": list(world_cam(52.0, 78.0, 204.0)),
+            "target": list(world_cam(120.0, tower_y0 + 10.0, 152.0)),
+            "fov": 60.0,
+        },
+        # 2. Hero view from NW base shoreline showing the Gothic bridge sweeping straight from shore to spire!
+        "bridge_hero_nw": {
+            "pos": list(world_cam(78.0, 88.0, 92.0)),
+            "target": list(world_cam(120.0, tower_y0 + 4.0, 138.0)),
+            "fov": 62.0,
+        },
+        # 3. Low dramatic view from NE frozen lake showing the arched viaduct silhouette + spire profile (zero overhang!)
+        "bridge_profile_ne": {
+            "pos": list(world_cam(168.0, 78.0, 102.0)),
+            "target": list(world_cam(120.0, tower_y0 + 2.0, 134.0)),
+            "fov": 62.0,
+        },
+        # 4. Lakefront hero from SE looking NW across the widened crag toward the real base & mountains!
+        "lake_hero_se": {
+            "pos": list(world_cam(188.0, 92.0, 218.0)),
+            "target": list(world_cam(120.0, tower_y0 + 12.0, 152.0)),
             "fov": 58.0,
         },
-        # 4. Close-up of North portal arch, lancet mullion tracery & overhanging balcony cornice (microblocks!)
-        "portal_micro_closeup": {
-            "pos": list(world_cam(104.0 - 11.0, tower_y0 + Y1_BOT + 7.5, 136.0 - 29.0)),
-            "target": list(world_cam(104.0 + 3.0, tower_y0 + Y1_BOT + 8.5, 136.0 - 15.0)),
-            "fov": 56.0,
-        },
-        # 5. Floor 3 Infusion Arena close-up (2px octagonal altar dais step, pillar fluting, crown cornice + real valley!)
-        "f3_arena_micro": {
-            "pos": list(world_cam(104.0 - 6.5, tower_y0 + Y3_BOT + 2.6, 136.0 + 6.5)),
-            "target": list(world_cam(104.0 + 2.0, tower_y0 + Y3_BOT + 3.2, 136.0 - 2.0)),
-            "fov": 72.0,
-        },
-        # 6. Floor 1 Interior Hall (wainscoting, ceiling cornice & Essentia gallery)
-        "f1_interior_micro": {
-            "pos": list(world_cam(104.0 + 0.5, tower_y0 + Y1_BOT + 3.2, 136.0 + 12.5)),
-            "target": list(world_cam(104.0 + 0.5, tower_y0 + Y1_BOT + 4.5, 136.0 - 8.0)),
-            "fov": 76.0,
+        # 5. Eye-level walkup right on the bridge approach looking up through the shoreline gatehouse to the citadel!
+        "bridge_walkup": {
+            "pos": list(world_cam(120.0, 68.5, 70.0)),
+            "target": list(world_cam(120.0, tower_y0 + 16.0, 152.0)),
+            "fov": 66.0,
         },
     }
     return spire, origin
@@ -110,13 +243,14 @@ def build_south_a_citadel_inworld(*, furnished: bool = True, microblocks: bool =
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out-dir", type=Path, default=REPO_ROOT / "out" / "south_a_inworld")
+    ap.add_argument("--out-dir", type=Path, default=REPO_ROOT / "out" / "south_a_inworld_v2")
     args = ap.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
     combo, origin = build_south_a_citadel_inworld(furnished=True, microblocks=True)
-    bundle = combo.export_two_stage(args.out_dir, prefix="south_a_f2_2b")
+    bundle = combo.export_two_stage(args.out_dir, prefix="south_a_v2_f2_2b")
     meta = {
+        "site_center": [SITE_X, 62, SITE_Z],
         "origin": list(origin),
         "voxels": len(combo.voxels),
         "tile_entities": len(combo.tile_entities),

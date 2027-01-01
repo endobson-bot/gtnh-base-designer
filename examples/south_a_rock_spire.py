@@ -134,41 +134,34 @@ def _tower_support_footprint() -> Tuple[Set[Tuple[int, int]], Set[Tuple[int, int
 def _spire_radius_at(theta: float, y: int, *, seed: int = 42) -> float:
     """Compute organic target radius at angle theta and local height y (0..CROWN_Y).
 
-    Wider crag-plateau sea-stack profile:
-    - Broad rocky shoals & buttresses anchored in the lakebed (r ~ 31..35 at waterline)
-    - Steep, furrowed cliff faces rising to a wide walkable plateau (r ~ 26..29 at crown)
-    - Slightly steeper cliff on the N/NW face to preserve open water toward the base shoreline
+    Wide, monotonically flaring volcanic crag-island profile (zero overhang pinch):
+    - Broad rocky shoals & buttresses anchored in the lakebed (r ~ 39..44 at waterline)
+    - Steadily sloping, furrowed cliff faces rising to a wide walkable plateau (r ~ 29..32 at crown)
     """
     t = y / float(CROWN_Y)  # 0 at lakebed (Y=55), 1 at crown (Y=87)
 
-    # Wider plateau crown (~25.5) flaring downward to broad rocky base (~31.5)
-    base_r = _lerp(31.5, 25.4, t ** 0.85)
-    base_r += 1.4 * math.sin(t * math.pi * 2.0 - 0.5)
+    # Wide plateau crown (~29.5) flaring monotonically outward to a broad lakebed base (~42.0)
+    base_r = _lerp(42.0, 29.5, t ** 0.80)
 
-    # Keep the NW shore-facing cliff slightly steeper at the waterline so a clean water channel remains
-    da_nw = math.atan2(math.sin(theta - (-3.0 * math.pi / 4.0)), math.cos(theta - (-3.0 * math.pi / 4.0)))
-    nw_trim = 3.2 * math.exp(-(da_nw * da_nw) / (2.0 * 0.55 * 0.55)) * (1.0 - 0.65 * t)
-    base_r -= nw_trim
-
-    # Asymmetric vertical rock ridges & deep gullies
-    tw = theta + 0.14 * t
+    # Asymmetric vertical rock ridges & gullies (stronger lower down, smoother near plateau)
+    tw = theta + 0.10 * t
     ribs = (
-        3.2 * math.sin(3.0 * tw + 0.9)
-        + 2.5 * math.cos(5.0 * tw - 1.1)
-        + 1.3 * math.sin(7.0 * tw + 2.3)
+        3.0 * math.sin(3.0 * tw + 0.9)
+        + 2.2 * math.cos(5.0 * tw - 1.1)
+        + 1.2 * math.sin(7.0 * tw + 2.3)
     )
-    rib_weight = 1.20 - 0.55 * t
+    rib_weight = 1.15 - 0.65 * t
     r = base_r + ribs * rib_weight
 
     # Sweeping natural cliff buttresses under the 4 cardinal staircase aprons
     for ang, strength in [
-        (0.0, 4.6),            # East (+X)
-        (math.pi, 5.0),        # West (-X)
-        (math.pi / 2, 4.6),    # South (+Z)
-        (-math.pi / 2, 4.8),   # North (-Z, bridge landing!)
+        (0.0, 4.2),            # East (+X)
+        (math.pi, 4.4),        # West (-X)
+        (math.pi / 2, 4.2),    # South (+Z)
+        (-math.pi / 2, 5.2),   # North (-Z, bridge landing!)
     ]:
         da = math.atan2(math.sin(theta - ang), math.cos(theta - ang))
-        sigma = _lerp(0.32, 0.22, t)
+        sigma = _lerp(0.34, 0.24, t)
         lobe = math.exp(-(da * da) / (2.0 * sigma * sigma))
         spur_taper = _lerp(1.15, 0.95, t)
         r += strength * lobe * spur_taper
@@ -183,13 +176,13 @@ def build_south_a_rock_spire(
     seed: int = 42,
 ) -> Build:
     """Build the sculpted natural rock plateau spire for South A (local y=0..32 -> world Y=55..87)."""
-    b = Build("South A Natural Rock Spire (Wide Plateau)")
+    b = Build("South A Natural Rock Spire (Wide Overhang-Free Plateau)")
     direct_top, plateau_top = _tower_support_footprint()
 
     solid: Set[Tuple[int, int, int]] = set()
 
     # 1. Primary sculpted volcanic crag volume
-    max_r = 40
+    max_r = 50
     for y in range(0, CROWN_Y + 1):
         for x in range(-max_r, max_r + 1):
             for z in range(-max_r, max_r + 1):
@@ -198,39 +191,37 @@ def build_south_a_rock_spire(
                     continue
                 theta = math.atan2(z, x)
                 target_r = _spire_radius_at(theta, y, seed=seed)
-                n_crag = fbm3(x * 0.08, y * 0.11, z * 0.08, octaves=3, seed=seed)
-                n_ledge = fbm3(x * 0.045, y * 0.28, z * 0.045, octaves=2, seed=seed + 503)
-                disp = 3.8 * n_crag + 1.6 * n_ledge
+                n_crag = fbm3(x * 0.075, y * 0.10, z * 0.075, octaves=3, seed=seed)
+                n_ledge = fbm3(x * 0.045, y * 0.24, z * 0.045, octaves=2, seed=seed + 503)
+                disp = 3.2 * n_crag + 1.3 * n_ledge
                 if y >= CROWN_Y - 2:
-                    disp *= 0.60
+                    disp *= 0.55
                 if dist <= target_r + disp:
                     solid.add((x, y, z))
 
     # 2. Guarantee flat walkable ground across the entire plateau & staircase aprons
     for x, z in plateau_top:
-        # Organic outer edge jitter outside direct_top so the plateau rim stays natural, not geometric
         if (x, z) not in direct_top:
             edge_n = fbm3(x * 0.14, 0.0, z * 0.14, octaves=2, seed=seed + 409)
-            if math.hypot(x, z) > 27.5 + edge_n * 2.5 and abs(x) > 6 and abs(z) > 6:
+            if math.hypot(x, z) > 29.0 + edge_n * 2.5 and abs(x) > 6 and abs(z) > 6:
                 continue
         for y in range(CROWN_Y - 3, CROWN_Y + 1):
             solid.add((x, y, z))
 
-    # Tapered organic cliff corbeling beneath any protruding plateau overhangs
-    for y in range(CROWN_Y - 4, 0, -1):
+    # 2b. Top-down monotonic support pass: guarantees ZERO unnatural overhangs anywhere on the cliff!
+    # Every rock block at y+1 is supported directly below at y, with gentle outward buttress flaring.
+    for y in range(CROWN_Y - 1, -1, -1):
         above_xz = [(x, z) for (x, yy, z) in solid if yy == y + 1]
         for x, z in above_xz:
-            if (x, y, z) in solid:
-                continue
-            nbrs = sum(
-                1
-                for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))
-                if (x + dx, y + 1, z + dz) in solid
-            )
-            if nbrs >= 4:
-                n_under = fbm3(x * 0.12, y * 0.18, z * 0.12, octaves=2, seed=seed + 911)
-                if n_under > -0.22:
-                    solid.add((x, y, z))
+            solid.add((x, y, z))
+            # Gentle organic outward flare on steep faces so cliffs slope naturally into the lake
+            if y % 3 == 0:
+                for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, nz = x + dx, z + dz
+                    if (nx, y, nz) not in solid and (nx, y + 1, nz) not in solid:
+                        n_flare = _hash_int(nx, y, nz, seed + 919)
+                        if n_flare > 0.35:
+                            solid.add((nx, y, nz))
 
     # 3. Three natural boulder outcrops on the outer diagonal plateau rim (y=33..36)
     # framing the courtyard ground without blocking any staircase or walkway
@@ -256,9 +247,9 @@ def build_south_a_rock_spire(
 
     # 4. Three detached satellite sea-stacks / skerries poking out of the frozen lake
     skerries = [
-        (-36, 24, WATER_Y + 11, 5.4, 11),   # SW jagged pinnacle
-        (36, -21, WATER_Y + 8, 4.8, 23),    # NE crag tooth
-        (25, 36, WATER_Y + 6, 4.4, 37),     # SE low frost skerry
+        (-46, 30, WATER_Y + 11, 5.4, 11),   # SW jagged pinnacle
+        (46, -26, WATER_Y + 8, 4.8, 23),    # NE crag tooth
+        (32, 46, WATER_Y + 6, 4.4, 37),     # SE low frost skerry
     ]
     for sx, sz, top_y, br, soff in skerries:
         for y in range(0, top_y + 1):
@@ -433,7 +424,7 @@ def main() -> None:
         "blocks": len(spire.voxels),
         "bounds": spire.bounds(),
         "schematic": schem_info,
-        "world_paste_origin": [104 + spire.bounds()[0][0], WORLD_ORIGIN_Y + spire.bounds()[0][1], 136 + spire.bounds()[0][2]],
+        "world_paste_origin": [120 + spire.bounds()[0][0], WORLD_ORIGIN_Y + spire.bounds()[0][1], 152 + spire.bounds()[0][2]],
         "top_bom": spire.bom()[:10],
     }, indent=2))
 
