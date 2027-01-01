@@ -6,43 +6,43 @@
 <title>MC Voxel Viewer</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body { width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: #141821; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #e6edf3; overscroll-behavior: none; }
-  #canvas-wrap { position: fixed; inset: 0; z-index: 0; touch-action: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #141821; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #e6edf3; overscroll-behavior: none; }
+  #canvas-wrap { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1; touch-action: none; }
   canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-  #mobile-bar { display: none; position: fixed; top: 8px; top: max(8px, env(safe-area-inset-top)); left: 8px; right: 8px; z-index: 120; align-items: center; justify-content: space-between; gap: 6px; background: rgba(18, 22, 32, 0.95); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 6px 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.45); transform: translate3d(0,0,0); -webkit-transform: translate3d(0,0,0); }
+  #mobile-bar { display: none; position: fixed; top: 8px; left: 8px; right: 8px; height: 44px; z-index: 200; align-items: center; justify-content: space-between; gap: 6px; background: #141924; border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 0 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.5); }
   #mobile-title { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
   #mobile-bar .btn-row { margin-top: 0; flex-wrap: nowrap; flex-shrink: 0; }
 
-  #hud { position: fixed; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 8px; z-index: 110; max-width: 300px; pointer-events: none; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; transform: translate3d(0,0,0); -webkit-transform: translate3d(0,0,0); }
-  .panel { background: rgba(18, 22, 32, 0.92); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 10px 12px; pointer-events: auto; box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
-  .panel-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+  #hud { position: fixed; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 8px; z-index: 150; max-width: 300px; pointer-events: none; max-height: calc(100% - 24px); overflow-y: auto; }
+  .panel { background: rgba(18, 22, 32, 0.94); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 10px 12px; pointer-events: auto; box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
+  .panel-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
   .panel-hdr .title { margin-bottom: 0; }
-  .close-btn { background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18); color: #cbd5e1; border-radius: 6px; padding: 2px 7px; font-size: 12px; line-height: 1.2; cursor: pointer; flex-shrink: 0; }
-  .close-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+  .close-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); color: #e2e8f0; border-radius: 6px; padding: 3px 9px; font-size: 12px; line-height: 1.2; cursor: pointer; flex-shrink: 0; }
+  .close-btn:hover { background: rgba(255,255,255,0.22); color: #fff; }
   .title { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 2px; }
   .meta { font-size: 11px; color: #9fb0c7; }
 
-  .btn-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-  button { background: rgba(255,255,255,0.08); color: #e6edf3; border: 1px solid rgba(255,255,255,0.14); border-radius: 6px; padding: 4px 8px; font-size: 11px; cursor: pointer; transition: background 0.12s; touch-action: manipulation; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  button { background: rgba(255,255,255,0.09); color: #e6edf3; border: 1px solid rgba(255,255,255,0.16); border-radius: 6px; padding: 4px 8px; font-size: 11px; cursor: pointer; transition: background 0.12s; touch-action: manipulation; }
   button:hover { background: rgba(255,255,255,0.18); }
   button.active { background: #3b82f6; border-color: #60a5fa; color: #fff; }
 
-  .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; margin-top: 6px; }
-  input[type=range] { flex: 1; accent-color: #3b82f6; height: 22px; }
+  .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; margin-top: 6px; }
+  input[type=range] { flex: 1; accent-color: #3b82f6; height: 28px; }
 
-  #sidebar { position: fixed; top: 12px; right: 12px; bottom: 12px; width: 260px; z-index: 110; display: flex; flex-direction: column; gap: 8px; pointer-events: none; transform: translate3d(0,0,0); -webkit-transform: translate3d(0,0,0); }
+  #sidebar { position: fixed; top: 12px; right: 12px; bottom: 12px; width: 260px; z-index: 150; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
   #bom-panel { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; pointer-events: auto; }
-  .bom-row { display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.06); gap: 6px; }
+  .bom-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.08); gap: 8px; }
   .bom-count { color: #93c5fd; font-variant-numeric: tabular-nums; white-space: nowrap; margin-left: 8px; }
   .warn { font-size: 11px; color: #fbbf24; margin-top: 4px; }
   .ok { font-size: 11px; color: #4ade80; margin-top: 4px; }
 
-  #tooltip { position: fixed; pointer-events: none; background: rgba(12, 15, 22, 0.96); border: 1px solid rgba(255,255,255,0.22); border-radius: 6px; padding: 6px 9px; font-size: 11px; line-height: 1.4; display: none; z-index: 130; white-space: pre-line; max-width: min(340px, calc(100vw - 24px)); transform: translate3d(0,0,0); -webkit-transform: translate3d(0,0,0); }
-  .stage-badge { display: inline-block; font-size: 9px; padding: 1px 4px; border-radius: 3px; margin-right: 4px; font-weight: 600; vertical-align: middle; }
-  .st-1 { background: rgba(59,130,246,0.25); color: #93c5fd; }
-  .st-2a { background: rgba(16,185,129,0.25); color: #6ee7b7; }
-  .st-2b { background: rgba(245,158,11,0.25); color: #fcd34d; }
+  #tooltip { position: fixed; pointer-events: none; background: #0f141e; border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; padding: 7px 10px; font-size: 12px; line-height: 1.4; display: none; z-index: 250; white-space: pre-line; max-width: calc(100% - 20px); }
+  .stage-badge { display: inline-block; font-size: 10px; padding: 1px 5px; border-radius: 3px; margin-right: 5px; font-weight: 600; vertical-align: middle; }
+  .st-1 { background: rgba(59,130,246,0.28); color: #93c5fd; }
+  .st-2a { background: rgba(16,185,129,0.28); color: #6ee7b7; }
+  .st-2b { background: rgba(245,158,11,0.28); color: #fcd34d; }
   body.headless #hud, body.headless #sidebar, body.headless #tooltip, body.headless #mobile-bar { display: none !important; }
 
   #btn-hud-close { display: none; }
@@ -52,38 +52,49 @@
   @media (max-width: 768px) {
     #mobile-bar { display: flex; }
     #hud {
-      top: 56px;
+      top: 58px;
       left: 8px;
       right: 8px;
+      bottom: auto;
       max-width: none;
-      max-height: calc(100vh - 68px);
-      max-height: calc(100dvh - 68px);
+      max-height: calc(100% - 66px);
       display: block;
       pointer-events: auto;
+      overflow-y: auto;
       -webkit-overflow-scrolling: touch;
+      background: #141924;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.65);
     }
+    #hud .panel { background: #1a2130; box-shadow: none; padding: 10px 12px; }
     #hud .panel + .panel { margin-top: 8px; }
     #sidebar {
-      top: auto;
+      top: 58px;
       left: 8px;
       right: 8px;
       bottom: 8px;
-      bottom: max(8px, env(safe-area-inset-bottom));
       width: auto;
       display: block;
       pointer-events: auto;
     }
     #bom-panel {
       flex: none;
-      max-height: 55vh;
-      max-height: 55dvh;
+      width: 100%;
+      height: 100%;
+      background: #141924;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
+      padding: 12px 14px;
     }
-    .panel { background: rgba(18, 22, 32, 0.96); }
-    button { padding: 6px 10px; font-size: 12px; min-height: 32px; }
-    .close-btn { padding: 4px 10px; font-size: 13px; min-height: 28px; }
-    .bom-row { font-size: 12px; padding: 5px 0; }
+    .title { font-size: 15px; }
+    .meta { font-size: 12px; }
+    button { padding: 7px 11px; font-size: 13px; min-height: 34px; }
+    .close-btn { padding: 5px 11px; font-size: 13px; min-height: 32px; }
+    .bom-row { font-size: 14px; padding: 8px 0; }
+    .bom-count { font-size: 13px; }
+    .warn, .ok { font-size: 13px; }
     #btn-hud-close { display: inline-block; }
     #hud.collapsed { display: none !important; }
     #sidebar.collapsed { display: none !important; }
@@ -1096,45 +1107,40 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
   const mobBtnBom = document.getElementById("mob-btn-bom");
   const isMobileViewport = () => window.innerWidth <= 768;
 
+  let hudOpen = !isMobileViewport();
+  let bomOpen = !isMobileViewport();
+
+  const applyDrawerState = () => {
+    const mob = isMobileViewport();
+    hudEl.classList.toggle("collapsed", !hudOpen);
+    hudEl.style.display = hudOpen ? (mob ? "block" : "flex") : "none";
+    mobBtnControls.classList.toggle("active", hudOpen);
+
+    sidebar.classList.toggle("collapsed", !bomOpen);
+    sidebar.style.display = bomOpen ? (mob ? "block" : "flex") : "none";
+    btnBom.classList.toggle("active", bomOpen);
+    mobBtnBom.classList.toggle("active", bomOpen);
+  };
+
   const setBomOpen = (open) => {
-    sidebar.classList.toggle("collapsed", !open);
-    sidebar.style.display = open ? (isMobileViewport() ? "block" : "flex") : "none";
-    btnBom.classList.toggle("active", open);
-    mobBtnBom.classList.toggle("active", open);
-    if (open && isMobileViewport()) {
-      hudEl.classList.add("collapsed");
-      hudEl.style.display = "none";
-      mobBtnControls.classList.remove("active");
-    }
-    if (open) void sidebar.offsetHeight;
+    bomOpen = !!open;
+    if (bomOpen && isMobileViewport()) hudOpen = false;
+    applyDrawerState();
   };
   const setHudOpen = (open) => {
-    hudEl.classList.toggle("collapsed", !open);
-    hudEl.style.display = open ? (isMobileViewport() ? "block" : "flex") : "none";
-    mobBtnControls.classList.toggle("active", open);
-    if (open && isMobileViewport()) {
-      sidebar.classList.add("collapsed");
-      sidebar.style.display = "none";
-      btnBom.classList.remove("active");
-      mobBtnBom.classList.remove("active");
-    }
-    if (open) void hudEl.offsetHeight;
+    hudOpen = !!open;
+    if (hudOpen && isMobileViewport()) bomOpen = false;
+    applyDrawerState();
   };
 
-  btnBom.addEventListener("click", (e) => { e.stopPropagation(); setBomOpen(sidebar.classList.contains("collapsed")); });
+  btnBom.addEventListener("click", (e) => { e.stopPropagation(); setBomOpen(!bomOpen); });
   btnBomClose.addEventListener("click", (e) => { e.stopPropagation(); setBomOpen(false); });
   btnHudClose.addEventListener("click", (e) => { e.stopPropagation(); setHudOpen(false); });
-  mobBtnControls.addEventListener("click", (e) => { e.stopPropagation(); setHudOpen(hudEl.classList.contains("collapsed")); });
-  mobBtnBom.addEventListener("click", (e) => { e.stopPropagation(); setBomOpen(sidebar.classList.contains("collapsed")); });
+  mobBtnControls.addEventListener("click", (e) => { e.stopPropagation(); setHudOpen(!hudOpen); });
+  mobBtnBom.addEventListener("click", (e) => { e.stopPropagation(); setBomOpen(!bomOpen); });
+  window.addEventListener("resize", applyDrawerState);
 
-  // Start collapsed on mobile, open on desktop
-  if (isMobileViewport()) {
-    setHudOpen(false);
-    setBomOpen(false);
-  } else {
-    setHudOpen(true);
-    setBomOpen(true);
-  }
+  applyDrawerState();
 
   // Populate Lint & Stage-Split BOM
   const lintBox = document.getElementById("lint-box");
