@@ -722,6 +722,162 @@ def add_interior_details(b: Build) -> Build:
     return b
 
 
+def add_microblock_details(b: Build) -> Build:
+    """Layer Stage 2A Forge Microblocks architectural trim onto Variant 2B without overwriting any Stage 1 blocks.
+
+    Uses 100% GTNH 2.9.2 microblocks.cfg-verified materials:
+      - polished_blackstone, chiseled_blackstone, polished_blackstone_bricks
+      - deepslate_tiles, deepslate_bricks
+      - amethyst_block, crying_obsidian, obsidian, dark_oak_planks
+    """
+
+    def safe_strip(x: int, y: int, z: int, edge: str, mat: str, thickness: int = 1) -> None:
+        if (x, y, z) not in b.voxels:
+            b.micro_strip(x, y, z, edge, mat, thickness=thickness)
+
+    def safe_cover(x: int, y: int, z: int, face: str, mat: str, thickness: int = 1) -> None:
+        if (x, y, z) not in b.voxels:
+            b.micro_cover(x, y, z, face, mat, thickness=thickness)
+
+    def safe_corner(x: int, y: int, z: int, corner: str, mat: str, thickness: int = 1) -> None:
+        if (x, y, z) not in b.voxels:
+            b.micro_corner(x, y, z, corner, mat, thickness=thickness)
+
+    def safe_post(x: int, y: int, z: int, axis: str, mat: str, thickness: int = 1) -> None:
+        if (x, y, z) not in b.voxels:
+            b.micro_post(x, y, z, axis, mat, thickness=thickness)
+
+    # 1. Floor 1 Grand Cardinal Portal Framing (jamb pilasters + arch lintel dripstones)
+    for t_sgn in (-1, 1):
+        jamb = t_sgn * 4
+        # South (+Z, z=R1+1) & North (-Z, z=-(R1+1))
+        for y in range(Y1_BOT + 1, Y1_BOT + 7):
+            e_s = "nw" if t_sgn > 0 else "ne"
+            e_n = "sw" if t_sgn > 0 else "se"
+            safe_strip(jamb, y, R1 + 1, e_s, "polished_blackstone", thickness=1)
+            safe_strip(jamb, y, -(R1 + 1), e_n, "polished_blackstone", thickness=1)
+            # East (+X) & West (-X)
+            e_e = "nw" if t_sgn > 0 else "sw"
+            e_w = "ne" if t_sgn > 0 else "se"
+            safe_strip(R1 + 1, y, jamb, e_e, "polished_blackstone", thickness=1)
+            safe_strip(-(R1 + 1), y, jamb, e_w, "polished_blackstone", thickness=1)
+        # Chiseled blackstone capital bosses at arch spring-line
+        safe_corner(jamb, Y1_BOT + 7, R1 + 1, "bottom_nw" if t_sgn > 0 else "bottom_ne", "amethyst_block", thickness=2)
+        safe_corner(jamb, Y1_BOT + 7, -(R1 + 1), "bottom_sw" if t_sgn > 0 else "bottom_se", "amethyst_block", thickness=2)
+        safe_corner(R1 + 1, Y1_BOT + 7, jamb, "bottom_nw" if t_sgn > 0 else "bottom_sw", "amethyst_block", thickness=2)
+        safe_corner(-(R1 + 1), Y1_BOT + 7, jamb, "bottom_ne" if t_sgn > 0 else "bottom_se", "amethyst_block", thickness=2)
+
+    # Dripstone lintel strips above all 4 Floor 1 cardinal arches
+    for t in range(-3, 4):
+        y_lintel = Y1_BOT + 9
+        safe_strip(t, y_lintel, R1 + 1, "bottom_n", "deepslate_tiles", thickness=1)
+        safe_strip(t, y_lintel, -(R1 + 1), "bottom_s", "deepslate_tiles", thickness=1)
+        safe_strip(R1 + 1, y_lintel, t, "bottom_w", "deepslate_tiles", thickness=1)
+        safe_strip(-(R1 + 1), y_lintel, t, "bottom_e", "deepslate_tiles", thickness=1)
+
+    # 2. Floor 1 Diagonal Lancet Window Tracery (slender 2px obsidian mullion posts + amethyst sills)
+    limit1 = 2 * R1 - C1
+    ax1 = limit1 // 2
+    az1 = limit1 - ax1
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            mx = sx * (ax1 + 1)
+            mz = sz * (az1 + 1)
+            for y in range(Y1_BOT + 3, Y1_TOP - 2):
+                # Slender 4px obsidian gothic mullion post centered in front of the stained glass veil (FMP posts require even thickness 2/4/6)
+                safe_post(mx, y, mz, "y", "obsidian", thickness=2)
+            # Subtle amethyst corner bosses at sill & arch head
+            safe_corner(mx, Y1_BOT + 2, mz, "top_nw" if (sx > 0 and sz > 0) else ("top_ne" if (sx < 0 and sz > 0) else ("top_sw" if sx > 0 else "top_se")), "amethyst_block", thickness=2)
+
+    # 3. Continuous Exterior Balcony Cornice Moldings (under F2 balcony & F3 balcony)
+    for r_ring, y_cornice, mat in (
+        (R1 + 1, Y2_BOT - 2, "deepslate_bricks"),
+        (R2 + 1, Y3_BOT - 2, "polished_blackstone_bricks"),
+    ):
+        span = r_ring - (C1 + 1 if r_ring == R1 + 1 else C2 + 1)
+        for t in range(-span, span + 1):
+            safe_strip(t, y_cornice, r_ring, "top_n", mat, thickness=1)
+            safe_strip(t, y_cornice, -r_ring, "top_s", mat, thickness=1)
+            safe_strip(r_ring, y_cornice, t, "top_w", mat, thickness=1)
+            safe_strip(-r_ring, y_cornice, t, "top_e", mat, thickness=1)
+
+    # 4. Floor 2 Colonnade Arch Trim & Amber Lancet Framing
+    r2_in = R2 - 2
+    for sgn in (-1, 1):
+        t = sgn * 2
+        for wy in range(Y2_BOT + 7, Y2_BOT + 11):
+            safe_strip(t, wy, r2_in + 1, "nw" if sgn > 0 else "ne", "polished_blackstone", thickness=1)
+            safe_strip(t, wy, -(r2_in + 1), "sw" if sgn > 0 else "se", "polished_blackstone", thickness=1)
+            safe_strip(r2_in + 1, wy, t, "nw" if sgn > 0 else "sw", "polished_blackstone", thickness=1)
+            safe_strip(-(r2_in + 1), wy, t, "ne" if sgn > 0 else "se", "polished_blackstone", thickness=1)
+
+    # 5. Floor 1 & Floor 2 Interior Wainscoting + Ceiling Crown Molding
+    # Floor 1 inner cardinal walls (radius R1 - 2 = 15)
+    r1_in = R1 - 2
+    for t in range(-6, 7):
+        if abs(t) <= 3:
+            continue
+        # Lower wainscoting (2px dark_oak_planks cover + 2px polished_blackstone cap strip)
+        safe_cover(t, Y1_BOT, r1_in, "s", "dark_oak_planks", thickness=1)
+        safe_cover(t, Y1_BOT, -r1_in, "n", "dark_oak_planks", thickness=1)
+        safe_cover(r1_in, Y1_BOT, t, "e", "dark_oak_planks", thickness=1)
+        safe_cover(-r1_in, Y1_BOT, t, "w", "dark_oak_planks", thickness=1)
+        safe_strip(t, Y1_BOT + 1, r1_in, "bottom_s", "polished_blackstone", thickness=1)
+        safe_strip(t, Y1_BOT + 1, -r1_in, "bottom_n", "polished_blackstone", thickness=1)
+        safe_strip(r1_in, Y1_BOT + 1, t, "bottom_e", "polished_blackstone", thickness=1)
+        safe_strip(-r1_in, Y1_BOT + 1, t, "bottom_w", "polished_blackstone", thickness=1)
+        # Upper ceiling crown molding (2px crying_obsidian strip)
+        safe_strip(t, Y1_TOP, r1_in, "top_s", "crying_obsidian", thickness=1)
+        safe_strip(t, Y1_TOP, -r1_in, "top_n", "crying_obsidian", thickness=1)
+        safe_strip(r1_in, Y1_TOP, t, "top_e", "crying_obsidian", thickness=1)
+        safe_strip(-r1_in, Y1_TOP, t, "top_w", "crying_obsidian", thickness=1)
+
+    # Floor 2 inner study ceiling crown molding (radius r2_in - 1 = 10)
+    for t in range(-4, 5):
+        safe_strip(t, Y2_TOP, r2_in - 1, "top_s", "polished_blackstone", thickness=1)
+        safe_strip(t, Y2_TOP, -(r2_in - 1), "top_n", "polished_blackstone", thickness=1)
+        safe_strip(r2_in - 1, Y2_TOP, t, "top_e", "polished_blackstone", thickness=1)
+        safe_strip(-(r2_in - 1), Y2_TOP, t, "top_w", "polished_blackstone", thickness=1)
+
+    # 6. Floor 3 Open-Air Infusion Arena — Gothic Pillar Fluting, Crown Cornice & 2px Ritual Dais Step
+    # 2px octagonal ritual dais step around the central 3x3 Infusion Altar (walkable without jumping!)
+    for x in range(-2, 3):
+        for z in range(-2, 3):
+            if abs(x) == 2 and abs(z) == 2:
+                continue
+            if abs(x) <= 1 and abs(z) <= 1:
+                continue
+            safe_cover(x, Y3_BOT, z, "d", "polished_blackstone", thickness=1)
+
+    # Vertical 2px deepslate_tiles fluting ribs on the outer faces of the 8 Floor 3 corner pillars
+    for cx, cz in octagon_corners(R3, C3):
+        ox = cx + (1 if cx > 0 else -1) if abs(cx) == R3 else cx
+        oz = cz + (1 if cz > 0 else -1) if abs(cz) == R3 else cz
+        if ox != cx:
+            edge_a = "nw" if ox > cx else "ne"
+            edge_b = "sw" if ox > cx else "se"
+        else:
+            edge_a = "nw" if oz > cz else "sw"
+            edge_b = "ne" if oz > cz else "se"
+        for y in range(Y3_BOT + 1, Y3_TOP):
+            safe_strip(ox, y, oz, edge_a, "deepslate_tiles", thickness=1)
+            safe_strip(ox, y, oz, edge_b, "deepslate_tiles", thickness=1)
+        # Amethyst capital accent under the crown parapet
+        safe_strip(ox, Y3_TOP, oz, edge_a, "amethyst_block", thickness=1)
+        safe_strip(ox, Y3_TOP, oz, edge_b, "amethyst_block", thickness=1)
+
+    # Continuous 2px cornice trim right under the Floor 3 crown parapet (cardinal faces)
+    c3_span = R3 - C3
+    for t in range(-c3_span, c3_span + 1):
+        safe_strip(t, Y3_TOP, R3 + 1, "top_n", "polished_blackstone_bricks", thickness=1)
+        safe_strip(t, Y3_TOP, -(R3 + 1), "top_s", "polished_blackstone_bricks", thickness=1)
+        safe_strip(R3 + 1, Y3_TOP, t, "top_w", "polished_blackstone_bricks", thickness=1)
+        safe_strip(-(R3 + 1), Y3_TOP, t, "top_e", "polished_blackstone_bricks", thickness=1)
+
+    b.name = f"{b.name} + Microblocks"
+    return b
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-dir", type=Path, default=REPO_ROOT / "out" / "f2_2b_final")

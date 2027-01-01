@@ -38,7 +38,7 @@ def look_at_yaw_pitch(pos: Tuple[float, float, float], target: Tuple[float, floa
     return float(yaw), float(pitch)
 
 
-def run_daemon() -> int:
+def run_daemon(world_name: str = "render_studio") -> int:
     spec = json.loads(SPEC_PATH.read_text(encoding="utf-8"))
     BRIDGE_DIR.mkdir(parents=True, exist_ok=True)
     for f in ("ready.json", "request.json", "response.json"):
@@ -59,6 +59,7 @@ def run_daemon() -> int:
         "-Xms2G", "-Xmx6G",
         "-XX:+UseG1GC",
         f"-Dgtnh.bridge.dir={BRIDGE_DIR}",
+        f"-Dgtnh.bridge.world={world_name}",
         "-Dorg.lwjgl.opengl.Display.allowSoftwareOpenGL=true",
         *spec["jvm_args"],
         "-cp", ":".join(spec["classpath"]),
@@ -66,7 +67,7 @@ def run_daemon() -> int:
         *spec["game_args"],
     ]
 
-    print(f"Launching GTNH 2.9.2 headless daemon... Log: {LOG_PATH}", flush=True)
+    print(f"Launching GTNH 2.9.2 headless daemon (world={world_name})... Log: {LOG_PATH}", flush=True)
     with open(LOG_PATH, "w", encoding="utf-8") as logf:
         proc = subprocess.Popen(cmd, cwd=spec["mc_dir"], env=env, stdout=logf, stderr=subprocess.STDOUT)
         return proc.wait()
@@ -92,6 +93,8 @@ def render_job(
     wait_frames: int = 35,
     times: List[Tuple[str, int]] = (("day", 5000), ("sunset", 12600)),
     timeout_s: int = 600,
+    skip_air: bool = False,
+    clear_box: Any = "auto",
 ) -> List[Path]:
     data = json.loads(build_json.read_text(encoding="utf-8"))
     ox, oy, oz = origin
@@ -125,10 +128,16 @@ def render_job(
     if resp_file.exists():
         resp_file.unlink()
 
+    if clear_box == "auto":
+        cbox = [ox - 4, oy, oz - 4, ox + W + 4, oy + H + 8, oz + L + 4]
+    else:
+        cbox = clear_box
+
     req = {
         "schematic": str(schematic_path.resolve()),
         "origin": [ox, oy, oz],
-        "clear_box": [ox - 4, oy, oz - 4, ox + W + 4, oy + H + 8, oz + L + 4],
+        "clear_box": cbox,
+        "skip_air": bool(skip_air),
         "post_paste_ticks": 12 if data.get("complex") else 4,
         "out_dir": str(out_dir.resolve()),
         "cameras": cameras,
@@ -178,10 +187,21 @@ def render_two_stage_comparison(
     out_dir: Path,
     wait_frames: int = 35,
     timeout_s: int = 600,
+    origin: Tuple[int, int, int] = (0, 4, 0),
+    skip_air: bool = False,
+    clear_box: Any = "auto",
 ) -> Path:
     """Render Stage 1 shell vs Stage 1+2 full schematics back-to-back and assemble a side-by-side comparison sheet."""
-    s1_imgs = render_job(build_json, stage1_schematic, out_dir / "stage1", wait_frames=wait_frames, timeout_s=timeout_s)
-    full_imgs = render_job(build_json, full_schematic, out_dir / "full", wait_frames=wait_frames, timeout_s=timeout_s)
+    s1_imgs = render_job(
+        build_json, stage1_schematic, out_dir / "stage1",
+        origin=origin, wait_frames=wait_frames, timeout_s=timeout_s,
+        skip_air=skip_air, clear_box=clear_box,
+    )
+    full_imgs = render_job(
+        build_json, full_schematic, out_dir / "full",
+        origin=origin, wait_frames=wait_frames, timeout_s=timeout_s,
+        skip_air=skip_air, clear_box=clear_box,
+    )
     paired: List[Path] = []
     for a, b in zip(s1_imgs, full_imgs):
         paired.extend([a, b])
@@ -190,16 +210,27 @@ def render_two_stage_comparison(
     return cmp_path
 
 
+def _parse_origin(s: str) -> Tuple[int, int, int]:
+    parts = [int(p.strip()) for p in s.split(",")]
+    if len(parts) != 3:
+        raise argparse.ArgumentTypeError("origin must be X,Y,Z")
+    return (parts[0], parts[1], parts[2])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("run-daemon")
+    rd = sub.add_parser("run-daemon")
+    rd.add_argument("--world", default="render_studio", help="Save folder name inside saves/")
     w = sub.add_parser("wait-ready")
     w.add_argument("--timeout", type=int, default=420)
     r = sub.add_parser("render")
     r.add_argument("build_json", type=Path)
     r.add_argument("schematic", type=Path)
     r.add_argument("--out-dir", type=Path, required=True)
+    r.add_argument("--origin", type=_parse_origin, default=(0, 4, 0))
+    r.add_argument("--skip-air", action="store_true")
+    r.add_argument("--no-clear", action="store_true")
     r.add_argument("--wait-frames", type=int, default=35)
     r.add_argument("--timeout", type=int, default=600)
     c = sub.add_parser("compare-stages")
@@ -207,20 +238,28 @@ def main() -> None:
     c.add_argument("stage1_schematic", type=Path)
     c.add_argument("full_schematic", type=Path)
     c.add_argument("--out-dir", type=Path, required=True)
+    c.add_argument("--origin", type=_parse_origin, default=(0, 4, 0))
+    c.add_argument("--skip-air", action="store_true")
+    c.add_argument("--no-clear", action="store_true")
     c.add_argument("--wait-frames", type=int, default=35)
     c.add_argument("--timeout", type=int, default=600)
     args = ap.parse_args()
 
     if args.cmd == "run-daemon":
-        sys.exit(run_daemon())
+        sys.exit(run_daemon(world_name=args.world))
     elif args.cmd == "wait-ready":
         sys.exit(0 if wait_ready(args.timeout) else 1)
     elif args.cmd == "render":
-        render_job(args.build_json, args.schematic, args.out_dir, wait_frames=args.wait_frames, timeout_s=args.timeout)
+        render_job(
+            args.build_json, args.schematic, args.out_dir,
+            origin=args.origin, wait_frames=args.wait_frames, timeout_s=args.timeout,
+            skip_air=args.skip_air, clear_box=None if args.no_clear else "auto",
+        )
     elif args.cmd == "compare-stages":
         cmp = render_two_stage_comparison(
             args.build_json, args.stage1_schematic, args.full_schematic, args.out_dir,
             wait_frames=args.wait_frames, timeout_s=args.timeout,
+            origin=args.origin, skip_air=args.skip_air, clear_box=None if args.no_clear else "auto",
         )
         print(f"Saved two-stage beauty comparison: {cmp}")
 

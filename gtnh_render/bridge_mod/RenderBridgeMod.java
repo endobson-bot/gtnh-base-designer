@@ -55,18 +55,22 @@ public class RenderBridgeMod {
         public String schematic;
         public int[] origin = new int[]{0, 4, 0};
         public int[] clear_box = new int[]{-2, 4, -2, 33, 36, 33};
+        public boolean skip_air = false;
         public int post_paste_ticks = 10;
         public String out_dir;
         public List<CameraSpec> cameras = new ArrayList<>();
     }
 
+    private String worldName = "render_studio";
+
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         String dirProp = System.getProperty("gtnh.bridge.dir", "render_bridge");
+        worldName = System.getProperty("gtnh.bridge.world", "render_studio");
         bridgeDir = new File(dirProp);
         bridgeDir.mkdirs();
         FMLCommonHandler.instance().bus().register(this);
-        System.out.println("[RenderBridge] Initialized. bridgeDir=" + bridgeDir.getAbsolutePath());
+        System.out.println("[RenderBridge] Initialized. bridgeDir=" + bridgeDir.getAbsolutePath() + " world=" + worldName);
     }
 
     // -----------------------------------------------------------------------
@@ -133,10 +137,10 @@ public class RenderBridgeMod {
                     mainMenuTicks++;
                     if (mainMenuTicks >= 20) {
                         launchedWorld = true;
-                        System.out.println("[RenderBridge] Main menu detected (" + sname + "). Launching render_studio...");
+                        System.out.println("[RenderBridge] Main menu detected (" + sname + "). Launching " + worldName + "...");
                         Class<?> wsCls = Class.forName("net.minecraft.world.WorldSettings");
                         Object worldSettings = null;
-                        File saveDir = new File(new File("saves"), "render_studio");
+                        File saveDir = new File(new File("saves"), worldName);
                         if (!saveDir.exists()) {
                             Class<?> gtCls = Class.forName("net.minecraft.world.WorldSettings$GameType");
                             Class<?> wtCls = Class.forName("net.minecraft.world.WorldType");
@@ -146,11 +150,11 @@ public class RenderBridgeMod {
                                     .newInstance(42L, creative, false, false, flat);
                             findMethod(wsCls, new Class<?>[0], "func_77159_a", "enableCommands").invoke(worldSettings);
                             findMethod(wsCls, new Class<?>[]{String.class}, "func_82750_a").invoke(worldSettings, "2;7,2x3,2;1;");
-                            System.out.println("[RenderBridge] Creating new native superflat creative world render_studio");
+                            System.out.println("[RenderBridge] Creating new native superflat creative world " + worldName);
                         }
                         Method launch = findMethod(mcCls, new Class<?>[]{String.class, String.class, wsCls},
                                 "func_71371_a", "launchIntegratedServer");
-                        launch.invoke(mc, "render_studio", "render_studio", worldSettings);
+                        launch.invoke(mc, worldName, worldName, worldSettings);
                     }
                 }
                 return;
@@ -167,8 +171,8 @@ public class RenderBridgeMod {
             // 2. Write ready.json once in-world
             if (!wroteReady) {
                 wroteReady = true;
-                writeJson(new File(bridgeDir, "ready.json"), mapOf("ready", true, "world", "render_studio"));
-                System.out.println("[RenderBridge] World render_studio loaded and ready!");
+                writeJson(new File(bridgeDir, "ready.json"), mapOf("ready", true, "world", worldName));
+                System.out.println("[RenderBridge] World " + worldName + " loaded and ready!");
             }
 
             // 3. Poll request.json if idle
@@ -420,6 +424,9 @@ public class RenderBridgeMod {
                     }
                     if (addBlocksHigh != null) {
                         bid |= ((addBlocksHigh[idx] & 0xFF) << 12);
+                    }
+                    if (req.skip_air && bid == 0) {
+                        continue;
                     }
                     int meta = data[idx] & 0xFF;
                     if (dataHigh != null) {

@@ -281,7 +281,12 @@ class Build:
         self.micro_part(x, y, z, "mcr_cnr", slot, thickness, material)
 
     def micro_post(self, x: int, y: int, z: int, axis: str, material: str, thickness: int = 2) -> None:
-        """Place a centered Forge Microblock post/pillar along 'x', 'y', or 'z'."""
+        """Place a centered Forge Microblock post/pillar along 'x', 'y', or 'z'.
+
+        ForgeMultipart PostMicroClass only populates bounds for even thicknesses 2 (4px), 4 (8px), and 6 (12px).
+        """
+        if thickness not in (2, 4, 6):
+            raise ValueError(f"ForgeMultipart PostMicroblock thickness must be 2, 4, or 6 (got {thickness})")
         ax = POST_AXES[axis.lower()]
         self.micro_part(x, y, z, "mcr_post", ax, thickness, material)
 
