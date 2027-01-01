@@ -9,7 +9,7 @@
     55,
     72
   ],
-  "voxels": 57381,
+  "voxels": 57357,
   "tile_entities": 433,
   "bundle": {
     "json": "/home/antigravity/endobson-bot/gtnh-base-designer/out/south_a_inworld_v2/south_a_v2_f2_2b.json",
@@ -17,18 +17,18 @@
       "path": "/home/antigravity/endobson-bot/gtnh-base-designer/out/south_a_inworld_v2/south_a_v2_f2_2b_stage1_shell.schematic",
       "stage": "1",
       "width": 104,
-      "height": 99,
+      "height": 93,
       "length": 132,
-      "blocks": 57381,
+      "blocks": 57357,
       "tile_entities": 0,
       "entities": 0,
-      "unique_blocks": 35
+      "unique_blocks": 36
     },
     "stage2_detail": {
       "path": "/home/antigravity/endobson-bot/gtnh-base-designer/out/south_a_inworld_v2/south_a_v2_f2_2b_stage2_detail.schematic",
       "stage": "2a",
       "width": 104,
-      "height": 99,
+      "height": 93,
       "length": 132,
       "blocks": 433,
       "tile_entities": 433,
@@ -39,12 +39,12 @@
       "path": "/home/antigravity/endobson-bot/gtnh-base-designer/out/south_a_inworld_v2/south_a_v2_f2_2b_full.schematic",
       "stage": "all",
       "width": 104,
-      "height": 99,
+      "height": 93,
       "length": 132,
-      "blocks": 57814,
+      "blocks": 57790,
       "tile_entities": 433,
       "entities": 0,
-      "unique_blocks": 36
+      "unique_blocks": 37
     }
   }
 }

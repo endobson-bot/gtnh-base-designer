@@ -481,16 +481,17 @@ def build_2b_multicolor_shell(*, include_stairs: bool = True) -> Build:
         else:
             b.set(x, Y_RING2, z, "color_glowstone_cyan" if (abs(x) > abs(z)) else "color_glowstone_purple")
 
-    # Central Infusion Altar base & translucent crystalline beacon column (Stained Glass + Colored Glowstone cores)
+    # Hidden 1-tier Beacon inside the Stabilizer Vault (y=34 iron 3x3 base, y=35 beacon -> world Y=122..123)
+    # Shoots a live two-tone arcane beam straight through the non-opaque Central Pedestal & Runic Matrix!
+    b.fill(-1, Y_VAULT_BOT + 1, -1, 1, Y_VAULT_BOT + 1, 1, "iron_block")
+    b.set(0, Y_VAULT_TOP, 0, "beacon")
+
+    # Central Infusion Altar floor inlay (3x3 amethyst ring + purple_stained_glass center lens over the hidden beacon)
     b.fill(-1, Y3_BOT - 1, -1, 1, Y3_BOT - 1, 1, "amethyst_block")
-    b.set(0, Y3_BOT, 0, "chiseled_blackstone")
-    b.set(0, Y3_BOT + 1, 0, "color_glowstone_cyan")
-    for by in range(Y3_BOT + 3, Y_RING2 + 7):
-        t = (by - (Y3_BOT + 3)) / float(max(1, (Y_RING2 + 7) - (Y3_BOT + 3)))
-        if by in (Y_RING1, Y_RING2):
-            b.set(0, by, 0, _pick_spec(GLOW_SPECTRUM, t))
-        else:
-            b.set(0, by, 0, _pick_spec(GLASS_SPECTRUM, t))
+    b.set(0, Y3_BOT - 1, 0, "purple_stained_glass")
+    # Keep (0, Y3_BOT..sky, 0) unobstructed for the real Central Pedestal + Runic Matrix + live beacon beam,
+    # with a single cyan_stained_glass focusing lens at Y_RING1 to blend the upper beam violet-cyan!
+    b.set(0, Y_RING1, 0, "cyan_stained_glass")
 
     # ------------------------------------------------------------------
     # 6. INTERIOR VERTICAL CIRCULATION STAIRCASES (Clean, Symmetrical, Open Center!)
@@ -690,6 +691,8 @@ def add_interior_details(b: Build) -> Build:
     # ------------------------------------------------------------------
     for x in range(-6, 7):
         for z in range(-6, 7):
+            if abs(x) <= 1 and abs(z) <= 1:
+                continue
             if abs(x) + abs(z) <= 9 and (x + z) % 2 == 0 and not (x in (1, 2) and z in (2, 3)):
                 b.set(x, Y_VAULT_BOT, z, "amethyst_block")
 

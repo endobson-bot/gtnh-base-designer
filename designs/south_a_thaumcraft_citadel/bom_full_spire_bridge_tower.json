@@ -140,13 +140,6 @@
     "stage": "1"
   },
   {
-    "item": "Block of Amethyst",
-    "count": 151,
-    "stacks": 2,
-    "remainder": 23,
-    "stage": "1"
-  },
-  {
     "item": "Tuff Bricks",
     "count": 150,
     "stacks": 2,
@@ -154,10 +147,17 @@
     "stage": "1"
   },
   {
+    "item": "Block of Amethyst",
+    "count": 145,
+    "stacks": 2,
+    "remainder": 17,
+    "stage": "1"
+  },
+  {
     "item": "Chiseled Polished Blackstone",
-    "count": 125,
+    "count": 124,
     "stacks": 1,
-    "remainder": 61,
+    "remainder": 60,
     "stage": "1"
   },
   {
@@ -239,9 +239,9 @@
   },
   {
     "item": "Colored Glowstone (Cyan)",
-    "count": 46,
+    "count": 44,
     "stacks": 0,
-    "remainder": 46,
+    "remainder": 44,
     "stage": "1"
   },
   {
@@ -273,13 +273,6 @@
     "stage": "1"
   },
   {
-    "item": "Colored Glowstone (Magenta)",
-    "count": 32,
-    "stacks": 0,
-    "remainder": 32,
-    "stage": "1"
-  },
-  {
     "item": "Microblock Post (4px) (4px) (Obsidian)",
     "count": 32,
     "stacks": 0,
@@ -287,38 +280,17 @@
     "stage": "2a"
   },
   {
+    "item": "Colored Glowstone (Magenta)",
+    "count": 31,
+    "stacks": 0,
+    "remainder": 31,
+    "stage": "1"
+  },
+  {
     "item": "Runic Voidstone (Purple)",
     "count": 26,
     "stacks": 0,
     "remainder": 26,
-    "stage": "1"
-  },
-  {
-    "item": "Cyan Stained Glass",
-    "count": 25,
-    "stacks": 0,
-    "remainder": 25,
-    "stage": "1"
-  },
-  {
-    "item": "Light Blue Stained Glass",
-    "count": 25,
-    "stacks": 0,
-    "remainder": 25,
-    "stage": "1"
-  },
-  {
-    "item": "Magenta Stained Glass",
-    "count": 25,
-    "stacks": 0,
-    "remainder": 25,
-    "stage": "1"
-  },
-  {
-    "item": "Purple Stained Glass",
-    "count": 25,
-    "stacks": 0,
-    "remainder": 25,
     "stage": "1"
   },
   {
@@ -343,7 +315,35 @@
     "stage": "1"
   },
   {
+    "item": "Cyan Stained Glass",
+    "count": 22,
+    "stacks": 0,
+    "remainder": 22,
+    "stage": "1"
+  },
+  {
+    "item": "Purple Stained Glass",
+    "count": 21,
+    "stacks": 0,
+    "remainder": 21,
+    "stage": "1"
+  },
+  {
     "item": "Arcane Stone Slab",
+    "count": 20,
+    "stacks": 0,
+    "remainder": 20,
+    "stage": "1"
+  },
+  {
+    "item": "Light Blue Stained Glass",
+    "count": 20,
+    "stacks": 0,
+    "remainder": 20,
+    "stage": "1"
+  },
+  {
+    "item": "Magenta Stained Glass",
     "count": 20,
     "stacks": 0,
     "remainder": 20,
@@ -371,13 +371,6 @@
     "stage": "2a"
   },
   {
-    "item": "Blue Stained Glass",
-    "count": 14,
-    "stacks": 0,
-    "remainder": 14,
-    "stage": "1"
-  },
-  {
     "item": "Chisel Ornate Glowstone",
     "count": 14,
     "stacks": 0,
@@ -403,6 +396,20 @@
     "count": 12,
     "stacks": 0,
     "remainder": 12,
+    "stage": "1"
+  },
+  {
+    "item": "Block of Iron",
+    "count": 9,
+    "stacks": 0,
+    "remainder": 9,
+    "stage": "1"
+  },
+  {
+    "item": "Blue Stained Glass",
+    "count": 8,
+    "stacks": 0,
+    "remainder": 8,
     "stage": "1"
   },
   {
