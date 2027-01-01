@@ -439,6 +439,8 @@ def _init_gtnh_292_decorative() -> None:
     register_mod_block("botania_sea_lamp", "Botania:seaLamp", 0, tex_key="glowstone", light=15, color=(152, 218, 212), label="Botania Sea Lantern")
     register_mod_block("botania_shimmerrock", "Botania:shimmerrock", 0, tex_key="quartz_block", light=0, color=(196, 178, 214), label="Shimmerrock")
     register_mod_block("botania_bifrost", "Botania:bifrostPerm", 0, shape="glass", occludes=False, light=10, color=(178, 128, 235), alpha=0.6, label="Bifrost Block")
+    register_mod_block("botania_managlass", "Botania:manaGlass", 0, shape="glass", occludes=False, light=15, tex_key="glass", color=(180, 238, 252), alpha=0.36, label="Managlass")
+    register_mod_block("botania_managlass_pane", "Botania:manaGlassPane", 0, shape="pane", occludes=False, light=15, tex_key="glass", color=(180, 238, 252), alpha=0.44, label="Managlass Pane")
 
     # Chisel Antiblocks (fullbright CTM), ExtraUtilities Lapis Caelestis & Colored Glowstone (16 colors), Et Futurum Concrete (16 colors)
     for dye, wmeta, wrgb, _ in DYE_COLORS:

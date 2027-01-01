@@ -1,4 +1,14 @@
 {
+  "local_origin_world": [
+    -44,
+    70,
+    115
+  ],
+  "schematic_paste_origin_world": [
+    -45,
+    62,
+    114
+  ],
   "paste_origin_world": [
     -44,
     70,
@@ -9,10 +19,11 @@
   "vault_apex_world_y": 96,
   "next_west_bay_origin_world": [
     -60,
-    70,
-    115
+    62,
+    114
   ],
   "sky_checked_columns": 228,
   "sky_violations": 0,
-  "total_blocks": 13495
+  "dark_interior_tiles": 0,
+  "total_blocks": 17692
 }

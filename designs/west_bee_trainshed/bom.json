@@ -1,86 +1,86 @@
 [
   {
-    "item": "Tuff Bricks",
-    "count": 3693,
-    "stacks": 57,
-    "remainder": 45,
+    "item": "Deepslate Bricks",
+    "count": 6491,
+    "stacks": 101,
+    "remainder": 27,
     "stage": "1"
   },
   {
-    "item": "Deepslate Bricks",
-    "count": 2733,
-    "stacks": 42,
-    "remainder": 45,
+    "item": "Tuff Bricks",
+    "count": 3736,
+    "stacks": 58,
+    "remainder": 24,
     "stage": "1"
   },
   {
     "item": "Bricks",
-    "count": 1388,
-    "stacks": 21,
-    "remainder": 44,
+    "count": 1469,
+    "stacks": 22,
+    "remainder": 61,
     "stage": "1"
   },
   {
-    "item": "Glass",
-    "count": 1022,
-    "stacks": 15,
-    "remainder": 62,
-    "stage": "1"
-  },
-  {
-    "item": "Dark Oak Planks",
-    "count": 544,
-    "stacks": 8,
-    "remainder": 32,
-    "stage": "1"
-  },
-  {
-    "item": "Polished Blackstone Bricks",
-    "count": 530,
-    "stacks": 8,
-    "remainder": 18,
-    "stage": "1"
-  },
-  {
-    "item": "Cut Copper",
-    "count": 515,
-    "stacks": 8,
-    "remainder": 3,
+    "item": "Managlass",
+    "count": 1181,
+    "stacks": 18,
+    "remainder": 29,
     "stage": "1"
   },
   {
     "item": "Chisel Nether Brass",
-    "count": 479,
+    "count": 583,
+    "stacks": 9,
+    "remainder": 7,
+    "stage": "1"
+  },
+  {
+    "item": "Polished Blackstone Bricks",
+    "count": 545,
+    "stacks": 8,
+    "remainder": 33,
+    "stage": "1"
+  },
+  {
+    "item": "Cut Copper",
+    "count": 532,
+    "stacks": 8,
+    "remainder": 20,
+    "stage": "1"
+  },
+  {
+    "item": "Dark Oak Planks",
+    "count": 510,
     "stacks": 7,
-    "remainder": 31,
+    "remainder": 62,
     "stage": "1"
   },
   {
     "item": "Deepslate Tile Stairs",
-    "count": 432,
+    "count": 430,
     "stacks": 6,
-    "remainder": 48,
-    "stage": "1"
-  },
-  {
-    "item": "Light Gray Stained Glass Pane",
-    "count": 396,
-    "stacks": 6,
-    "remainder": 12,
+    "remainder": 46,
     "stage": "1"
   },
   {
     "item": "Yellow Stained Glass",
-    "count": 373,
+    "count": 385,
+    "stacks": 6,
+    "remainder": 1,
+    "stage": "1"
+  },
+  {
+    "item": "Light Gray Stained Glass Pane",
+    "count": 350,
     "stacks": 5,
-    "remainder": 53,
+    "remainder": 30,
     "stage": "1"
   },
   {
     "item": "Deepslate Tiles",
-    "count": 255,
+    "count": 251,
     "stacks": 3,
-    "remainder": 63,
+    "remainder": 59,
     "stage": "1"
   },
   {
@@ -105,17 +105,24 @@
     "stage": "1"
   },
   {
-    "item": "Deepslate Brick Stairs",
-    "count": 120,
+    "item": "Iron Bars",
+    "count": 125,
     "stacks": 1,
-    "remainder": 56,
+    "remainder": 61,
     "stage": "1"
   },
   {
-    "item": "Iron Bars",
-    "count": 102,
+    "item": "Deepslate Brick Stairs",
+    "count": 118,
     "stacks": 1,
-    "remainder": 38,
+    "remainder": 54,
+    "stage": "1"
+  },
+  {
+    "item": "Colored Glowstone (Yellow)",
+    "count": 73,
+    "stacks": 1,
+    "remainder": 9,
     "stage": "1"
   },
   {
@@ -134,23 +141,23 @@
   },
   {
     "item": "Chisel Bronze Block",
-    "count": 58,
+    "count": 54,
     "stacks": 0,
-    "remainder": 58,
+    "remainder": 54,
     "stage": "1"
   },
   {
     "item": "Lantern (Hanging)",
-    "count": 49,
+    "count": 51,
     "stacks": 0,
-    "remainder": 49,
+    "remainder": 51,
     "stage": "1"
   },
   {
     "item": "Grass Block",
-    "count": 33,
+    "count": 32,
     "stacks": 0,
-    "remainder": 33,
+    "remainder": 32,
     "stage": "1"
   },
   {
@@ -161,24 +168,24 @@
     "stage": "1"
   },
   {
-    "item": "Bookshelf",
-    "count": 18,
+    "item": "Lantern (Standing)",
+    "count": 20,
     "stacks": 0,
-    "remainder": 18,
+    "remainder": 20,
     "stage": "1"
   },
   {
     "item": "Factory Dark Plate",
-    "count": 18,
+    "count": 17,
     "stacks": 0,
-    "remainder": 18,
+    "remainder": 17,
     "stage": "1"
   },
   {
-    "item": "Lantern (Standing)",
-    "count": 13,
+    "item": "Bookshelf",
+    "count": 14,
     "stacks": 0,
-    "remainder": 13,
+    "remainder": 14,
     "stage": "1"
   },
   {
@@ -189,14 +196,14 @@
     "stage": "1"
   },
   {
-    "item": "Block of Copper",
-    "count": 9,
+    "item": "Colored Glowstone (Orange)",
+    "count": 10,
     "stacks": 0,
-    "remainder": 9,
+    "remainder": 10,
     "stage": "1"
   },
   {
-    "item": "Colored Glowstone (Orange)",
+    "item": "Block of Copper",
     "count": 9,
     "stacks": 0,
     "remainder": 9,
