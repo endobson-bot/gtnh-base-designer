@@ -108,6 +108,19 @@ def _add_north_gothic_bridge(b: Build) -> None:
                     else:
                         b.set(x, dy, z, _floor_at(x, dy, z))
 
+    # 1b. Seamless North spire apron paving connecting bridge deck (z=-28) to tower North plinth stairs (z=-24)
+    for z in range(z_start + 1, -24):
+        for x in range(-hw_full, hw_full + 1):
+            b.set(x, y_start - 1, z, _frame_at(x, y_start - 1, z))
+            if abs(x) == hw_full:
+                b.set(x, y_start, z, _frame_at(x, y_start, z))
+            elif x == 0:
+                b.set(x, y_start, z, "tc_arcane_stone" if (z % 2 == 0) else "polished_blackstone_bricks")
+            else:
+                b.set(x, y_start, z, _floor_at(x, y_start, z))
+            for cy in range(y_start + 1, y_start + 7):
+                b.set(x, cy, z, None)
+
     # 2. Lakebed-anchored stone piers (y=0 -> deck_y) with Gothic cutwaters & Runic Voidstone accents
     for pz in pier_zs:
         py_top = deck_y_at(pz) - 1
