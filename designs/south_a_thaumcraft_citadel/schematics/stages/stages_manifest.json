@@ -1,0 +1,1114 @@
+[
+  {
+    "id": "stage1_bridge_frame",
+    "title": "Stage 1 \u2014 North Gothic Bridge Structural Frame",
+    "file": "stage1_bridge_frame.schematic",
+    "origin": [
+      116,
+      55,
+      72
+    ],
+    "size": [
+      9,
+      33,
+      56
+    ],
+    "world_min": [
+      116,
+      55,
+      72
+    ],
+    "world_max": [
+      124,
+      87,
+      127
+    ],
+    "blocks": 2162,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Deepslate Bricks",
+        "count": 853,
+        "stacks": 13,
+        "remainder": 21,
+        "stage": "1"
+      },
+      {
+        "item": "Blackstone",
+        "count": 731,
+        "stacks": 11,
+        "remainder": 27,
+        "stage": "1"
+      },
+      {
+        "item": "Polished Blackstone Bricks",
+        "count": 283,
+        "stacks": 4,
+        "remainder": 27,
+        "stage": "1"
+      },
+      {
+        "item": "Polished Blackstone Brick Stairs",
+        "count": 110,
+        "stacks": 1,
+        "remainder": 46,
+        "stage": "1"
+      },
+      {
+        "item": "Polished Blackstone",
+        "count": 97,
+        "stacks": 1,
+        "remainder": 33,
+        "stage": "1"
+      },
+      {
+        "item": "Deepslate Tiles",
+        "count": 88,
+        "stacks": 1,
+        "remainder": 24,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "stage2a_spire_base",
+    "title": "Stage 2A \u2014 Spire Primary Rock: Lakebed & Ice Line (Y 55..64)",
+    "file": "stage2a_spire_base.schematic",
+    "origin": [
+      69,
+      55,
+      103
+    ],
+    "size": [
+      103,
+      10,
+      101
+    ],
+    "world_min": [
+      69,
+      55,
+      103
+    ],
+    "world_max": [
+      171,
+      64,
+      203
+    ],
+    "blocks": 13956,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Deepslate",
+        "count": 6733,
+        "stacks": 105,
+        "remainder": 13,
+        "stage": "1"
+      },
+      {
+        "item": "Tuff",
+        "count": 4345,
+        "stacks": 67,
+        "remainder": 57,
+        "stage": "1"
+      },
+      {
+        "item": "Cobbled Deepslate",
+        "count": 2878,
+        "stacks": 44,
+        "remainder": 62,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "stage2b_spire_undercroft",
+    "title": "Stage 2B \u2014 Spire Primary Rock: Undercroft Shell (Y 65..83)",
+    "file": "stage2b_spire_undercroft.schematic",
+    "origin": [
+      69,
+      65,
+      111
+    ],
+    "size": [
+      102,
+      19,
+      91
+    ],
+    "world_min": [
+      69,
+      65,
+      111
+    ],
+    "world_max": [
+      170,
+      83,
+      201
+    ],
+    "blocks": 6003,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Cobbled Deepslate",
+        "count": 2147,
+        "stacks": 33,
+        "remainder": 35,
+        "stage": "1"
+      },
+      {
+        "item": "Deepslate",
+        "count": 1984,
+        "stacks": 31,
+        "remainder": 0,
+        "stage": "1"
+      },
+      {
+        "item": "Tuff",
+        "count": 1872,
+        "stacks": 29,
+        "remainder": 16,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "stage2c_spire_crown",
+    "title": "Stage 2C \u2014 Spire Primary Rock: Crown & Plateau (Y 84..87)",
+    "file": "stage2c_spire_crown.schematic",
+    "origin": [
+      89,
+      84,
+      118
+    ],
+    "size": [
+      68,
+      4,
+      70
+    ],
+    "world_min": [
+      89,
+      84,
+      118
+    ],
+    "world_max": [
+      156,
+      87,
+      187
+    ],
+    "blocks": 6345,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Deepslate",
+        "count": 3590,
+        "stacks": 56,
+        "remainder": 6,
+        "stage": "1"
+      },
+      {
+        "item": "Tuff",
+        "count": 1719,
+        "stacks": 26,
+        "remainder": 55,
+        "stage": "1"
+      },
+      {
+        "item": "Cobbled Deepslate",
+        "count": 1036,
+        "stacks": 16,
+        "remainder": 12,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "stage3a_tower_plinth_f1",
+    "title": "Stage 3A \u2014 Tower Primary Shell: Plinth & Floor 1 (Y 88..105)",
+    "file": "stage3a_tower_plinth_f1.schematic",
+    "origin": [
+      96,
+      88,
+      128
+    ],
+    "size": [
+      49,
+      18,
+      49
+    ],
+    "world_min": [
+      96,
+      88,
+      128
+    ],
+    "world_max": [
+      144,
+      105,
+      176
+    ],
+    "blocks": 5716,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Blackstone",
+        "count": 2635,
+        "stacks": 41,
+        "remainder": 11,
+        "stage": "1"
+      },
+      {
+        "item": "Deepslate Tiles",
+        "count": 1874,
+        "stacks": 29,
+        "remainder": 18,
+        "stage": "1"
+      },
+      {
+        "item": "Polished Blackstone",
+        "count": 869,
+        "stacks": 13,
+        "remainder": 37,
+        "stage": "1"
+      },
+      {
+        "item": "Polished Blackstone Brick Stairs",
+        "count": 250,
+        "stacks": 3,
+        "remainder": 58,
+        "stage": "1"
+      },
+      {
+        "item": "Deepslate Bricks",
+        "count": 87,
+        "stacks": 1,
+        "remainder": 23,
+        "stage": "1"
+      },
+      {
+        "item": "Polished Blackstone Bricks",
+        "count": 1,
+        "stacks": 0,
+        "remainder": 1,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "stage3b_tower_f2_f3",
+    "title": "Stage 3B \u2014 Tower Primary Shell: Floor 2, Vault & Floor 3 (Y 106..148)",
+    "file": "stage3b_tower_f2_f3.schematic",
+    "origin": [
+      106,
+      106,
+      138
+    ],
+    "size": [
+      29,
+      31,
+      29
+    ],
+    "world_min": [
+      106,
+      106,
+      138
+    ],
+    "world_max": [
+      134,
+      136,
+      166
+    ],
+    "blocks": 1618,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Deepslate Bricks",
+        "count": 490,
+        "stacks": 7,
+        "remainder": 42,
+        "stage": "1"
+      },
+      {
+        "item": "Blackstone",
+        "count": 368,
+        "stacks": 5,
+        "remainder": 48,
+        "stage": "1"
+      },
+      {
+        "item": "Deepslate Tiles",
+        "count": 360,
+        "stacks": 5,
+        "remainder": 40,
+        "stage": "1"
+      },
+      {
+        "item": "Polished Blackstone Bricks",
+        "count": 290,
+        "stacks": 4,
+        "remainder": 34,
+        "stage": "1"
+      },
+      {
+        "item": "Polished Blackstone Brick Stairs",
+        "count": 104,
+        "stacks": 1,
+        "remainder": 40,
+        "stage": "1"
+      },
+      {
+        "item": "Polished Blackstone",
+        "count": 6,
+        "stacks": 0,
+        "remainder": 6,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "stage4_spire_strata_fill",
+    "title": "Stage 4 \u2014 Spire & Undercroft Secondary Strata Fill",
+    "file": "stage4_spire_strata_fill.schematic",
+    "origin": [
+      68,
+      55,
+      104
+    ],
+    "size": [
+      104,
+      33,
+      100
+    ],
+    "world_min": [
+      68,
+      55,
+      104
+    ],
+    "world_max": [
+      171,
+      87,
+      203
+    ],
+    "blocks": 15984,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Blackstone",
+        "count": 5344,
+        "stacks": 83,
+        "remainder": 32,
+        "stage": "1"
+      },
+      {
+        "item": "Gravel",
+        "count": 4870,
+        "stacks": 76,
+        "remainder": 6,
+        "stage": "1"
+      },
+      {
+        "item": "Stone",
+        "count": 2991,
+        "stacks": 46,
+        "remainder": 47,
+        "stage": "1"
+      },
+      {
+        "item": "Cobblestone",
+        "count": 2068,
+        "stacks": 32,
+        "remainder": 20,
+        "stage": "1"
+      },
+      {
+        "item": "Deepslate Tiles",
+        "count": 332,
+        "stacks": 5,
+        "remainder": 12,
+        "stage": "1"
+      },
+      {
+        "item": "Cobblestone Slab",
+        "count": 169,
+        "stacks": 2,
+        "remainder": 41,
+        "stage": "1"
+      },
+      {
+        "item": "Polished Blackstone",
+        "count": 89,
+        "stacks": 1,
+        "remainder": 25,
+        "stage": "1"
+      },
+      {
+        "item": "Deepslate Bricks",
+        "count": 62,
+        "stacks": 0,
+        "remainder": 62,
+        "stage": "1"
+      },
+      {
+        "item": "Polished Blackstone Brick Stairs",
+        "count": 42,
+        "stacks": 0,
+        "remainder": 42,
+        "stage": "1"
+      },
+      {
+        "item": "Mossy Cobblestone",
+        "count": 17,
+        "stacks": 0,
+        "remainder": 17,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "stage5a_bridge_stone_fill",
+    "title": "Stage 5A \u2014 Bridge Secondary Stone Fill (Voidstone & Obsidian)",
+    "file": "stage5a_bridge_stone_fill.schematic",
+    "origin": [
+      116,
+      64,
+      72
+    ],
+    "size": [
+      9,
+      24,
+      56
+    ],
+    "world_min": [
+      116,
+      64,
+      72
+    ],
+    "world_max": [
+      124,
+      87,
+      127
+    ],
+    "blocks": 717,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Voidstone",
+        "count": 345,
+        "stacks": 5,
+        "remainder": 25,
+        "stage": "1"
+      },
+      {
+        "item": "Voidstone Bricks",
+        "count": 257,
+        "stacks": 4,
+        "remainder": 1,
+        "stage": "1"
+      },
+      {
+        "item": "Obsidian",
+        "count": 115,
+        "stacks": 1,
+        "remainder": 51,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "stage5b_tower_stone_fill",
+    "title": "Stage 5B \u2014 Tower & Undercroft Secondary Stone Fill (Voidstone & Obsidian)",
+    "file": "stage5b_tower_stone_fill.schematic",
+    "origin": [
+      95,
+      64,
+      129
+    ],
+    "size": [
+      49,
+      82,
+      47
+    ],
+    "world_min": [
+      95,
+      64,
+      129
+    ],
+    "world_max": [
+      143,
+      145,
+      175
+    ],
+    "blocks": 4389,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Voidstone Bricks",
+        "count": 2468,
+        "stacks": 38,
+        "remainder": 36,
+        "stage": "1"
+      },
+      {
+        "item": "Obsidian",
+        "count": 907,
+        "stacks": 14,
+        "remainder": 11,
+        "stage": "1"
+      },
+      {
+        "item": "Voidstone",
+        "count": 811,
+        "stacks": 12,
+        "remainder": 43,
+        "stage": "1"
+      },
+      {
+        "item": "Tuff Bricks",
+        "count": 153,
+        "stacks": 2,
+        "remainder": 25,
+        "stage": "1"
+      },
+      {
+        "item": "Deepslate",
+        "count": 43,
+        "stacks": 0,
+        "remainder": 43,
+        "stage": "1"
+      },
+      {
+        "item": "Cobbled Deepslate",
+        "count": 5,
+        "stacks": 0,
+        "remainder": 5,
+        "stage": "1"
+      },
+      {
+        "item": "Tuff",
+        "count": 2,
+        "stacks": 0,
+        "remainder": 2,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "stage7a_bridge_accents",
+    "title": "Stage 7A \u2014 Bridge Trim, Arcane Stone & Lanterns",
+    "file": "stage7a_bridge_accents.schematic",
+    "origin": [
+      116,
+      65,
+      76
+    ],
+    "size": [
+      9,
+      25,
+      52
+    ],
+    "world_min": [
+      116,
+      65,
+      76
+    ],
+    "world_max": [
+      124,
+      89,
+      127
+    ],
+    "blocks": 181,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Blackstone Wall",
+        "count": 82,
+        "stacks": 1,
+        "remainder": 18,
+        "stage": "1"
+      },
+      {
+        "item": "Arcane Stone",
+        "count": 37,
+        "stacks": 0,
+        "remainder": 37,
+        "stage": "1"
+      },
+      {
+        "item": "Chiseled Polished Blackstone",
+        "count": 18,
+        "stacks": 0,
+        "remainder": 18,
+        "stage": "1"
+      },
+      {
+        "item": "Crying Obsidian",
+        "count": 12,
+        "stacks": 0,
+        "remainder": 12,
+        "stage": "1"
+      },
+      {
+        "item": "Lantern (Standing)",
+        "count": 9,
+        "stacks": 0,
+        "remainder": 9,
+        "stage": "1"
+      },
+      {
+        "item": "Soul Lantern (Standing)",
+        "count": 8,
+        "stacks": 0,
+        "remainder": 8,
+        "stage": "1"
+      },
+      {
+        "item": "Blackstone Slab",
+        "count": 6,
+        "stacks": 0,
+        "remainder": 6,
+        "stage": "1"
+      },
+      {
+        "item": "Runic Voidstone (Cyan)",
+        "count": 6,
+        "stacks": 0,
+        "remainder": 6,
+        "stage": "1"
+      },
+      {
+        "item": "Runic Voidstone (Purple)",
+        "count": 2,
+        "stacks": 0,
+        "remainder": 2,
+        "stage": "1"
+      },
+      {
+        "item": "Colored Glowstone (Cyan)",
+        "count": 1,
+        "stacks": 0,
+        "remainder": 1,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "stage7b_spire_tower_trim",
+    "title": "Stage 7B \u2014 Spire & Tower Trim, Arcane Stone, Snow & Woodwork",
+    "file": "stage7b_spire_tower_trim.schematic",
+    "origin": [
+      69,
+      65,
+      111
+    ],
+    "size": [
+      102,
+      78,
+      91
+    ],
+    "world_min": [
+      69,
+      65,
+      111
+    ],
+    "world_max": [
+      170,
+      142,
+      201
+    ],
+    "blocks": 2130,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Arcane Stone",
+        "count": 706,
+        "stacks": 11,
+        "remainder": 2,
+        "stage": "1"
+      },
+      {
+        "item": "Snow Block",
+        "count": 633,
+        "stacks": 9,
+        "remainder": 57,
+        "stage": "1"
+      },
+      {
+        "item": "Blackstone Wall",
+        "count": 359,
+        "stacks": 5,
+        "remainder": 39,
+        "stage": "1"
+      },
+      {
+        "item": "Chiseled Polished Blackstone",
+        "count": 146,
+        "stacks": 2,
+        "remainder": 18,
+        "stage": "1"
+      },
+      {
+        "item": "Blackstone Slab",
+        "count": 65,
+        "stacks": 1,
+        "remainder": 1,
+        "stage": "1"
+      },
+      {
+        "item": "Arcane Stone Brick",
+        "count": 62,
+        "stacks": 0,
+        "remainder": 62,
+        "stage": "1"
+      },
+      {
+        "item": "Greatwood Planks",
+        "count": 55,
+        "stacks": 0,
+        "remainder": 55,
+        "stage": "1"
+      },
+      {
+        "item": "Deepslate Brick Slab",
+        "count": 39,
+        "stacks": 0,
+        "remainder": 39,
+        "stage": "1"
+      },
+      {
+        "item": "Bookshelf",
+        "count": 30,
+        "stacks": 0,
+        "remainder": 30,
+        "stage": "1"
+      },
+      {
+        "item": "Arcane Stone Slab",
+        "count": 20,
+        "stacks": 0,
+        "remainder": 20,
+        "stage": "1"
+      },
+      {
+        "item": "Amber Brick",
+        "count": 4,
+        "stacks": 0,
+        "remainder": 4,
+        "stage": "1"
+      },
+      {
+        "item": "Iron Bars",
+        "count": 4,
+        "stacks": 0,
+        "remainder": 4,
+        "stage": "1"
+      },
+      {
+        "item": "Chisel Nether Brass",
+        "count": 3,
+        "stacks": 0,
+        "remainder": 3,
+        "stage": "1"
+      },
+      {
+        "item": "Tuff Wall",
+        "count": 2,
+        "stacks": 0,
+        "remainder": 2,
+        "stage": "1"
+      },
+      {
+        "item": "Crafting Table",
+        "count": 1,
+        "stacks": 0,
+        "remainder": 1,
+        "stage": "1"
+      },
+      {
+        "item": "Spruce Stairs",
+        "count": 1,
+        "stacks": 0,
+        "remainder": 1,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "stage8_arcane_lights_and_glass",
+    "title": "Stage 8 \u2014 Arcane Glowstone, Stained Glass, Amethyst, Runes, Lanterns & Beacon",
+    "file": "stage8_arcane_lights_and_glass.schematic",
+    "origin": [
+      96,
+      65,
+      128
+    ],
+    "size": [
+      49,
+      84,
+      52
+    ],
+    "world_min": [
+      96,
+      65,
+      128
+    ],
+    "world_max": [
+      144,
+      148,
+      179
+    ],
+    "blocks": 917,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Block of Amethyst",
+        "count": 135,
+        "stacks": 2,
+        "remainder": 7,
+        "stage": "1"
+      },
+      {
+        "item": "Colored Glowstone (Purple)",
+        "count": 112,
+        "stacks": 1,
+        "remainder": 48,
+        "stage": "1"
+      },
+      {
+        "item": "Crying Obsidian",
+        "count": 90,
+        "stacks": 1,
+        "remainder": 26,
+        "stage": "1"
+      },
+      {
+        "item": "Colored Glowstone (Cyan)",
+        "count": 72,
+        "stacks": 1,
+        "remainder": 8,
+        "stage": "1"
+      },
+      {
+        "item": "Soul Lantern (Standing)",
+        "count": 71,
+        "stacks": 1,
+        "remainder": 7,
+        "stage": "1"
+      },
+      {
+        "item": "Lantern (Standing)",
+        "count": 69,
+        "stacks": 1,
+        "remainder": 5,
+        "stage": "1"
+      },
+      {
+        "item": "Colored Glowstone (Blue)",
+        "count": 56,
+        "stacks": 0,
+        "remainder": 56,
+        "stage": "1"
+      },
+      {
+        "item": "Runic Voidstone (Cyan)",
+        "count": 37,
+        "stacks": 0,
+        "remainder": 37,
+        "stage": "1"
+      },
+      {
+        "item": "Cyan Stained Glass",
+        "count": 32,
+        "stacks": 0,
+        "remainder": 32,
+        "stage": "1"
+      },
+      {
+        "item": "Purple Stained Glass",
+        "count": 31,
+        "stacks": 0,
+        "remainder": 31,
+        "stage": "1"
+      },
+      {
+        "item": "Colored Glowstone (Magenta)",
+        "count": 29,
+        "stacks": 0,
+        "remainder": 29,
+        "stage": "1"
+      },
+      {
+        "item": "Light Blue Stained Glass",
+        "count": 25,
+        "stacks": 0,
+        "remainder": 25,
+        "stage": "1"
+      },
+      {
+        "item": "Colored Glowstone (Light Blue)",
+        "count": 24,
+        "stacks": 0,
+        "remainder": 24,
+        "stage": "1"
+      },
+      {
+        "item": "Runic Voidstone (Purple)",
+        "count": 24,
+        "stacks": 0,
+        "remainder": 24,
+        "stage": "1"
+      },
+      {
+        "item": "chisel:voidstoneRunic:11",
+        "count": 24,
+        "stacks": 0,
+        "remainder": 24,
+        "stage": "1"
+      },
+      {
+        "item": "Blue Stained Glass",
+        "count": 20,
+        "stacks": 0,
+        "remainder": 20,
+        "stage": "1"
+      },
+      {
+        "item": "Magenta Stained Glass",
+        "count": 20,
+        "stacks": 0,
+        "remainder": 20,
+        "stage": "1"
+      },
+      {
+        "item": "chisel:voidstoneRunic:3",
+        "count": 17,
+        "stacks": 0,
+        "remainder": 17,
+        "stage": "1"
+      },
+      {
+        "item": "chisel:voidstoneRunic:2",
+        "count": 12,
+        "stacks": 0,
+        "remainder": 12,
+        "stage": "1"
+      },
+      {
+        "item": "Block of Iron",
+        "count": 9,
+        "stacks": 0,
+        "remainder": 9,
+        "stage": "1"
+      },
+      {
+        "item": "chisel:futura:4",
+        "count": 7,
+        "stacks": 0,
+        "remainder": 7,
+        "stage": "1"
+      },
+      {
+        "item": "Beacon",
+        "count": 1,
+        "stacks": 0,
+        "remainder": 1,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "stage9_microblocks",
+    "title": "Stage 9 \u2014 Stage 2A Forge Microblocks Polish (528 parts, hand-placed)",
+    "file": "stage9_microblocks.schematic",
+    "origin": [
+      102,
+      92,
+      134
+    ],
+    "size": [
+      37,
+      45,
+      37
+    ],
+    "world_min": [
+      102,
+      92,
+      134
+    ],
+    "world_max": [
+      138,
+      136,
+      170
+    ],
+    "blocks": 0,
+    "tile_entities": 528,
+    "bom": [
+      {
+        "item": "Microblock Cover Strip (2px) (Deepslate Tiles)",
+        "count": 188,
+        "stacks": 2,
+        "remainder": 60,
+        "stage": "2a"
+      },
+      {
+        "item": "Microblock Cover Strip (2px) (Polished Blackstone)",
+        "count": 140,
+        "stacks": 2,
+        "remainder": 12,
+        "stage": "2a"
+      },
+      {
+        "item": "Microblock Cover Strip (2px) (Polished Blackstone Bricks)",
+        "count": 80,
+        "stacks": 1,
+        "remainder": 16,
+        "stage": "2a"
+      },
+      {
+        "item": "Microblock Cover Strip (2px) (Obsidian)",
+        "count": 64,
+        "stacks": 1,
+        "remainder": 0,
+        "stage": "2a"
+      },
+      {
+        "item": "Microblock Cover Strip (2px) (Deepslate Bricks)",
+        "count": 60,
+        "stacks": 0,
+        "remainder": 60,
+        "stage": "2a"
+      },
+      {
+        "item": "Microblock Cover (2px) (Dark Oak Planks)",
+        "count": 24,
+        "stacks": 0,
+        "remainder": 24,
+        "stage": "2a"
+      },
+      {
+        "item": "Microblock Cover Strip (2px) (Crying Obsidian)",
+        "count": 24,
+        "stacks": 0,
+        "remainder": 24,
+        "stage": "2a"
+      },
+      {
+        "item": "Microblock Cover Strip (2px) (Block of Amethyst)",
+        "count": 16,
+        "stacks": 0,
+        "remainder": 16,
+        "stage": "2a"
+      },
+      {
+        "item": "Microblock Panel Corner (4px) (Block of Amethyst)",
+        "count": 16,
+        "stacks": 0,
+        "remainder": 16,
+        "stage": "2a"
+      },
+      {
+        "item": "Microblock Cover (2px) (Polished Blackstone)",
+        "count": 12,
+        "stacks": 0,
+        "remainder": 12,
+        "stage": "2a"
+      }
+    ]
+  }
+]
