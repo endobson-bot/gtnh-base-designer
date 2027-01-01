@@ -9,8 +9,8 @@
     55,
     72
   ],
-  "voxels": 57357,
-  "tile_entities": 433,
+  "voxels": 57334,
+  "tile_entities": 432,
   "bundle": {
     "json": "/home/antigravity/endobson-bot/gtnh-base-designer/out/south_a_inworld_v2/south_a_v2_f2_2b.json",
     "stage1_shell": {
@@ -19,7 +19,7 @@
       "width": 104,
       "height": 93,
       "length": 132,
-      "blocks": 57357,
+      "blocks": 57334,
       "tile_entities": 0,
       "entities": 0,
       "unique_blocks": 36
@@ -30,8 +30,8 @@
       "width": 104,
       "height": 93,
       "length": 132,
-      "blocks": 433,
-      "tile_entities": 433,
+      "blocks": 432,
+      "tile_entities": 432,
       "entities": 0,
       "unique_blocks": 1
     },
@@ -41,8 +41,8 @@
       "width": 104,
       "height": 93,
       "length": 132,
-      "blocks": 57790,
-      "tile_entities": 433,
+      "blocks": 57766,
+      "tile_entities": 432,
       "entities": 0,
       "unique_blocks": 37
     }

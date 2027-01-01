@@ -15,6 +15,7 @@ Complete design package for the **Grand F2 Void Citadel (Variant 2B — Patterne
 ## 2. Architecture & Thaumcraft Functional Specs
 - **Style:** Grand F2 (8-fold rotationally symmetrical 3-story pointed-arch colonnade × dark-stone vertical gradient: `obsidian` → `blackstone` → `chisel_voidstone_brick` → `polished_blackstone_bricks` → `deepslate_tiles` → `tc_arcane_brick`).
 - **Patterned Arcane Accents (zero flat neon blocks):** 5-color Thaumic spectrum using `chisel:voidstoneRunic` (blue/purple/magenta/cyan/light-blue), `chisel:futura:4`, `ExtraUtilities:color_lightgem` (Colored Glowstone, light-15) veiled behind matching `stained_glass`, `etfuturum:crying_obsidian`, `etfuturum:amethyst_block`, and standing `etfuturum:lantern` / `etfuturum:soul_lantern`.
+- **v2C Architectural Refinements (from PR #1 + fixes):** 100% 8-fold Floor 2 exterior symmetry (SE inner stair to Vault + F3 balcony), all 4 Floor 1 cardinal portals cleared (NW/NE switchback stairs with grounded piers), flush 5-color Floor 2 arcane lancets, dark-stone ribbed ceiling vaults with solid-arm standing-lantern Gothic chandeliers, and octagonal star-spoke mob-proof floor lighting.
 - **Floor-by-Floor Layout:**
   - **Floor 1 (`31×31` clear):** Dual symmetrical L-shaped staircases (`F1 → F2`), central Alchemical Furnace / Crucible dais, 4 diagonal tiered Greatwood Essentia Jar gallery alcoves.
   - **Floor 2 (`21×21` + colonnade):** Outer East→South colonnade staircase (`F2 → Vault → F3 outer balcony`), central Energized Node containment pedestal, bookshelf library alcoves, research desk.
