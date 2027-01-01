@@ -643,8 +643,8 @@
       89,
       127
     ],
-    "blocks": 181,
-    "stage1_voxels": 181,
+    "blocks": 169,
+    "stage1_voxels": 169,
     "tile_entities": 0,
     "bom": [
       {
@@ -666,13 +666,6 @@
         "count": 18,
         "stacks": 0,
         "remainder": 18,
-        "stage": "1"
-      },
-      {
-        "item": "Crying Obsidian",
-        "count": 12,
-        "stacks": 0,
-        "remainder": 12,
         "stage": "1"
       },
       {
@@ -864,8 +857,8 @@
       148,
       179
     ],
-    "blocks": 796,
-    "stage1_voxels": 796,
+    "blocks": 706,
+    "stage1_voxels": 706,
     "tile_entities": 0,
     "bom": [
       {
@@ -873,13 +866,6 @@
         "count": 112,
         "stacks": 1,
         "remainder": 48,
-        "stage": "1"
-      },
-      {
-        "item": "Crying Obsidian",
-        "count": 90,
-        "stacks": 1,
-        "remainder": 26,
         "stage": "1"
       },
       {
@@ -1291,6 +1277,43 @@
         "stacks": 0,
         "remainder": 1,
         "stage": "2b"
+      }
+    ]
+  },
+  {
+    "id": "stage11_post_end_crying_obsidian",
+    "title": "Stage 11 \u2014 Post-End Polish: Crying Obsidian Fill (Bridge, Spire & Tower)",
+    "file": "stage11_post_end_crying_obsidian.schematic",
+    "origin": [
+      96,
+      65,
+      86
+    ],
+    "size": [
+      39,
+      60,
+      94
+    ],
+    "world_min": [
+      96,
+      65,
+      86
+    ],
+    "world_max": [
+      134,
+      124,
+      179
+    ],
+    "blocks": 102,
+    "stage1_voxels": 102,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Crying Obsidian",
+        "count": 102,
+        "stacks": 1,
+        "remainder": 38,
+        "stage": "1"
       }
     ]
   }

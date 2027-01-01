@@ -154,6 +154,17 @@
       "FlipY": 0,
       "FlipZ": 0
     },
+    "stage11_post_end_crying_obsidian": {
+      "X": 96,
+      "Y": 65,
+      "Z": 86,
+      "RotationX": 0,
+      "Rotation": 0,
+      "RotationZ": 0,
+      "FlipX": 0,
+      "FlipY": 0,
+      "FlipZ": 0
+    },
     "south_a_v2_full": {
       "X": 68,
       "Y": 55,
@@ -369,6 +380,17 @@
       "X": 108,
       "Y": 65,
       "Z": 145,
+      "RotationX": 0,
+      "Rotation": 0,
+      "RotationZ": 0,
+      "FlipX": 0,
+      "FlipY": 0,
+      "FlipZ": 0
+    },
+    "stage11_post_end_crying_obsidian": {
+      "X": 96,
+      "Y": 65,
+      "Z": 86,
       "RotationX": 0,
       "Rotation": 0,
       "RotationZ": 0,

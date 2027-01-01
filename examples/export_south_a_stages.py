@@ -139,6 +139,11 @@ def _is_primary_dark(alias: str) -> bool:
 def classify_stage(
     x: int, y: int, z: int, alias: str, bridge_coords: Set[Tuple[int, int, int]]
 ) -> str:
+    # Crying Obsidian is post-End (HEE) in GTNH 2.9.2, so pull it into its own late-game stage
+    # so Stages 7A & 8 can hit Materials = 0 in HV!
+    if alias == "crying_obsidian":
+        return "stage11_post_end_crying_obsidian"
+
     wy = y + WORLD_ORIGIN_Y
     in_bridge = (x, y, z) in bridge_coords
 
@@ -198,6 +203,7 @@ STAGE_ORDER: List[Tuple[str, str]] = [
     ("stage8_arcane_lights_and_glass", "Stage 8 — Arcane Glowstone, Stained Glass, Amethyst, Runes, Lanterns & Beacon"),
     ("stage9_microblocks", "Stage 9 — Stage 2A Forge Microblocks Polish (528 parts, hand-placed)"),
     ("stage10_thaumcraft_functional", "Stage 10 — Stage 2B Real Functional Thaumcraft, AE2 & OpenBlocks (manual placement)"),
+    ("stage11_post_end_crying_obsidian", "Stage 11 — Post-End Polish: Crying Obsidian Fill (Bridge, Spire & Tower)"),
 ]
 
 

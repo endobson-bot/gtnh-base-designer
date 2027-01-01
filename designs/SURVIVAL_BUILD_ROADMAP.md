@@ -8,7 +8,7 @@ A survival construction plan for **Part I: South A Thaumcraft Wizard's Tower** (
 
 ## Stage-Sliced Schematics Quick Reference (Part I)
 
-All 14 files in [`south_a_thaumcraft_citadel/schematics/stages/`](south_a_thaumcraft_citadel/schematics/stages/) form a verified **100% disjoint partition** (`59,945` Stage 1 architectural blocks + `528` Stage 2A microblocks + `155` Stage 2B real functional Thaumcraft/AE2/OpenBlocks blocks) — see [`stages_manifest.json`](south_a_thaumcraft_citadel/schematics/stages/stages_manifest.json) for full per-stage BOMs.
+All 15 files in [`south_a_thaumcraft_citadel/schematics/stages/`](south_a_thaumcraft_citadel/schematics/stages/) form a verified **100% disjoint partition** (`59,945` Stage 1 architectural blocks + `528` Stage 2A microblocks + `155` Stage 2B real functional Thaumcraft/AE2/OpenBlocks blocks) — see [`stages_manifest.json`](south_a_thaumcraft_citadel/schematics/stages/stages_manifest.json) for full per-stage BOMs.
 
 | Done | Stage Schematic | Schematica Origin `(X, Y, Z)` | Box Size `(W × H × L)` | Blocks |
 | :---: | :--- | :--- | :--- | ---: |
@@ -21,11 +21,12 @@ All 14 files in [`south_a_thaumcraft_citadel/schematics/stages/`](south_a_thaumc
 | [ ] | [`stage4_spire_strata_fill.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage4_spire_strata_fill.schematic) | **`(69, 63, 110)`** | `102 × 25 × 92` | 9,534 |
 | [ ] | [`stage5a_bridge_stone_fill.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage5a_bridge_stone_fill.schematic) | **`(116, 64, 72)`** | `9 × 24 × 56` | 717 |
 | [ ] | [`stage5b_tower_stone_fill.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage5b_tower_stone_fill.schematic) | **`(95, 64, 129)`** | `49 × 82 × 47` | 4,389 |
-| [ ] | [`stage7a_bridge_accents.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage7a_bridge_accents.schematic) | **`(116, 65, 76)`** | `9 × 25 × 52` | 181 |
+| [ ] | [`stage7a_bridge_accents.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage7a_bridge_accents.schematic) | **`(116, 65, 76)`** | `9 × 25 × 52` | 169 |
 | [ ] | [`stage7b_spire_tower_trim.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage7b_spire_tower_trim.schematic) | **`(69, 65, 111)`** | `102 × 78 × 91` | 2,078 |
-| [ ] | [`stage8_arcane_lights_and_glass.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage8_arcane_lights_and_glass.schematic) | **`(96, 65, 128)`** | `49 × 84 × 52` | 796 |
+| [ ] | [`stage8_arcane_lights_and_glass.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage8_arcane_lights_and_glass.schematic) | **`(96, 65, 128)`** | `49 × 84 × 52` | 706 |
 | [ ] | [`stage9_microblocks.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage9_microblocks.schematic) | **`(102, 92, 134)`** | `37 × 45 × 37` | 528 parts |
 | [ ] | [`stage10_thaumcraft_functional.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage10_thaumcraft_functional.schematic) | **`(108, 65, 145)`** | `25 × 63 × 21` | 155 blocks |
+| [ ] | [`stage11_post_end_crying_obsidian.schematic`](south_a_thaumcraft_citadel/schematics/stages/stage11_post_end_crying_obsidian.schematic) | **`(96, 65, 86)`** | `39 × 60 × 94` | 102 blocks |
 
 > **Tip:** In **Mod Options → Schematica → Config → Render**, setting **`Highlight Air = false`** also hides the purple overlay on untouched lake ice inside the spire's bounding box while keeping blue/red block highlights active. Stage 10 can be placed anytime after Stage 5B (or saved for last after microblocks).
 
@@ -135,6 +136,10 @@ flowchart TD
   - **Stabilizer Vault (`Y = 121`):** `30× Tallow Candle` + `22× Crystal Clusters` (point-symmetric real Infusion Stabilizers)
   - **Floor 3 (`Y = 124`):** `17× Arcane Pedestal`, `1× Runic Matrix`, `4× Infusion Provider (Thaumic Energistics)`
   - **Vertical Transit:** `2× OpenBlocks Elevator (Purple)` at `(120, 91, 145)` ↔ `(120, 65, 145)`
+
+#### Stage 11 — Post-End Polish: Crying Obsidian Fill (`102` blocks)
+- **Schematic:** `stage11_post_end_crying_obsidian.schematic` at **`(96, 65, 86)`** (`39 × 60 × 94`) — `102× Crying Obsidian` (12 on the bridge piers, 5 in spire fissures, 85 on the tower).
+- [ ] Once you've reached the End (HEE `Laboratory Obsidian` + `Spectral Tear`), fill in all 102 Crying Obsidian gaps (plus the `24` Crying Obsidian microblock cover strips from Stage 9).
 
 ---
 
