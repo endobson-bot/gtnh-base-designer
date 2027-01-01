@@ -1,9 +1,9 @@
 [
   {
     "item": "Deepslate",
-    "count": 11215,
+    "count": 11208,
     "stacks": 175,
-    "remainder": 15,
+    "remainder": 8,
     "stage": "1"
   },
   {
@@ -15,23 +15,23 @@
   },
   {
     "item": "Tuff",
-    "count": 7957,
+    "count": 7944,
     "stacks": 124,
-    "remainder": 21,
+    "remainder": 8,
     "stage": "1"
   },
   {
     "item": "Cobbled Deepslate",
-    "count": 6084,
-    "stacks": 95,
-    "remainder": 4,
+    "count": 6077,
+    "stacks": 94,
+    "remainder": 61,
     "stage": "1"
   },
   {
     "item": "Gravel",
-    "count": 4874,
+    "count": 4870,
     "stacks": 76,
-    "remainder": 10,
+    "remainder": 6,
     "stage": "1"
   },
   {
@@ -43,58 +43,58 @@
   },
   {
     "item": "Voidstone Bricks",
-    "count": 2477,
+    "count": 2470,
     "stacks": 38,
-    "remainder": 45,
+    "remainder": 38,
     "stage": "1"
   },
   {
     "item": "Deepslate Tiles",
-    "count": 2314,
+    "count": 2337,
     "stacks": 36,
-    "remainder": 10,
+    "remainder": 33,
     "stage": "1"
   },
   {
     "item": "Cobblestone",
-    "count": 2074,
+    "count": 2068,
     "stacks": 32,
-    "remainder": 26,
+    "remainder": 20,
     "stage": "1"
   },
   {
     "item": "Deepslate Bricks",
-    "count": 1378,
-    "stacks": 21,
-    "remainder": 34,
-    "stage": "1"
-  },
-  {
-    "item": "Obsidian",
-    "count": 1006,
-    "stacks": 15,
-    "remainder": 46,
+    "count": 1427,
+    "stacks": 22,
+    "remainder": 19,
     "stage": "1"
   },
   {
     "item": "Voidstone",
-    "count": 947,
-    "stacks": 14,
-    "remainder": 51,
+    "count": 1025,
+    "stacks": 16,
+    "remainder": 1,
+    "stage": "1"
+  },
+  {
+    "item": "Obsidian",
+    "count": 1022,
+    "stacks": 15,
+    "remainder": 62,
     "stage": "1"
   },
   {
     "item": "Polished Blackstone",
-    "count": 931,
-    "stacks": 14,
-    "remainder": 35,
+    "count": 972,
+    "stacks": 15,
+    "remainder": 12,
     "stage": "1"
   },
   {
     "item": "Arcane Stone",
-    "count": 640,
-    "stacks": 10,
-    "remainder": 0,
+    "count": 637,
+    "stacks": 9,
+    "remainder": 61,
     "stage": "1"
   },
   {
@@ -106,9 +106,9 @@
   },
   {
     "item": "Polished Blackstone Bricks",
-    "count": 549,
+    "count": 574,
     "stacks": 8,
-    "remainder": 37,
+    "remainder": 62,
     "stage": "1"
   },
   {
@@ -141,44 +141,44 @@
   },
   {
     "item": "Tuff Bricks",
-    "count": 150,
+    "count": 153,
     "stacks": 2,
-    "remainder": 22,
-    "stage": "1"
-  },
-  {
-    "item": "Block of Amethyst",
-    "count": 145,
-    "stacks": 2,
-    "remainder": 17,
-    "stage": "1"
-  },
-  {
-    "item": "Chiseled Polished Blackstone",
-    "count": 128,
-    "stacks": 2,
-    "remainder": 0,
+    "remainder": 25,
     "stage": "1"
   },
   {
     "item": "Microblock Cover Strip (2px) (Polished Blackstone)",
-    "count": 104,
-    "stacks": 1,
-    "remainder": 40,
+    "count": 140,
+    "stacks": 2,
+    "remainder": 12,
     "stage": "2a"
   },
   {
-    "item": "Crying Obsidian",
-    "count": 101,
-    "stacks": 1,
-    "remainder": 37,
+    "item": "Chiseled Polished Blackstone",
+    "count": 137,
+    "stacks": 2,
+    "remainder": 9,
+    "stage": "1"
+  },
+  {
+    "item": "Block of Amethyst",
+    "count": 135,
+    "stacks": 2,
+    "remainder": 7,
     "stage": "1"
   },
   {
     "item": "Colored Glowstone (Purple)",
-    "count": 84,
+    "count": 105,
     "stacks": 1,
-    "remainder": 20,
+    "remainder": 41,
+    "stage": "1"
+  },
+  {
+    "item": "Crying Obsidian",
+    "count": 102,
+    "stacks": 1,
+    "remainder": 38,
     "stage": "1"
   },
   {
@@ -196,6 +196,13 @@
     "stage": "1"
   },
   {
+    "item": "Soul Lantern (Standing)",
+    "count": 72,
+    "stacks": 1,
+    "remainder": 8,
+    "stage": "1"
+  },
+  {
     "item": "Blackstone Slab",
     "count": 71,
     "stacks": 1,
@@ -203,11 +210,18 @@
     "stage": "1"
   },
   {
-    "item": "Soul Lantern (Standing)",
-    "count": 70,
+    "item": "Colored Glowstone (Cyan)",
+    "count": 68,
     "stacks": 1,
-    "remainder": 6,
+    "remainder": 4,
     "stage": "1"
+  },
+  {
+    "item": "Microblock Cover Strip (2px) (Obsidian)",
+    "count": 64,
+    "stacks": 1,
+    "remainder": 0,
+    "stage": "2a"
   },
   {
     "item": "Microblock Cover Strip (2px) (Deepslate Bricks)",
@@ -218,23 +232,23 @@
   },
   {
     "item": "Arcane Stone Brick",
-    "count": 58,
+    "count": 56,
     "stacks": 0,
-    "remainder": 58,
+    "remainder": 56,
     "stage": "1"
   },
   {
-    "item": "Colored Glowstone (Cyan)",
-    "count": 58,
+    "item": "Colored Glowstone (Blue)",
+    "count": 52,
     "stacks": 0,
-    "remainder": 58,
+    "remainder": 52,
     "stage": "1"
   },
   {
     "item": "Bookshelf",
-    "count": 56,
+    "count": 46,
     "stacks": 0,
-    "remainder": 56,
+    "remainder": 46,
     "stage": "1"
   },
   {
@@ -245,25 +259,11 @@
     "stage": "1"
   },
   {
-    "item": "Colored Glowstone (Blue)",
-    "count": 40,
-    "stacks": 0,
-    "remainder": 40,
-    "stage": "1"
-  },
-  {
     "item": "Deepslate Brick Slab",
-    "count": 38,
+    "count": 36,
     "stacks": 0,
-    "remainder": 38,
+    "remainder": 36,
     "stage": "1"
-  },
-  {
-    "item": "Microblock Post (4px) (4px) (Obsidian)",
-    "count": 32,
-    "stacks": 0,
-    "remainder": 32,
-    "stage": "2a"
   },
   {
     "item": "Colored Glowstone (Magenta)",
@@ -287,6 +287,13 @@
     "stage": "1"
   },
   {
+    "item": "Colored Glowstone (Light Blue)",
+    "count": 24,
+    "stacks": 0,
+    "remainder": 24,
+    "stage": "1"
+  },
+  {
     "item": "Cyan Stained Glass",
     "count": 24,
     "stacks": 0,
@@ -301,17 +308,17 @@
     "stage": "2a"
   },
   {
+    "item": "Microblock Cover Strip (2px) (Crying Obsidian)",
+    "count": 24,
+    "stacks": 0,
+    "remainder": 24,
+    "stage": "2a"
+  },
+  {
     "item": "chisel:voidstoneRunic:11",
     "count": 24,
     "stacks": 0,
     "remainder": 24,
-    "stage": "1"
-  },
-  {
-    "item": "Colored Glowstone (Light Blue)",
-    "count": 23,
-    "stacks": 0,
-    "remainder": 23,
     "stage": "1"
   },
   {
@@ -364,6 +371,13 @@
     "stage": "2a"
   },
   {
+    "item": "Microblock Panel Corner (4px) (Block of Amethyst)",
+    "count": 16,
+    "stacks": 0,
+    "remainder": 16,
+    "stage": "2a"
+  },
+  {
     "item": "Magenta Stained Glass",
     "count": 14,
     "stacks": 0,
@@ -372,13 +386,6 @@
   },
   {
     "item": "Microblock Cover (2px) (Polished Blackstone)",
-    "count": 12,
-    "stacks": 0,
-    "remainder": 12,
-    "stage": "2a"
-  },
-  {
-    "item": "Microblock Panel Corner (4px) (Block of Amethyst)",
     "count": 12,
     "stacks": 0,
     "remainder": 12,
@@ -399,14 +406,14 @@
     "stage": "1"
   },
   {
-    "item": "Iron Bars",
-    "count": 6,
+    "item": "Amber Brick",
+    "count": 4,
     "stacks": 0,
-    "remainder": 6,
+    "remainder": 4,
     "stage": "1"
   },
   {
-    "item": "Amber Brick",
+    "item": "Iron Bars",
     "count": 4,
     "stacks": 0,
     "remainder": 4,
@@ -424,6 +431,13 @@
     "count": 2,
     "stacks": 0,
     "remainder": 2,
+    "stage": "1"
+  },
+  {
+    "item": "Beacon",
+    "count": 1,
+    "stacks": 0,
+    "remainder": 1,
     "stage": "1"
   },
   {

@@ -85,7 +85,7 @@ Y2_BOT = Y1_TOP + 1
 Y2_TOP = Y2_BOT + H2 - 1
 Y_VAULT_BOT = Y2_TOP + 1
 Y_VAULT_TOP = Y_VAULT_BOT + VAULT_H - 1
-Y3_BOT = Y_VAULT_TOP + 1
+Y3_BOT = Y_VAULT_TOP + 2
 Y3_TOP = Y3_BOT + H3 - 1
 Y_CROWN_BASE = Y3_TOP + 1
 Y_RING1 = Y_CROWN_BASE + int(CROWN_H * 0.6)
@@ -362,31 +362,33 @@ def build_2b_multicolor_shell(*, include_stairs: bool = True) -> Build:
         b.set(-(R1 + 1), Y1_BOT, sgn * 4, "lantern")
 
     def add_dark_ceiling_vault(r_in: int, y_ceil: int, *, chandelier_drop: int = 4) -> None:
-        """Add 8 radial dark-stone ceiling ribs + a GTNH-safe Gothic chandelier with standing lanterns."""
+        """Add 8 radial dark-stone ceiling ribs strictly below y_ceil (the floor slab above) + a GTNH-safe Gothic chandelier."""
+        y_rib = y_ceil - 1
         for d in range(2, r_in):
             for cx, cz in ((d, 0), (-d, 0), (0, d), (0, -d)):
-                b.set(cx, y_ceil, cz, _frame_at(cx, y_ceil, cz))
+                b.set(cx, y_rib, cz, _frame_at(cx, y_rib, cz))
                 if d >= r_in - 3:
-                    b.set(cx, y_ceil - 1, cz, _frame_at(cx, y_ceil - 1, cz))
+                    b.set(cx, y_rib - 1, cz, _frame_at(cx, y_rib - 1, cz))
             if d <= int(r_in * 0.72):
                 for sx in (-1, 1):
                     for sz in (-1, 1):
-                        b.set(sx * d, y_ceil, sz * d, _frame_at(sx * d, y_ceil, sz * d))
+                        b.set(sx * d, y_rib, sz * d, _frame_at(sx * d, y_rib, sz * d))
         y_ring = y_ceil - chandelier_drop
-        b.set(0, y_ceil, 0, "chiseled_blackstone")
-        for cy in range(y_ceil - 1, y_ring, -1):
+        b.set(0, y_rib, 0, "chiseled_blackstone")
+        for cy in range(y_rib - 1, y_ring, -1):
             b.set(0, cy, 0, "iron_bars")
         b.set(0, y_ring, 0, "color_glowstone_cyan")
         for dx, dz in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-            b.set(dx, y_ceil, dz, "polished_blackstone")
+            b.set(dx, y_rib, dz, "polished_blackstone")
             # Solid top-slab chandelier arm supporting a standing lantern (100% GTNH-safe, never pops off)
             b.set(dx, y_ring, dz, "deepslate_brick_slab_top")
             b.set(dx, y_ring + 1, dz, "lantern")
 
-    # Floor 1 mob-proof octagonal star-spoke recessed lighting (avoids polka-dot grid)
+    # Floor 1 mob-proof octagonal star-spoke recessed lighting (including perimeter alcove rings -> 0 dark tiles)
     for d, col_card, col_diag in (
         (6, "color_glowstone_purple", "color_glowstone_cyan"),
         (11, "color_glowstone_blue", "color_glowstone_magenta"),
+        (14, "color_glowstone_cyan", "color_glowstone_purple"),
     ):
         for lx, lz in ((d, 0), (-d, 0), (0, d), (0, -d)):
             b.set(lx, Y1_BOT - 1, lz, col_card)
@@ -394,6 +396,13 @@ def build_2b_multicolor_shell(*, include_stairs: bool = True) -> Build:
         for sx in (-1, 1):
             for sz in (-1, 1):
                 b.set(sx * dd, Y1_BOT - 1, sz * dd, col_diag)
+    # Perimeter alcove & roofed outer plinth apron lights so all Floor 1 & apron tiles stay >= light 8
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            b.set(sx * 14, Y1_BOT - 1, sz * 8, "color_glowstone_blue")
+            b.set(sx * 8, Y1_BOT - 1, sz * 14, "color_glowstone_blue")
+            b.set(sx * 15, Y1_BOT - 1, sz * 11, "color_glowstone_purple")
+            b.set(sx * 11, Y1_BOT - 1, sz * 15, "color_glowstone_purple")
 
     # Floor 1 dark-stone ribbed ceiling vault & Gothic chandelier
     add_dark_ceiling_vault(R1 - 2, Y1_TOP, chandelier_drop=4)
@@ -445,6 +454,7 @@ def build_2b_multicolor_shell(*, include_stairs: bool = True) -> Build:
     for d, col_card, col_diag in (
         (4, "color_glowstone_purple", "color_glowstone_cyan"),
         (8, "color_glowstone_light_blue", "color_glowstone_purple"),
+        (11, "color_glowstone_cyan", "color_glowstone_blue"),
     ):
         for lx, lz in ((d, 0), (-d, 0), (0, d), (0, -d)):
             b.set(lx, Y2_BOT - 1, lz, col_card)
@@ -452,10 +462,15 @@ def build_2b_multicolor_shell(*, include_stairs: bool = True) -> Build:
         for sx in (-1, 1):
             for sz in (-1, 1):
                 b.set(sx * dd, Y2_BOT - 1, sz * dd, col_diag)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            b.set(sx * 10, Y2_BOT - 1, sz * 6, "color_glowstone_purple")
+            b.set(sx * 6, Y2_BOT - 1, sz * 10, "color_glowstone_purple")
+            b.set(sx * 7, Y2_BOT - 1, sz * 7, "color_glowstone_cyan")
     add_dark_ceiling_vault(r2_in - 1, Y2_TOP, chandelier_drop=4)
 
     # ------------------------------------------------------------------
-    # 3b. HIDDEN 3-BLOCK THAUMCRAFT STABILIZER VAULT
+    # 3b. HIDDEN 3-BLOCK THAUMCRAFT STABILIZER VAULT (y = 33..35 clear!)
     # ------------------------------------------------------------------
     place_oct_floor(R2, C2, Y_VAULT_BOT - 1)
     place_grad_ring(R2, C2, Y_VAULT_BOT, Y_VAULT_TOP, use_frame=False)
@@ -519,10 +534,13 @@ def build_2b_multicolor_shell(*, include_stairs: bool = True) -> Build:
         else:
             b.set(x, Y_RING2, z, "color_glowstone_cyan" if (abs(x) > abs(z)) else "color_glowstone_purple")
 
-    # Hidden 1-tier Beacon inside the Stabilizer Vault (y=34 iron 3x3 base, y=35 beacon -> world Y=122..123)
-    # Shoots a live two-tone arcane beam straight through the non-opaque Central Pedestal & Runic Matrix!
-    b.fill(-1, Y_VAULT_BOT + 1, -1, 1, Y_VAULT_BOT + 1, 1, "iron_block")
-    b.set(0, Y_VAULT_TOP, 0, "beacon")
+    # Hidden 1-tier Beacon inside the 3-block Stabilizer Vault:
+    #   y = Y_VAULT_BOT (33, world Y=121): 3x3 iron_block pyramid
+    #   y = Y_VAULT_BOT + 1 (34, world Y=122): live minecraft:beacon
+    #   y = Y_VAULT_TOP (35, world Y=123): clear air inside vault
+    #   y = Y3_BOT - 1 (36, world Y=124): purple_stained_glass lens in Floor 3 floor (does NOT overwrite beacon!)
+    b.fill(-1, Y_VAULT_BOT, -1, 1, Y_VAULT_BOT, 1, "iron_block")
+    b.set(0, Y_VAULT_BOT + 1, 0, "beacon")
 
     # Central Infusion Altar floor inlay (3x3 amethyst ring + purple_stained_glass center lens over the hidden beacon)
     b.fill(-1, Y3_BOT - 1, -1, 1, Y3_BOT - 1, 1, "amethyst_block")
@@ -572,7 +590,7 @@ def _add_interior_stairs(b: Build) -> None:
                     b.place_stair(x, y - 1, z, STAIR_MAT, in_dir, upside_down=True)
                     b.clear(x, y + 1, z, x, y + 5, z)
             b.set(x, y, -9, _frame_at(x, y, -9))
-            b.set(x, y + 1, -9, "blackstone_wall")
+            b.set(x, y + 1, -9, "chiseled_blackstone" if i == 0 else "blackstone_wall")
             if i == 0:
                 b.set(x, y + 2, -9, "lantern")
 
@@ -587,8 +605,11 @@ def _add_interior_stairs(b: Build) -> None:
         for py in range(Y1_BOT, y_mid):
             b.set(sx * 11, py, -6, "chiseled_blackstone" if py in (Y1_BOT, y_mid - 1) else _frame_at(sx * 11, py, -6))
         b.set(sx * 10, Y1_BOT, -6, "lantern")
-        b.set(sx * 11, y_mid + 1, -8, "chiseled_blackstone")
-        b.set(sx * 11, y_mid + 2, -8, "soul_lantern")
+        # Tuck mid-landing lantern post on the inner divider at x = sx*10, z = -8 so both landing lanes stay 100% clear
+        b.set(sx * 10, y_mid, -8, _frame_at(sx * 10, y_mid, -8))
+        b.set(sx * 10, y_mid + 1, -8, "chiseled_blackstone")
+        b.set(sx * 10, y_mid + 2, -8, "soul_lantern")
+        b.set(sx * 11, y_mid, -7, "color_glowstone_purple")
 
         # Flight 2 (7 steps): climbs inward along z = -6..-7 from x = sx*10 -> sx*4 onto Floor 2
         for i in range(7):
@@ -599,14 +620,14 @@ def _add_interior_stairs(b: Build) -> None:
                 b.place_stair(x, y - 1, z, STAIR_MAT, out_dir, upside_down=True)
                 b.clear(x, y + 1, z, x, min(Y2_BOT + 4, y + 5), z)
             b.set(x, y, -5, _frame_at(x, y, -5))
-            b.set(x, y + 1, -5, "blackstone_wall")
+            b.set(x, y + 1, -5, "chiseled_blackstone" if i == 6 else "blackstone_wall")
             if i == 6:
                 b.set(x, y + 2, -5, "lantern")
 
         # Guard balustrade on Floor 2 around the stairwell opening
         for dx in range(4, 9):
             x = sx * dx
-            if abs(x) + 5 <= 14:
+            if abs(x) + 5 <= 14 and dx != 4:
                 b.set(x, Y2_BOT, -5, "blackstone_wall")
             if abs(x) + 8 <= 14:
                 b.set(x, Y2_BOT, -8, "blackstone_wall")
@@ -615,7 +636,8 @@ def _add_interior_stairs(b: Build) -> None:
     # B. Floor 2 -> Stabilizer Vault -> Floor 3 Outer Balcony:
     #    Tucked strictly INSIDE Floor 2's inner study (r2_in=11) along the SE inner wall
     #    so Floor 2's entire exterior colonnade stays 100% 8-fold symmetrical, with a clean
-    #    non-colliding doorway into the Stabilizer Vault and emergence onto the F3 South outer balcony!
+    #    non-colliding doorway into the Stabilizer Vault and emergence onto the F3 South outer
+    #    balcony (z=11..12), keeping Floor 3's entire Infusion Arena & South portal 100% solid!
     # ------------------------------------------------------------------
     # Flight 1 (9 steps): climbs South (+Z) inside SE inner bay (x = 8..9, z = -3..5)
     for i in range(9):
@@ -626,9 +648,12 @@ def _add_interior_stairs(b: Build) -> None:
             b.place_stair(x, y - 1, z, STAIR_MAT, "n", upside_down=True)
             b.clear(x, y + 1, z, x, y + 4, z)
         b.set(7, y, z, _frame_at(7, y, z))
-        b.set(7, y + 1, z, "blackstone_wall")
+        b.set(7, y + 1, z, "chiseled_blackstone" if i in (0, 8) else "blackstone_wall")
         if i == 0:
             b.set(7, y + 2, z, "lantern")
+        elif i == 8:
+            # Mid-landing lantern sits on balustrade post at (7, y2_mid+1..2, 5) leaving 2x2 landing 100% clear
+            b.set(7, y + 2, z, "soul_lantern")
 
     # Mid-landing at y = Y2_BOT + 8 (x = 7..8, z = 6..7)
     y2_mid = Y2_BOT + 8
@@ -636,8 +661,6 @@ def _add_interior_stairs(b: Build) -> None:
         for z in (6, 7):
             b.set(x, y2_mid, z, _frame_at(x, y2_mid, z))
             b.clear(x, y2_mid + 1, z, x, y2_mid + 4, z)
-    b.set(7, y2_mid + 1, 7, "chiseled_blackstone")
-    b.set(7, y2_mid + 2, 7, "soul_lantern")
 
     # Flight 2 (6 steps): climbs West (-X) along z = 6..7 from x = 6..1 -> Vault landing!
     for i in range(6):
@@ -646,36 +669,43 @@ def _add_interior_stairs(b: Build) -> None:
         for z in (6, 7):
             b.place_stair(x, y, z, STAIR_MAT, "w")
             b.place_stair(x, y - 1, z, STAIR_MAT, "e", upside_down=True)
+            # Stay strictly below Floor 3 floor slab (Y3_BOT - 1 = 36) -> cap clear at Y_VAULT_TOP (35)!
             b.clear(x, y + 1, z, x, min(Y_VAULT_TOP, y + 4), z)
 
-    # Vault Service Landing at y = Y_VAULT_BOT - 1 (clean 2-wide doorway into Vault at z = 5)
-    for x in (-1, 0):
-        for z in (6, 7, 8):
+    # Vault Service Landing & South Passage at y = Y_VAULT_BOT - 1 (32), strictly under Floor 3's solid floor (y=36)
+    for x in (-2, -1, 0):
+        for z in (6, 7, 8, 9, 10):
+            if x == -2 and z < 10:
+                continue
             b.set(x, Y_VAULT_BOT - 1, z, _frame_at(x, Y_VAULT_BOT - 1, z))
             b.clear(x, Y_VAULT_BOT, z, x, Y_VAULT_TOP, z)
-    b.clear(-1, Y_VAULT_BOT, 5, 0, Y_VAULT_BOT + 1, 5)
+    # Clean 2-wide doorway north into the Stabilizer Vault at z = 5 (y = 33..35 clear!)
+    b.clear(-1, Y_VAULT_BOT, 5, 0, Y_VAULT_TOP, 5)
     b.set(-2, Y_VAULT_BOT, 6, "soul_lantern")
 
-    # Flight 3 (3 steps): climbs East (+X) through solid Vault rim wall onto Floor 3 South outer balcony
-    for x in (-1, 0):
-        for z in (9, 10, 11):
+    # Flight 3 (3 steps): climbs East (+X) strictly inside Floor 3's South outer balcony (z = 11..12)
+    # so z = 10 stays a 100% solid walkway outside Floor 3's South portal (z = 9) and exit at x = 3 avoids (4, y, 10) microblocks!
+    for x in (-2, -1):
+        for z in (11, 12):
             b.set(x, Y_VAULT_BOT - 1, z, _frame_at(x, Y_VAULT_BOT - 1, z))
             b.clear(x, Y_VAULT_BOT, z, x, Y3_BOT + 3, z)
     for i in range(3):
         y = Y_VAULT_BOT + i
-        x = 1 + i
-        for z in (10, 11):
+        x = i  # x = 0, 1, 2 -> y = 33, 34, 35 -> steps cleanly onto flat Floor 3 balcony at x = 3, y = 36!
+        for z in (11, 12):
             b.place_stair(x, y, z, STAIR_MAT, "e")
             b.set(x, y - 1, z, _frame_at(x, y - 1, z))
             b.clear(x, y + 1, z, x, Y3_BOT + 4, z)
 
-    # Floor 3 South outer balcony stairwell guard railing (completely outside Floor 3's r3=9 walls!)
-    for x in range(-2, 4):
-        b.set(x, Y3_BOT, 12, "blackstone_wall")
-    b.set(-2, Y3_BOT, 12, "chiseled_blackstone")
-    b.set(-2, Y3_BOT + 1, 12, "soul_lantern")
-    b.set(3, Y3_BOT, 12, "chiseled_blackstone")
-    b.set(3, Y3_BOT + 1, 12, "lantern")
+    # Floor 3 South outer balcony stairwell guard railing (completely outside Floor 3's r3=9 walls & z=10 walkway!)
+    for x in range(-3, 3):
+        b.set(x, Y3_BOT, 10, "blackstone_wall")
+        b.set(x, Y3_BOT, 13, "blackstone_wall")
+    for z in (11, 12):
+        b.set(-3, Y3_BOT, z, "blackstone_wall")
+    for gx, gz, lt in ((-3, 10, "soul_lantern"), (2, 10, "lantern"), (-3, 13, "soul_lantern"), (2, 13, "lantern")):
+        b.set(gx, Y3_BOT, gz, "chiseled_blackstone")
+        b.set(gx, Y3_BOT + 1, gz, lt)
 
 
 def add_interior_details(b: Build) -> Build:
@@ -731,6 +761,12 @@ def add_interior_details(b: Build) -> Build:
             ax = 6 + k
             az = 12 - ax
             x, z = sx * ax, sz * az
+            # Never place floating bookshelves over the F1->F2 stairwell opening (z in -5..-8, |x| in 4..10)
+            below = b.get(x, Y2_BOT - 1, z)
+            if below is None or "stair" in below.alias:
+                continue
+            if z in (-5, -6, -7, -8) and 4 <= abs(x) <= 10:
+                continue
             if b.get(x, Y2_BOT, z) is None:
                 b.fill(x, Y2_BOT, z, x, Y2_BOT + 4, z, "bookshelf")
                 b.set(x, Y2_BOT + 5, z, "deepslate_brick_slab_top")
@@ -742,14 +778,21 @@ def add_interior_details(b: Build) -> Build:
     b.place_stair(-4, Y2_BOT, 0, "spruce", "w")
 
     # ------------------------------------------------------------------
-    # 3. HIDDEN STABILIZER VAULT — Symmetrical Stabilizer Grid Markers
+    # 3. HIDDEN STABILIZER VAULT — Point-Symmetric Stabilizer Grid Markers
     # ------------------------------------------------------------------
+    # Strictly point-symmetric around (0, 0) for Thaumcraft 4 Infusion Altar stability,
+    # while leaving the South vault doorway (z>=4, x in -2..0) and Flight 2 clearance unobstructed.
     for x in range(-6, 7):
         for z in range(-6, 7):
             if abs(x) <= 1 and abs(z) <= 1:
                 continue
-            if abs(x) + abs(z) <= 9 and (x + z) % 2 == 0 and not (x in (-1, 0) and z >= 5):
-                b.set(x, Y_VAULT_BOT, z, "amethyst_block")
+            if abs(x) + abs(z) > 9 or (x + z) % 2 != 0:
+                continue
+            if (x in (-2, -1, 0) and z >= 4) or (x in (0, 1, 2) and z <= -4):
+                continue
+            if (x in (1, 2) and z in (6, 7)) or (x in (-1, -2) and z in (-6, -7)):
+                continue
+            b.set(x, Y_VAULT_BOT, z, "amethyst_block")
 
     # ------------------------------------------------------------------
     # 4. FLOOR 3 — Grand 16-Pedestal Octagonal Infusion Altar Arena
@@ -833,19 +876,25 @@ def add_microblock_details(b: Build) -> Build:
         safe_strip(R1 + 1, y_lintel, t, "bottom_w", "deepslate_tiles", thickness=1)
         safe_strip(-(R1 + 1), y_lintel, t, "bottom_e", "deepslate_tiles", thickness=1)
 
-    # 2. Floor 1 Diagonal Lancet Window Tracery (slender 2px obsidian mullion posts + amethyst sills)
+    # 2. Floor 1 Diagonal Lancet Window Tracery (orthogonally attached obsidian mullions + amethyst sill bosses)
     limit1 = 2 * R1 - C1
     ax1 = limit1 // 2
     az1 = limit1 - ax1
     for sx in (-1, 1):
         for sz in (-1, 1):
-            mx = sx * (ax1 + 1)
-            mz = sz * (az1 + 1)
+            # Place twin slender obsidian edge strips hugging the stained-glass veil (sx*ax1, y, sz*az1)
+            # and orthogonally adjacent halo blocks — 0 floating/unattached microblocks!
+            mx1, mz1 = sx * (ax1 + 1), sz * az1
+            mx2, mz2 = sx * ax1, sz * (az1 + 1)
+            e1 = ("n" if sz > 0 else "s") + ("w" if sx > 0 else "e")
+            e2 = ("n" if sz > 0 else "s") + ("w" if sx > 0 else "e")
             for y in range(Y1_BOT + 3, Y1_TOP - 2):
-                # Slender 4px obsidian gothic mullion post centered in front of the stained glass veil (FMP posts require even thickness 2/4/6)
-                safe_post(mx, y, mz, "y", "obsidian", thickness=2)
-            # Subtle amethyst corner bosses at sill & arch head
-            safe_corner(mx, Y1_BOT + 2, mz, "top_nw" if (sx > 0 and sz > 0) else ("top_ne" if (sx < 0 and sz > 0) else ("top_sw" if sx > 0 else "top_se")), "amethyst_block", thickness=2)
+                safe_strip(mx1, y, mz1, e1, "obsidian", thickness=1)
+                safe_strip(mx2, y, mz2, e2, "obsidian", thickness=1)
+            # Subtle amethyst corner bosses at sill (attached to veil & halo)
+            c_name = "top_" + ("n" if sz > 0 else "s") + ("w" if sx > 0 else "e")
+            safe_corner(mx1, Y1_BOT + 2, mz1, c_name, "amethyst_block", thickness=2)
+            safe_corner(mx2, Y1_BOT + 2, mz2, c_name, "amethyst_block", thickness=2)
 
     # 3. Continuous Exterior Balcony Cornice Moldings (under F2 balcony & F3 balcony)
     for r_ring, y_cornice, mat in (
@@ -884,18 +933,18 @@ def add_microblock_details(b: Build) -> Build:
         safe_strip(t, Y1_BOT + 1, -r1_in, "bottom_n", "polished_blackstone", thickness=1)
         safe_strip(r1_in, Y1_BOT + 1, t, "bottom_e", "polished_blackstone", thickness=1)
         safe_strip(-r1_in, Y1_BOT + 1, t, "bottom_w", "polished_blackstone", thickness=1)
-        # Upper ceiling crown molding (2px crying_obsidian strip)
-        safe_strip(t, Y1_TOP, r1_in, "top_s", "crying_obsidian", thickness=1)
-        safe_strip(t, Y1_TOP, -r1_in, "top_n", "crying_obsidian", thickness=1)
-        safe_strip(r1_in, Y1_TOP, t, "top_e", "crying_obsidian", thickness=1)
-        safe_strip(-r1_in, Y1_TOP, t, "top_w", "crying_obsidian", thickness=1)
+        # Upper ceiling crown molding (2px crying_obsidian strip strictly below Y1_TOP floor slab!)
+        safe_strip(t, Y1_TOP - 1, r1_in, "top_s", "crying_obsidian", thickness=1)
+        safe_strip(t, Y1_TOP - 1, -r1_in, "top_n", "crying_obsidian", thickness=1)
+        safe_strip(r1_in, Y1_TOP - 1, t, "top_e", "crying_obsidian", thickness=1)
+        safe_strip(-r1_in, Y1_TOP - 1, t, "top_w", "crying_obsidian", thickness=1)
 
-    # Floor 2 inner study ceiling crown molding (radius r2_in - 1 = 10)
+    # Floor 2 inner study ceiling crown molding (radius r2_in - 1 = 10, strictly below Y2_TOP floor slab!)
     for t in range(-4, 5):
-        safe_strip(t, Y2_TOP, r2_in - 1, "top_s", "polished_blackstone", thickness=1)
-        safe_strip(t, Y2_TOP, -(r2_in - 1), "top_n", "polished_blackstone", thickness=1)
-        safe_strip(r2_in - 1, Y2_TOP, t, "top_e", "polished_blackstone", thickness=1)
-        safe_strip(-(r2_in - 1), Y2_TOP, t, "top_w", "polished_blackstone", thickness=1)
+        safe_strip(t, Y2_TOP - 1, r2_in - 1, "top_s", "polished_blackstone", thickness=1)
+        safe_strip(t, Y2_TOP - 1, -(r2_in - 1), "top_n", "polished_blackstone", thickness=1)
+        safe_strip(r2_in - 1, Y2_TOP - 1, t, "top_e", "polished_blackstone", thickness=1)
+        safe_strip(-(r2_in - 1), Y2_TOP - 1, t, "top_w", "polished_blackstone", thickness=1)
 
     # 6. Floor 3 Open-Air Infusion Arena — Gothic Pillar Fluting, Crown Cornice & 2px Ritual Dais Step
     # 2px octagonal ritual dais step around the central 3x3 Infusion Altar (walkable without jumping!)
