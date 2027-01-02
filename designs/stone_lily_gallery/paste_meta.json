@@ -1,0 +1,17 @@
+{
+  "name": "NW Stone Lily Geological Gallery & Manicured Botanical Garden",
+  "gallery_origin": [
+    -48,
+    57,
+    -64
+  ],
+  "garden_origin": [
+    -60,
+    64,
+    -74
+  ],
+  "gallery_blocks": 16061,
+  "garden_blocks": 11684,
+  "total_blocks": 27745,
+  "stages": 11
+}

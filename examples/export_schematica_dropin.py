@@ -51,6 +51,14 @@ def main() -> None:
     args = ap.parse_args()
 
     out_dir: Path = args.out_dir
+    # Preserve standalone hand-authored subfolders (like silverwood_grid) before rebuilding managed folders
+    preserved_silverwood_tmp = None
+    silverwood_dir = out_dir / "silverwood_grid"
+    if silverwood_dir.exists():
+        import tempfile
+        preserved_silverwood_tmp = Path(tempfile.mkdtemp(prefix="silverwood_preserve_"))
+        shutil.copytree(silverwood_dir, preserved_silverwood_tmp / "silverwood_grid")
+
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -68,7 +76,7 @@ def main() -> None:
             raise ValueError(f"Duplicate schematic stem '{stem}' across drop-in subfolders!")
         entries[stem] = _coord_entry(*origin)
 
-    # 1. South A Thaumcraft Citadel — 14 stage-sliced schematics
+    # 1. South A Thaumcraft Citadel — stage-sliced schematics
     south_a_root = REPO_ROOT / "designs" / "south_a_thaumcraft_citadel"
     stages_dir = south_a_root / "schematics" / "stages"
     stages_manifest = json.loads((stages_dir / "stages_manifest.json").read_text(encoding="utf-8"))
@@ -94,6 +102,36 @@ def main() -> None:
     bee_bay_origin = tuple(bee_meta["next_west_bay_origin_world"])
     add_schematic(bee_root / "schematics" / "west_bee_trainshed.schematic", "west_bee_trainshed", bee_origin)
     add_schematic(bee_root / "schematics" / "west_bee_trainshed_16b_bay.schematic", "west_bee_trainshed", bee_bay_origin)
+
+    # 4. NW Stone Lily Geological Gallery & Manicured Botanical Garden — 11 stage-sliced + 2 full schematics
+    slg_root = REPO_ROOT / "designs" / "stone_lily_gallery"
+    slg_stages_dir = slg_root / "schematics" / "stages"
+    slg_manifest_path = slg_stages_dir / "stages_manifest.json"
+    if slg_manifest_path.exists():
+        slg_manifest = json.loads(slg_manifest_path.read_text(encoding="utf-8"))
+        for st in slg_manifest:
+            ox, oy, oz = st["origin"]
+            add_schematic(slg_stages_dir / st["file"], "stone_lily_stages", (ox, oy, oz))
+    slg_meta_path = slg_root / "paste_meta.json"
+    if slg_meta_path.exists():
+        slg_meta = json.loads(slg_meta_path.read_text(encoding="utf-8"))
+        add_schematic(
+            slg_root / "schematics" / "stone_lily_gallery.schematic",
+            "stone_lily_full",
+            tuple(slg_meta["gallery_origin"]),
+        )
+        add_schematic(
+            slg_root / "schematics" / "stone_lily_garden_stage2.schematic",
+            "stone_lily_full",
+            tuple(slg_meta["garden_origin"]),
+        )
+
+    # 5. Restore preserved silverwood_grid schematics & register their coordinates
+    if preserved_silverwood_tmp is not None:
+        shutil.copytree(preserved_silverwood_tmp / "silverwood_grid", out_dir / "silverwood_grid")
+        shutil.rmtree(preserved_silverwood_tmp)
+        entries["silverwood_13x13_core"] = _coord_entry(-24, 180, 8)
+        entries["silverwood_13x13_full"] = _coord_entry(-24, 180, -31)
 
     # Write root Coordinates.json for all target world/server keys
     coords_json: Dict[str, Dict[str, Dict[str, int]]] = {

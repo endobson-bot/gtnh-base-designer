@@ -1,0 +1,1207 @@
+[
+  {
+    "id": "slg_stage1_basement_shell",
+    "title": "Stage 1 \u2014 Basement Shell & South Stairwell (Y 57..66)",
+    "file": "slg_stage1_basement_shell.schematic",
+    "origin": [
+      -48,
+      57,
+      -64
+    ],
+    "size": [
+      32,
+      10,
+      48
+    ],
+    "world_min": [
+      -48,
+      57,
+      -64
+    ],
+    "world_max": [
+      -17,
+      66,
+      -17
+    ],
+    "blocks": 6026,
+    "stage1_voxels": 6026,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Deepslate Bricks",
+        "count": 3170,
+        "stacks": 49,
+        "remainder": 34,
+        "stage": "1"
+      },
+      {
+        "item": "Deepslate Tiles",
+        "count": 2280,
+        "stacks": 35,
+        "remainder": 40,
+        "stage": "1"
+      },
+      {
+        "item": "Stone Bricks",
+        "count": 305,
+        "stacks": 4,
+        "remainder": 49,
+        "stage": "1"
+      },
+      {
+        "item": "Smooth Stone (Double Slab)",
+        "count": 199,
+        "stacks": 3,
+        "remainder": 7,
+        "stage": "1"
+      },
+      {
+        "item": "Smooth Quartz",
+        "count": 32,
+        "stacks": 0,
+        "remainder": 32,
+        "stage": "1"
+      },
+      {
+        "item": "Chiseled Deepslate",
+        "count": 24,
+        "stacks": 0,
+        "remainder": 24,
+        "stage": "1"
+      },
+      {
+        "item": "Stone Brick Stairs",
+        "count": 16,
+        "stacks": 0,
+        "remainder": 16,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "slg_stage2_gallery_frame",
+    "title": "Stage 2 \u2014 Two-Story Gallery Structural Frame & Mezzanine (Y 67..79)",
+    "file": "slg_stage2_gallery_frame.schematic",
+    "origin": [
+      -48,
+      67,
+      -64
+    ],
+    "size": [
+      32,
+      13,
+      48
+    ],
+    "world_min": [
+      -48,
+      67,
+      -64
+    ],
+    "world_max": [
+      -17,
+      79,
+      -17
+    ],
+    "blocks": 5117,
+    "stage1_voxels": 5117,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Deepslate Bricks",
+        "count": 2140,
+        "stacks": 33,
+        "remainder": 28,
+        "stage": "1"
+      },
+      {
+        "item": "Deepslate Tiles",
+        "count": 969,
+        "stacks": 15,
+        "remainder": 9,
+        "stage": "1"
+      },
+      {
+        "item": "Stone Bricks",
+        "count": 858,
+        "stacks": 13,
+        "remainder": 26,
+        "stage": "1"
+      },
+      {
+        "item": "Smooth Stone (Double Slab)",
+        "count": 585,
+        "stacks": 9,
+        "remainder": 9,
+        "stage": "1"
+      },
+      {
+        "item": "Cobbled Deepslate",
+        "count": 217,
+        "stacks": 3,
+        "remainder": 25,
+        "stage": "1"
+      },
+      {
+        "item": "Chiseled Deepslate",
+        "count": 113,
+        "stacks": 1,
+        "remainder": 49,
+        "stage": "1"
+      },
+      {
+        "item": "Mossy Stone Bricks",
+        "count": 101,
+        "stacks": 1,
+        "remainder": 37,
+        "stage": "1"
+      },
+      {
+        "item": "Mossy Cobblestone",
+        "count": 46,
+        "stacks": 0,
+        "remainder": 46,
+        "stage": "1"
+      },
+      {
+        "item": "Tuff Bricks",
+        "count": 32,
+        "stacks": 0,
+        "remainder": 32,
+        "stage": "1"
+      },
+      {
+        "item": "Stone Brick Stairs",
+        "count": 24,
+        "stacks": 0,
+        "remainder": 24,
+        "stage": "1"
+      },
+      {
+        "item": "Deepslate Brick Stairs",
+        "count": 22,
+        "stacks": 0,
+        "remainder": 22,
+        "stage": "1"
+      },
+      {
+        "item": "Cracked Stone Bricks",
+        "count": 10,
+        "stacks": 0,
+        "remainder": 10,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "slg_stage3_roof_and_skylight",
+    "title": "Stage 3 \u2014 Pitched Side Roofs & Vaulted Managlass Skylight (Y 80..86)",
+    "file": "slg_stage3_roof_and_skylight.schematic",
+    "origin": [
+      -48,
+      80,
+      -64
+    ],
+    "size": [
+      32,
+      7,
+      48
+    ],
+    "world_min": [
+      -48,
+      80,
+      -64
+    ],
+    "world_max": [
+      -17,
+      86,
+      -17
+    ],
+    "blocks": 2236,
+    "stage1_voxels": 2236,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Deepslate Tiles",
+        "count": 902,
+        "stacks": 14,
+        "remainder": 6,
+        "stage": "1"
+      },
+      {
+        "item": "Chisel Steel-Framed Glass",
+        "count": 328,
+        "stacks": 5,
+        "remainder": 8,
+        "stage": "1"
+      },
+      {
+        "item": "Managlass",
+        "count": 328,
+        "stacks": 5,
+        "remainder": 8,
+        "stage": "1"
+      },
+      {
+        "item": "Deepslate Bricks",
+        "count": 242,
+        "stacks": 3,
+        "remainder": 50,
+        "stage": "1"
+      },
+      {
+        "item": "Deepslate Brick Stairs",
+        "count": 192,
+        "stacks": 3,
+        "remainder": 0,
+        "stage": "1"
+      },
+      {
+        "item": "Stone Bricks",
+        "count": 84,
+        "stacks": 1,
+        "remainder": 20,
+        "stage": "1"
+      },
+      {
+        "item": "Stone Brick Slab",
+        "count": 82,
+        "stacks": 1,
+        "remainder": 18,
+        "stage": "1"
+      },
+      {
+        "item": "Chisel Ornate Steel Glass",
+        "count": 64,
+        "stacks": 1,
+        "remainder": 0,
+        "stage": "1"
+      },
+      {
+        "item": "Chiseled Deepslate",
+        "count": 14,
+        "stacks": 0,
+        "remainder": 14,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "slg_stage4_ground_bays",
+    "title": "Stage 4 \u2014 Ground-Floor Geological Showcase Bays (8 Stone Themes)",
+    "file": "slg_stage4_ground_bays.schematic",
+    "origin": [
+      -45,
+      67,
+      -60
+    ],
+    "size": [
+      26,
+      6,
+      41
+    ],
+    "world_min": [
+      -45,
+      67,
+      -60
+    ],
+    "world_max": [
+      -20,
+      72,
+      -20
+    ],
+    "blocks": 660,
+    "stage1_voxels": 660,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Tuff",
+        "count": 62,
+        "stacks": 0,
+        "remainder": 62,
+        "stage": "1"
+      },
+      {
+        "item": "Andesite",
+        "count": 57,
+        "stacks": 0,
+        "remainder": 57,
+        "stage": "1"
+      },
+      {
+        "item": "Basalt",
+        "count": 57,
+        "stacks": 0,
+        "remainder": 57,
+        "stage": "1"
+      },
+      {
+        "item": "Chisel Marble",
+        "count": 57,
+        "stacks": 0,
+        "remainder": 57,
+        "stage": "1"
+      },
+      {
+        "item": "Deepslate",
+        "count": 57,
+        "stacks": 0,
+        "remainder": 57,
+        "stage": "1"
+      },
+      {
+        "item": "Diorite",
+        "count": 57,
+        "stacks": 0,
+        "remainder": 57,
+        "stage": "1"
+      },
+      {
+        "item": "Granite",
+        "count": 57,
+        "stacks": 0,
+        "remainder": 57,
+        "stage": "1"
+      },
+      {
+        "item": "Stone",
+        "count": 57,
+        "stacks": 0,
+        "remainder": 57,
+        "stage": "1"
+      },
+      {
+        "item": "Polished Andesite",
+        "count": 38,
+        "stacks": 0,
+        "remainder": 38,
+        "stage": "1"
+      },
+      {
+        "item": "Polished Diorite",
+        "count": 38,
+        "stacks": 0,
+        "remainder": 38,
+        "stage": "1"
+      },
+      {
+        "item": "Polished Granite",
+        "count": 38,
+        "stacks": 0,
+        "remainder": 38,
+        "stage": "1"
+      },
+      {
+        "item": "Basalt Bricks",
+        "count": 24,
+        "stacks": 0,
+        "remainder": 24,
+        "stage": "1"
+      },
+      {
+        "item": "Chisel Marble Bricks",
+        "count": 24,
+        "stacks": 0,
+        "remainder": 24,
+        "stage": "1"
+      },
+      {
+        "item": "Chiseled Stone Bricks",
+        "count": 17,
+        "stacks": 0,
+        "remainder": 17,
+        "stage": "1"
+      },
+      {
+        "item": "Bricks",
+        "count": 5,
+        "stacks": 0,
+        "remainder": 5,
+        "stage": "1"
+      },
+      {
+        "item": "Calcite",
+        "count": 5,
+        "stacks": 0,
+        "remainder": 5,
+        "stage": "1"
+      },
+      {
+        "item": "Chisel Marble Pillar",
+        "count": 5,
+        "stacks": 0,
+        "remainder": 5,
+        "stage": "1"
+      },
+      {
+        "item": "Polished Blackstone",
+        "count": 5,
+        "stacks": 0,
+        "remainder": 5,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "slg_stage5_mezz_bays",
+    "title": "Stage 5 \u2014 Mezzanine Geological Showcase Bays & Bulk Wall Frame",
+    "file": "slg_stage5_mezz_bays.schematic",
+    "origin": [
+      -45,
+      73,
+      -55
+    ],
+    "size": [
+      26,
+      6,
+      31
+    ],
+    "world_min": [
+      -45,
+      73,
+      -55
+    ],
+    "world_max": [
+      -20,
+      78,
+      -25
+    ],
+    "blocks": 650,
+    "stage1_voxels": 650,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Black Granite",
+        "count": 53,
+        "stacks": 0,
+        "remainder": 53,
+        "stage": "1"
+      },
+      {
+        "item": "Clay Block",
+        "count": 53,
+        "stacks": 0,
+        "remainder": 53,
+        "stage": "1"
+      },
+      {
+        "item": "End Stone",
+        "count": 53,
+        "stacks": 0,
+        "remainder": 53,
+        "stage": "1"
+      },
+      {
+        "item": "Netherrack",
+        "count": 53,
+        "stacks": 0,
+        "remainder": 53,
+        "stage": "1"
+      },
+      {
+        "item": "Red Granite",
+        "count": 53,
+        "stacks": 0,
+        "remainder": 53,
+        "stage": "1"
+      },
+      {
+        "item": "Sandstone",
+        "count": 53,
+        "stacks": 0,
+        "remainder": 53,
+        "stage": "1"
+      },
+      {
+        "item": "Soul Sand",
+        "count": 53,
+        "stacks": 0,
+        "remainder": 53,
+        "stage": "1"
+      },
+      {
+        "item": "Smooth Sandstone",
+        "count": 43,
+        "stacks": 0,
+        "remainder": 43,
+        "stage": "1"
+      },
+      {
+        "item": "Black Granite Bricks",
+        "count": 38,
+        "stacks": 0,
+        "remainder": 38,
+        "stage": "1"
+      },
+      {
+        "item": "Hardened Clay",
+        "count": 38,
+        "stacks": 0,
+        "remainder": 38,
+        "stage": "1"
+      },
+      {
+        "item": "Red Granite Bricks",
+        "count": 38,
+        "stacks": 0,
+        "remainder": 38,
+        "stage": "1"
+      },
+      {
+        "item": "Nether Brick",
+        "count": 29,
+        "stacks": 0,
+        "remainder": 29,
+        "stage": "1"
+      },
+      {
+        "item": "End Stone Bricks",
+        "count": 24,
+        "stacks": 0,
+        "remainder": 24,
+        "stage": "1"
+      },
+      {
+        "item": "Polished Blackstone Bricks",
+        "count": 24,
+        "stacks": 0,
+        "remainder": 24,
+        "stage": "1"
+      },
+      {
+        "item": "Smooth Quartz",
+        "count": 20,
+        "stacks": 0,
+        "remainder": 20,
+        "stage": "1"
+      },
+      {
+        "item": "Blackstone",
+        "count": 5,
+        "stacks": 0,
+        "remainder": 5,
+        "stage": "1"
+      },
+      {
+        "item": "Bricks",
+        "count": 5,
+        "stacks": 0,
+        "remainder": 5,
+        "stage": "1"
+      },
+      {
+        "item": "Chisel Nether Brass",
+        "count": 5,
+        "stacks": 0,
+        "remainder": 5,
+        "stage": "1"
+      },
+      {
+        "item": "Chiseled Polished Blackstone",
+        "count": 5,
+        "stacks": 0,
+        "remainder": 5,
+        "stage": "1"
+      },
+      {
+        "item": "Chiseled Sandstone",
+        "count": 5,
+        "stacks": 0,
+        "remainder": 5,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "slg_stage6_glazing_trim_lighting",
+    "title": "Stage 6 \u2014 Managlass Windows, Iron Railings & Permanent Lighting",
+    "file": "slg_stage6_glazing_trim_lighting.schematic",
+    "origin": [
+      -48,
+      58,
+      -64
+    ],
+    "size": [
+      32,
+      27,
+      48
+    ],
+    "world_min": [
+      -48,
+      58,
+      -64
+    ],
+    "world_max": [
+      -17,
+      84,
+      -17
+    ],
+    "blocks": 467,
+    "stage1_voxels": 467,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Managlass Pane",
+        "count": 184,
+        "stacks": 2,
+        "remainder": 56,
+        "stage": "1"
+      },
+      {
+        "item": "Iron Bars",
+        "count": 115,
+        "stacks": 1,
+        "remainder": 51,
+        "stage": "1"
+      },
+      {
+        "item": "Glowstone",
+        "count": 104,
+        "stacks": 1,
+        "remainder": 40,
+        "stage": "1"
+      },
+      {
+        "item": "Lantern (Hanging)",
+        "count": 59,
+        "stacks": 0,
+        "remainder": 59,
+        "stage": "1"
+      },
+      {
+        "item": "Redstone Lamp (Lit)",
+        "count": 4,
+        "stacks": 0,
+        "remainder": 4,
+        "stage": "1"
+      },
+      {
+        "item": "Soul Lantern (Hanging)",
+        "count": 1,
+        "stacks": 0,
+        "remainder": 1,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "slg_stage7_farms_storage_basement",
+    "title": "Stage 7 \u2014 Functional Move-In: 15 MV Industrial Farms, Drawers & Basement",
+    "file": "slg_stage7_farms_storage_basement.schematic",
+    "origin": [
+      -46,
+      60,
+      -58
+    ],
+    "size": [
+      28,
+      18,
+      35
+    ],
+    "world_min": [
+      -46,
+      60,
+      -58
+    ],
+    "world_max": [
+      -19,
+      77,
+      -24
+    ],
+    "blocks": 905,
+    "stage1_voxels": 905,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Agricultural Casing (IF)",
+        "count": 390,
+        "stacks": 6,
+        "remainder": 6,
+        "stage": "1"
+      },
+      {
+        "item": "GT Item/Fluid Conduit Line",
+        "count": 244,
+        "stacks": 3,
+        "remainder": 52,
+        "stage": "1"
+      },
+      {
+        "item": "MV Hatch / Bus (IF)",
+        "count": 75,
+        "stacks": 1,
+        "remainder": 11,
+        "stage": "1"
+      },
+      {
+        "item": "MV Borosilicate Glass (IF)",
+        "count": 60,
+        "stacks": 0,
+        "remainder": 60,
+        "stage": "1"
+      },
+      {
+        "item": "MV Seed Bed (IF)",
+        "count": 45,
+        "stacks": 0,
+        "remainder": 45,
+        "stage": "1"
+      },
+      {
+        "item": "Storage Drawer (1x1, Locked)",
+        "count": 30,
+        "stacks": 0,
+        "remainder": 30,
+        "stage": "1"
+      },
+      {
+        "item": "GT Electrolyzer / Macerator",
+        "count": 16,
+        "stacks": 0,
+        "remainder": 16,
+        "stage": "1"
+      },
+      {
+        "item": "Industrial Farm Controller",
+        "count": 16,
+        "stacks": 0,
+        "remainder": 16,
+        "stage": "1"
+      },
+      {
+        "item": "Oak Fence",
+        "count": 15,
+        "stacks": 0,
+        "remainder": 15,
+        "stage": "1"
+      },
+      {
+        "item": "GT Centrifuge (MV/HV)",
+        "count": 12,
+        "stacks": 0,
+        "remainder": 12,
+        "stage": "1"
+      },
+      {
+        "item": "Drawer Controller",
+        "count": 2,
+        "stacks": 0,
+        "remainder": 2,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "slg_stage8_garden_terrace",
+    "title": "Stage 8 \u2014 Botanical Garden Terrace Earthworks & Retaining Wall",
+    "file": "slg_stage8_garden_terrace.schematic",
+    "origin": [
+      -60,
+      64,
+      -74
+    ],
+    "size": [
+      56,
+      5,
+      73
+    ],
+    "world_min": [
+      -60,
+      64,
+      -74
+    ],
+    "world_max": [
+      -5,
+      68,
+      -2
+    ],
+    "blocks": 9270,
+    "stage1_voxels": 9270,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Dirt",
+        "count": 6894,
+        "stacks": 107,
+        "remainder": 46,
+        "stage": "1"
+      },
+      {
+        "item": "Grass Block",
+        "count": 1114,
+        "stacks": 17,
+        "remainder": 26,
+        "stage": "1"
+      },
+      {
+        "item": "Deepslate Bricks",
+        "count": 1038,
+        "stacks": 16,
+        "remainder": 14,
+        "stage": "1"
+      },
+      {
+        "item": "Stone Brick Slab",
+        "count": 197,
+        "stacks": 3,
+        "remainder": 5,
+        "stage": "1"
+      },
+      {
+        "item": "Cobbled Deepslate",
+        "count": 27,
+        "stacks": 0,
+        "remainder": 27,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "slg_stage9_garden_paths_fountain",
+    "title": "Stage 9 \u2014 Garden Forecourt Plaza, Perimeter Paths & Marble Fountain",
+    "file": "slg_stage9_garden_paths_fountain.schematic",
+    "origin": [
+      -58,
+      67,
+      -74
+    ],
+    "size": [
+      52,
+      5,
+      73
+    ],
+    "world_min": [
+      -58,
+      67,
+      -74
+    ],
+    "world_max": [
+      -7,
+      71,
+      -2
+    ],
+    "blocks": 1246,
+    "stage1_voxels": 1246,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Gravel",
+        "count": 475,
+        "stacks": 7,
+        "remainder": 27,
+        "stage": "1"
+      },
+      {
+        "item": "Deepslate Tiles",
+        "count": 460,
+        "stacks": 7,
+        "remainder": 12,
+        "stage": "1"
+      },
+      {
+        "item": "Smooth Stone (Double Slab)",
+        "count": 92,
+        "stacks": 1,
+        "remainder": 28,
+        "stage": "1"
+      },
+      {
+        "item": "Stone Bricks",
+        "count": 89,
+        "stacks": 1,
+        "remainder": 25,
+        "stage": "1"
+      },
+      {
+        "item": "Mossy Cobblestone",
+        "count": 58,
+        "stacks": 0,
+        "remainder": 58,
+        "stage": "1"
+      },
+      {
+        "item": "Chisel Marble Bricks",
+        "count": 30,
+        "stacks": 0,
+        "remainder": 30,
+        "stage": "1"
+      },
+      {
+        "item": "Cobblestone",
+        "count": 24,
+        "stacks": 0,
+        "remainder": 24,
+        "stage": "1"
+      },
+      {
+        "item": "Water",
+        "count": 12,
+        "stacks": 0,
+        "remainder": 12,
+        "stage": "1"
+      },
+      {
+        "item": "Chisel Marble Pillar",
+        "count": 4,
+        "stacks": 0,
+        "remainder": 4,
+        "stage": "1"
+      },
+      {
+        "item": "Mossy Stone Bricks",
+        "count": 2,
+        "stacks": 0,
+        "remainder": 2,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "slg_stage10_garden_hedges_lights",
+    "title": "Stage 10 \u2014 Parterre Box Hedges, Topiary Trees & Garden Lampposts",
+    "file": "slg_stage10_garden_hedges_lights.schematic",
+    "origin": [
+      -59,
+      67,
+      -73
+    ],
+    "size": [
+      54,
+      6,
+      72
+    ],
+    "world_min": [
+      -59,
+      67,
+      -73
+    ],
+    "world_max": [
+      -6,
+      72,
+      -2
+    ],
+    "blocks": 406,
+    "stage1_voxels": 406,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Spruce Leaves",
+        "count": 192,
+        "stacks": 3,
+        "remainder": 0,
+        "stage": "1"
+      },
+      {
+        "item": "Oak Leaves",
+        "count": 140,
+        "stacks": 2,
+        "remainder": 12,
+        "stage": "1"
+      },
+      {
+        "item": "Deepslate Brick Wall",
+        "count": 24,
+        "stacks": 0,
+        "remainder": 24,
+        "stage": "1"
+      },
+      {
+        "item": "Iron Bars",
+        "count": 24,
+        "stacks": 0,
+        "remainder": 24,
+        "stage": "1"
+      },
+      {
+        "item": "Lantern (Standing)",
+        "count": 24,
+        "stacks": 0,
+        "remainder": 24,
+        "stage": "1"
+      },
+      {
+        "item": "Glowstone",
+        "count": 2,
+        "stacks": 0,
+        "remainder": 2,
+        "stage": "1"
+      }
+    ]
+  },
+  {
+    "id": "slg_stage11_garden_flowers",
+    "title": "Stage 11 \u2014 27-Species Non-Spreading GTNH Botanical Flowerbeds",
+    "file": "slg_stage11_garden_flowers.schematic",
+    "origin": [
+      -59,
+      68,
+      -73
+    ],
+    "size": [
+      54,
+      1,
+      71
+    ],
+    "world_min": [
+      -59,
+      68,
+      -73
+    ],
+    "world_max": [
+      -6,
+      68,
+      -3
+    ],
+    "blocks": 762,
+    "stage1_voxels": 762,
+    "tile_entities": 0,
+    "bom": [
+      {
+        "item": "Pink Hibiscus (BoP)",
+        "count": 118,
+        "stacks": 1,
+        "remainder": 54,
+        "stage": "1"
+      },
+      {
+        "item": "Pink Tulip",
+        "count": 95,
+        "stacks": 1,
+        "remainder": 31,
+        "stage": "1"
+      },
+      {
+        "item": "Allium",
+        "count": 86,
+        "stacks": 1,
+        "remainder": 22,
+        "stage": "1"
+      },
+      {
+        "item": "Glimmering Pink Flower",
+        "count": 64,
+        "stacks": 1,
+        "remainder": 0,
+        "stage": "1"
+      },
+      {
+        "item": "White Tulip",
+        "count": 55,
+        "stacks": 0,
+        "remainder": 55,
+        "stage": "1"
+      },
+      {
+        "item": "White Anemone (BoP)",
+        "count": 51,
+        "stacks": 0,
+        "remainder": 51,
+        "stage": "1"
+      },
+      {
+        "item": "Pink Daffodil (BoP)",
+        "count": 42,
+        "stacks": 0,
+        "remainder": 42,
+        "stage": "1"
+      },
+      {
+        "item": "Orange Cosmos (BoP)",
+        "count": 38,
+        "stacks": 0,
+        "remainder": 38,
+        "stage": "1"
+      },
+      {
+        "item": "Pink Petals (EFR)",
+        "count": 38,
+        "stacks": 0,
+        "remainder": 38,
+        "stage": "1"
+      },
+      {
+        "item": "Red Tulip",
+        "count": 31,
+        "stacks": 0,
+        "remainder": 31,
+        "stage": "1"
+      },
+      {
+        "item": "Lily of the Valley (BoP)",
+        "count": 30,
+        "stacks": 0,
+        "remainder": 30,
+        "stage": "1"
+      },
+      {
+        "item": "Orange Tulip",
+        "count": 30,
+        "stacks": 0,
+        "remainder": 30,
+        "stage": "1"
+      },
+      {
+        "item": "Goldenrod (BoP)",
+        "count": 26,
+        "stacks": 0,
+        "remainder": 26,
+        "stage": "1"
+      },
+      {
+        "item": "Violet (BoP)",
+        "count": 15,
+        "stacks": 0,
+        "remainder": 15,
+        "stage": "1"
+      },
+      {
+        "item": "Rose (EFR)",
+        "count": 10,
+        "stacks": 0,
+        "remainder": 10,
+        "stage": "1"
+      },
+      {
+        "item": "Poppy",
+        "count": 8,
+        "stacks": 0,
+        "remainder": 8,
+        "stage": "1"
+      },
+      {
+        "item": "Lavender (BoP)",
+        "count": 7,
+        "stacks": 0,
+        "remainder": 7,
+        "stage": "1"
+      },
+      {
+        "item": "Blue Orchid",
+        "count": 6,
+        "stacks": 0,
+        "remainder": 6,
+        "stage": "1"
+      },
+      {
+        "item": "Glimmering Cyan Flower",
+        "count": 6,
+        "stacks": 0,
+        "remainder": 6,
+        "stage": "1"
+      },
+      {
+        "item": "Glimmering Yellow Flower",
+        "count": 3,
+        "stacks": 0,
+        "remainder": 3,
+        "stage": "1"
+      },
+      {
+        "item": "Mystical Light Blue Flower",
+        "count": 3,
+        "stacks": 0,
+        "remainder": 3,
+        "stage": "1"
+      }
+    ]
+  }
+]

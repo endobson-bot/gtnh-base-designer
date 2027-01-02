@@ -156,3 +156,49 @@ Follows the exact same **Shape-First → Functional Move-In → Accents-Later** 
 - **Stage B4 — Functional Apiary & Lab Move-In:** Bay 1 (8× `3×3` Forestry Alveary pads), Bays 2–3 (paired Industrial Apiary rows + flower-garden spine), side aisles & mezzanines (Gendustry lab, comb centrifuges, AE2 interfaces).
 - **Stage B5 — Steampunk Metal Trim, Woodwork & Honey Vat Accents:** `x % 8 == 0` Brass/Copper arched trusses, mezzanine woodwork, glowing `3×3` Honey Vats, and lanterns.
 - **Stage B6 — Modular West Expansion Bays (As Needed):** Knock out the west gable and repeat B1–B5 using `west_bee_trainshed_16b_bay.schematic` at `(-60, 62, 114)`, `(-76, 62, 114)`, etc.
+
+---
+
+## Part III — NW Stone Lily Geological Gallery & Manicured Botanical Garden (`stone_lily_gallery`)
+
+A two-story geological exhibition hall housing all **15 MV CropsNH Stone Lily Industrial Farms** (3-tier backpressure storage: Exhibit Drawers → Bay 16 Bulk Drawer Wall → Toggleable Processing Basement), wrapped in a **Manicured Botanical Garden** with an octagonal marble reflecting fountain and 27 non-spreading GTNH flower species.
+
+- **Stage-Sliced Schematics:** [`stone_lily_gallery/schematics/stages/`](stone_lily_gallery/schematics/stages/) (regenerated via [`designs/stone_lily_gallery/export_stages.py`](stone_lily_gallery/export_stages.py))
+- **Drop-In Schematica Folder:** [`designs/schematics/stone_lily_stages/`](schematics/stone_lily_stages/) + [`designs/schematics/stone_lily_full/`](schematics/stone_lily_full/) (pre-indexed in `Coordinates.json`!)
+- **Combined Reference Schematics:** [`stone_lily_gallery.schematic`](stone_lily_gallery/schematics/stone_lily_gallery.schematic) at `(-48, 57, -64)` & [`stone_lily_garden_stage2.schematic`](stone_lily_gallery/schematics/stone_lily_garden_stage2.schematic) at `(-60, 64, -74)`
+
+### Stage-Sliced Schematics Quick Reference (Part III)
+
+All 11 files form a verified **100% disjoint partition** (`16,061` Gallery + `11,684` Garden = `27,745` total blocks) — see [`stages_manifest.json`](stone_lily_gallery/schematics/stages/stages_manifest.json) for full per-stage BOMs.
+
+| Done | Stage Schematic | Schematica Origin `(X, Y, Z)` | Box Size `(W × H × L)` | Blocks |
+| :---: | :--- | :--- | :--- | ---: |
+| [ ] | [`slg_stage1_basement_shell.schematic`](stone_lily_gallery/schematics/stages/slg_stage1_basement_shell.schematic) | **`(-48, 57, -64)`** | `32 × 10 × 48` | 6,026 |
+| [ ] | [`slg_stage2_gallery_frame.schematic`](stone_lily_gallery/schematics/stages/slg_stage2_gallery_frame.schematic) | **`(-48, 67, -64)`** | `32 × 13 × 48` | 5,117 |
+| [ ] | [`slg_stage3_roof_and_skylight.schematic`](stone_lily_gallery/schematics/stages/slg_stage3_roof_and_skylight.schematic) | **`(-48, 80, -64)`** | `32 × 7 × 48` | 2,236 |
+| [ ] | [`slg_stage4_ground_bays.schematic`](stone_lily_gallery/schematics/stages/slg_stage4_ground_bays.schematic) | **`(-45, 67, -60)`** | `26 × 6 × 41` | 660 |
+| [ ] | [`slg_stage5_mezz_bays.schematic`](stone_lily_gallery/schematics/stages/slg_stage5_mezz_bays.schematic) | **`(-45, 73, -55)`** | `26 × 6 × 31` | 650 |
+| [ ] | [`slg_stage6_glazing_trim_lighting.schematic`](stone_lily_gallery/schematics/stages/slg_stage6_glazing_trim_lighting.schematic) | **`(-48, 58, -64)`** | `32 × 27 × 48` | 467 |
+| [ ] | [`slg_stage7_farms_storage_basement.schematic`](stone_lily_gallery/schematics/stages/slg_stage7_farms_storage_basement.schematic) | **`(-46, 60, -58)`** | `28 × 18 × 35` | 905 |
+| [ ] | [`slg_stage8_garden_terrace.schematic`](stone_lily_gallery/schematics/stages/slg_stage8_garden_terrace.schematic) | **`(-60, 64, -74)`** | `56 × 5 × 73` | 9,270 |
+| [ ] | [`slg_stage9_garden_paths_fountain.schematic`](stone_lily_gallery/schematics/stages/slg_stage9_garden_paths_fountain.schematic) | **`(-58, 67, -74)`** | `52 × 5 × 73` | 1,246 |
+| [ ] | [`slg_stage10_garden_hedges_lights.schematic`](stone_lily_gallery/schematics/stages/slg_stage10_garden_hedges_lights.schematic) | **`(-59, 67, -73)`** | `54 × 6 × 72` | 406 |
+| [ ] | [`slg_stage11_garden_flowers.schematic`](stone_lily_gallery/schematics/stages/slg_stage11_garden_flowers.schematic) | **`(-59, 68, -73)`** | `54 × 1 × 71` | 762 |
+
+### Act A — Basement & Structural Shell (Shape-First, Bulk Deepslate & Stone Brick)
+- [ ] **Stage 1 — Basement Shell & South Stairwell (`6,026` blocks, `Y = 57..66`):** Excavate the `32 × 10 × 48` basement footprint (`(-48, 57, -64)` to `(-17, 66, -17)`) and pour the deepslate/stone-brick vault + wall-hugging South staircase (`slg_stage1_basement_shell.schematic`).
+- [ ] **Stage 2 — Two-Story Gallery Frame & Mezzanine (`5,117` blocks, `Y = 67..79`):** Raise the ground floor (`Y = 67`), noise-weathered deepslate/tuff/mossy exterior walls, interior structural piers, mezzanine balconies (`Y = 73`), and twin North grand staircases (`slg_stage2_gallery_frame.schematic`).
+- [ ] **Stage 3 — Pitched Side Roofs & Vaulted Managlass Skylight (`2,236` blocks, `Y = 80..86`):** Cap the building with the stepped deepslate side roofs, stone-brick skylight ribs, **Botania Managlass** crown (`328`), **Chisel Steel-Framed Glass** lower vault (`328`), and **Chisel Ornate Steel Glass** gable arches (`64`) (`slg_stage3_roof_and_skylight.schematic`).
+
+### Act B — Geological Showcase Bays, Glazing & Functional Move-In (Playable Farm Milestone!)
+- [ ] **Stage 4 — Ground-Floor Showcase Bays (`660` blocks, `Y = 67..72`):** Dress all 8 ground-floor alcoves in their matching stones (Stone, Andesite, Diorite, Granite, Deepslate, Tuff, Marble, Basalt) (`slg_stage4_ground_bays.schematic`).
+- [ ] **Stage 5 — Mezzanine Showcase Bays (`650` blocks, `Y = 73..78`):** Dress all 8 mezzanine alcoves (Black Granite, Red Granite, Netherrack, Soul Sand, Clay, Sandstone, End Stone, plus Bay 16 Bulk Wall frame) (`slg_stage5_mezz_bays.schematic`). *Note: End Stone (`53`) & End Bricks (`24`) in Bay 7 can be filled once you have Endstone.*
+- [ ] **Stage 6 — Windows, Railings & Permanent Lighting (`467` blocks):** Install `184×` Botania Managlass Panes, `115×` Iron Bars, `104×` Glowstone, `59×` Hanging Lanterns, `1×` Soul Lantern, and `4×` Redstone Switchboard Lamps (`slg_stage6_glazing_trim_lighting.schematic`).
+- [ ] **Stage 7 — Functional Move-In: 15 MV Industrial Farms, Storage & Basement (`905` blocks):** Install the 15 MV CropsNH Industrial Farms (bay-by-bay as you craft them), Tier-1 Exhibit Storage Drawers, Bay 16 `5×3` Bulk Drawer Wall + Controllers, rear utility pipes, and the toggleable Basement Electrolyzer/Centrifuge processing lines (`slg_stage7_farms_storage_basement.schematic`).
+
+### Act C — Stage 2 Manicured Botanical Garden (Exterior Landscaping)
+- [ ] **Stage 8 — Garden Terrace Earthworks & Retaining Wall (`9,270` blocks, `Y = 64..68`):** Level the `56 × 73` surrounding valley terrace with dirt/grass and build the deepslate/stone-brick retaining perimeter wall (`slg_stage8_garden_terrace.schematic`).
+- [ ] **Stage 9 — Forecourt Plaza, Perimeter Paths & Marble Fountain (`1,246` blocks, `Y = 67..71`):** Lay the Grand South forecourt plaza, 4-corner mitered gravel promenade (straight North/South on the East side), and the octagonal Chisel Marble reflecting fountain (`slg_stage9_garden_paths_fountain.schematic`).
+- [ ] **Stage 10 — Parterre Box Hedges, Topiaries & Lampposts (`406` blocks, `Y = 67..72`):** Place the `140×` Oak Leaf parterre hedges, `192×` Spruce Leaf topiaries, `24×` garden lampposts, and fountain glowstone (`slg_stage10_garden_hedges_lights.schematic`).
+- [ ] **Stage 11 — 27-Species Botanical Flowerbeds (`762` blocks, `Y = 68`):** Plant the full non-spreading Vanilla, Botania Mystical + Glimmering, Biomes O' Plenty, and Et Futurum Requiem flower palette (`slg_stage11_garden_flowers.schematic`).
+
