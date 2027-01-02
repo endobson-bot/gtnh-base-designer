@@ -869,6 +869,11 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
       } else if (shape === "torch") {
         const b = getBucket(spec, "side");
         addSubBox(b, x, y, z, 0.43, 0, 0.43, 0.57, 0.68, 0.57);
+      } else if (shape === "cross") {
+        // Flowers / ferns / tall grass: crisp stem + colored blossom cluster
+        const b = getBucket(spec, "side");
+        addSubBox(b, x, y, z, 0.43, 0.0, 0.43, 0.57, 0.42, 0.57);
+        addSubBox(b, x, y, z, 0.28, 0.30, 0.28, 0.72, 0.64, 0.72);
       }
     }
 

@@ -388,6 +388,20 @@ def setup(runtime_dir: Path) -> Dict[str, Any]:
     spec_path = runtime_dir / "launch_spec.json"
     spec_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
     print(f"Wrote {spec_path} ({len(classpath)} classpath entries, mainClass={main_class})")
+
+    # Compile and install RenderBridgeMod into .minecraft/mods/ so headless daemon signals ready
+    bridge_src = Path(__file__).resolve().parent / "bridge_mod" / "RenderBridgeMod.java"
+    mods_dir = mc_dir / "mods"
+    if bridge_src.exists() and mods_dir.exists():
+        import subprocess
+        import tempfile
+        jar_out = mods_dir / "RenderBridgeMod-1.0.0.jar"
+        cp_str = os.pathsep.join(spec["classpath"])
+        with tempfile.TemporaryDirectory() as tmpdir:
+            subprocess.run(["javac", "--release", "8", "-cp", cp_str, "-d", tmpdir, str(bridge_src)], check=True)
+            subprocess.run(["jar", "cf", str(jar_out), "-C", tmpdir, "."], check=True)
+        print(f"Compiled and installed {jar_out} ({jar_out.stat().st_size} bytes)")
+
     return spec
 
 

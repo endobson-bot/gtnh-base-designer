@@ -467,6 +467,118 @@ def _init_gtnh_292_decorative() -> None:
 _init_gtnh_292_decorative()
 
 
+def _init_gtnh_flowers_and_glass() -> None:
+    """Register full GTNH 2.9.2 non-spreading flower suite and modded glass repertoire."""
+    # --- 1. Vanilla 1.7.10 Flowers & Ground Cover ---
+    register_block(BlockSpec("tall_grass", "minecraft:tallgrass", 31, 1, shape="cross", occludes=False, tex_key="oak_leaves", color=(102, 158, 72), label="Tall Grass"))
+    register_block(BlockSpec("fern", "minecraft:tallgrass", 31, 2, shape="cross", occludes=False, tex_key="spruce_leaves", color=(84, 140, 68), label="Fern"))
+    register_block(BlockSpec("flower_dandelion", "minecraft:yellow_flower", 37, 0, shape="cross", occludes=False, tex_key="oak_leaves", color=(244, 214, 52), label="Dandelion"))
+    vanilla_red_flowers = [
+        (0, "flower_poppy", (216, 48, 48), "Poppy"),
+        (1, "flower_blue_orchid", (64, 184, 224), "Blue Orchid"),
+        (2, "flower_allium", (188, 108, 224), "Allium"),
+        (3, "flower_azure_bluet", (222, 226, 214), "Azure Bluet"),
+        (4, "flower_red_tulip", (206, 56, 44), "Red Tulip"),
+        (5, "flower_orange_tulip", (234, 134, 48), "Orange Tulip"),
+        (6, "flower_white_tulip", (234, 236, 232), "White Tulip"),
+        (7, "flower_pink_tulip", (234, 154, 186), "Pink Tulip"),
+        (8, "flower_oxeye_daisy", (238, 238, 232), "Oxeye Daisy"),
+    ]
+    for meta, alias, rgb, lbl in vanilla_red_flowers:
+        register_block(BlockSpec(alias, "minecraft:red_flower", 38, meta, shape="cross", occludes=False, tex_key="oak_leaves", color=rgb, label=lbl))
+
+    # --- 2. Et Futurum Requiem Flowers, Petals & Non-Spreading Glow Lichen ---
+    register_mod_block("efr_cornflower", "etfuturum:cornflower", 0, shape="cross", occludes=False, tex_key="oak_leaves", color=(72, 114, 218), label="Cornflower (EFR)")
+    register_mod_block("efr_rose", "etfuturum:rose", 0, shape="cross", occludes=False, tex_key="oak_leaves", color=(204, 34, 46), label="Rose (EFR)")
+    register_mod_block("efr_wither_rose", "etfuturum:wither_rose", 0, shape="cross", occludes=False, tex_key="oak_leaves", color=(48, 38, 42), label="Wither Rose (EFR)")
+    register_mod_block("efr_pink_petals", "etfuturum:pink_petals", 0, shape="carpet", occludes=False, tex_key="oak_leaves", color=(240, 168, 202), label="Pink Petals (EFR)")
+    register_mod_block("efr_glow_lichen", "etfuturum:glow_lichen", 0, shape="carpet", occludes=False, light=7, tex_key="oak_leaves", color=(116, 156, 134), label="Glow Lichen (EFR)")
+
+    # --- 3. Botania 16-Color Mystical & Glimmering Flowers (non-spreading!) ---
+    botania_colors = [
+        (0, "white", (242, 242, 242), "White"),
+        (1, "orange", (234, 134, 48), "Orange"),
+        (2, "magenta", (204, 88, 198), "Magenta"),
+        (3, "light_blue", (112, 168, 232), "Light Blue"),
+        (4, "yellow", (244, 218, 62), "Yellow"),
+        (5, "lime", (128, 210, 56), "Lime"),
+        (6, "pink", (242, 146, 178), "Pink"),
+        (7, "gray", (92, 92, 96), "Gray"),
+        (8, "light_gray", (176, 176, 178), "Light Gray"),
+        (9, "cyan", (62, 168, 178), "Cyan"),
+        (10, "purple", (142, 74, 206), "Purple"),
+        (11, "blue", (58, 92, 206), "Blue"),
+        (12, "brown", (128, 86, 54), "Brown"),
+        (13, "green", (74, 138, 56), "Green"),
+        (14, "red", (198, 48, 48), "Red"),
+        (15, "black", (38, 38, 44), "Black"),
+    ]
+    for meta, cname, rgb, title in botania_colors:
+        register_mod_block(f"botania_flower_{cname}", "Botania:flower", meta, shape="cross", occludes=False, tex_key="oak_leaves", color=rgb, label=f"Mystical {title} Flower")
+        register_mod_block(f"botania_shiny_flower_{cname}", "Botania:shinyFlower", meta, shape="cross", occludes=False, light=8, tex_key="oak_leaves", color=rgb, label=f"Glimmering {title} Flower")
+
+    # --- 4. Biomes O' Plenty Non-Spreading Flowers ---
+    bop_flowers = [
+        ("BiomesOPlenty:flowers", 0, "bop_clover", (98, 156, 68), "Clover (BoP)"),
+        ("BiomesOPlenty:flowers", 1, "bop_swampflower", (126, 186, 148), "Swampflower (BoP)"),
+        ("BiomesOPlenty:flowers", 3, "bop_glowflower", (156, 232, 212), "Glowflower (BoP)"),
+        ("BiomesOPlenty:flowers", 4, "bop_hydrangea", (116, 158, 224), "Blue Hydrangea (BoP)"),
+        ("BiomesOPlenty:flowers", 5, "bop_cosmos", (236, 142, 64), "Orange Cosmos (BoP)"),
+        ("BiomesOPlenty:flowers", 6, "bop_daffodil", (246, 218, 118), "Pink Daffodil (BoP)"),
+        ("BiomesOPlenty:flowers", 7, "bop_wildflower", (184, 96, 178), "Wildflower (BoP)"),
+        ("BiomesOPlenty:flowers", 8, "bop_violet", (128, 72, 194), "Violet (BoP)"),
+        ("BiomesOPlenty:flowers", 9, "bop_anemone", (236, 234, 224), "White Anemone (BoP)"),
+        ("BiomesOPlenty:flowers2", 0, "bop_hibiscus", (236, 116, 156), "Pink Hibiscus (BoP)"),
+        ("BiomesOPlenty:flowers2", 1, "bop_lily_of_the_valley", (238, 242, 236), "Lily of the Valley (BoP)"),
+        ("BiomesOPlenty:flowers2", 3, "bop_lavender", (174, 128, 224), "Lavender (BoP)"),
+        ("BiomesOPlenty:flowers2", 4, "bop_goldenrod", (238, 198, 56), "Goldenrod (BoP)"),
+        ("BiomesOPlenty:flowers2", 5, "bop_bluebells", (96, 134, 224), "Bluebells (BoP)"),
+    ]
+    for mc_name, meta, alias, rgb, lbl in bop_flowers:
+        light = 7 if alias == "bop_glowflower" else 0
+        register_mod_block(alias, mc_name, meta, shape="cross", occludes=False, light=light, tex_key="oak_leaves", color=rgb, label=lbl)
+
+    # --- 5. Full GTNH Modded Glass Suite ---
+    chisel_glasses = [
+        (0, "chisel_glass_bubble", (196, 224, 234), "Chisel Bubble Glass"),
+        (1, "chisel_glass_chinese", (212, 222, 218), "Chisel Chinese Glass"),
+        (2, "chisel_glass_japanese", (218, 224, 222), "Chisel Japanese Glass"),
+        (3, "chisel_glass_dungeon", (142, 152, 156), "Chisel Dungeon Glass"),
+        (4, "chisel_glass_light", (216, 234, 240), "Chisel Light Glass"),
+        (5, "chisel_glass_noborder", (206, 230, 238), "Chisel Borderless Glass"),
+        (6, "chisel_glass_ornate_steel", (174, 194, 202), "Chisel Ornate Steel Glass"),
+        (7, "chisel_glass_screen", (184, 202, 208), "Chisel Screen Glass"),
+        (8, "chisel_glass_shale", (166, 184, 188), "Chisel Shale Glass"),
+        (9, "chisel_glass_steelframe", (168, 188, 198), "Chisel Steel-Framed Glass"),
+        (10, "chisel_glass_stone", (176, 188, 190), "Chisel Stone-Framed Glass"),
+        (11, "chisel_glass_streak", (202, 226, 234), "Chisel Streak Glass"),
+        (12, "chisel_glass_thickgrid", (178, 198, 204), "Chisel Thick-Grid Glass"),
+        (13, "chisel_glass_thingrid", (192, 214, 222), "Chisel Thin-Grid Glass"),
+        (14, "chisel_glass_ironfence", (162, 178, 186), "Chisel Iron-Fence Glass"),
+        (15, "chisel_glass_clear", (214, 236, 244), "Chisel Clear Glass"),
+    ]
+    for meta, alias, rgb, lbl in chisel_glasses:
+        register_mod_block(alias, "chisel:glass", meta, shape="full", occludes=False, tex_key="glass", color=rgb, label=lbl)
+
+    register_mod_block("botania_elfglass", "Botania:elfGlass", 0, shape="full", occludes=False, light=4, tex_key="glass", color=(158, 226, 206), label="Botania Elven Glass")
+    register_mod_block("botania_elfglass_pane", "Botania:elfGlassPane", 0, shape="pane", occludes=False, light=4, tex_key="glass", color=(158, 226, 206), label="Botania Elven Glass Pane")
+    register_mod_block("enderio_fused_quartz", "EnderIO:blockFusedQuartz", 0, shape="full", occludes=False, tex_key="glass", color=(216, 228, 234), label="EnderIO Fused Quartz")
+    register_mod_block("enderio_quite_clear_glass", "EnderIO:blockFusedQuartz", 1, shape="full", occludes=False, tex_key="glass", color=(224, 240, 246), label="EnderIO Quite Clear Glass")
+    register_mod_block("enderio_enlightened_quartz", "EnderIO:blockFusedQuartz", 2, shape="full", occludes=False, light=15, tex_key="glass", color=(234, 242, 246), label="EnderIO Enlightened Fused Quartz")
+    register_mod_block("enderio_enlightened_clear_glass", "EnderIO:blockFusedQuartz", 3, shape="full", occludes=False, light=15, tex_key="glass", color=(236, 246, 250), label="EnderIO Enlightened Clear Glass")
+    register_mod_block("tcon_clear_glass", "TConstruct:GlassBlock", 0, shape="full", occludes=False, tex_key="glass", color=(220, 238, 244), label="Tinkers' Clear Glass")
+    register_mod_block("tcon_clear_pane", "TConstruct:GlassPane", 0, shape="pane", occludes=False, tex_key="glass", color=(220, 238, 244), label="Tinkers' Clear Glass Pane")
+    register_mod_block("ae2_quartz_glass", "appliedenergistics2:tile.BlockQuartzGlass", 0, shape="full", occludes=False, tex_key="glass", color=(194, 214, 228), label="AE2 Quartz Glass")
+    register_mod_block("exu_ethereal_glass", "ExtraUtilities:etherealglass", 0, shape="full", occludes=False, tex_key="glass", color=(188, 232, 224), label="Extra Utilities Ethereal Glass")
+    register_mod_block("efr_tinted_glass", "etfuturum:tinted_glass", 0, shape="full", occludes=False, tex_key="glass", color=(68, 56, 78), label="Tinted Glass (EFR)")
+    register_mod_block("bw_borosilicate_glass", "bartworks:BW_GlasBlocks", 0, shape="full", occludes=False, tex_key="glass", color=(166, 214, 206), label="Borosilicate Glass (BW)")
+    register_mod_block("gt_tinted_glass", "gregtech:gt.blocktintedglass", 0, shape="full", occludes=False, tex_key="glass", color=(96, 108, 114), label="GregTech Tinted Glass")
+    register_mod_block("ic2_reinforced_glass", "IC2:blockAlloyGlass", 0, shape="full", occludes=False, tex_key="glass", color=(146, 168, 174), label="IC2 Reinforced Glass")
+
+
+_init_gtnh_flowers_and_glass()
+
+
 def resolve_block(name_or_alias: str) -> BlockSpec:
     """Resolve an alias like 'deepslate_bricks', 'chisel_marble_stairs:n_top', or raw 'modid:name[:meta]'."""
     key = name_or_alias.strip()

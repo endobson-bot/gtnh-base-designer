@@ -149,7 +149,8 @@ _CORNER_MIRROR_Z = {0: 2, 2: 0, 1: 3, 3: 1, 4: 6, 6: 4, 5: 7, 7: 5}
 
 def micro_material_key(spec: BlockSpec) -> str:
     """BlockMicroMaterial.materialKey(mc_name, meta): '<modid>:<block>' or '<modid>:<block>_<meta>'."""
-    return f"{spec.mc_name}_{spec.meta}" if spec.meta > 0 else spec.mc_name
+    meta = spec.meta & 3 if spec.mc_name in ("minecraft:leaves", "minecraft:leaves2") else spec.meta
+    return f"{spec.mc_name}_{meta}" if meta > 0 else spec.mc_name
 
 
 def parse_micro_material_key(mat_key: str) -> BlockSpec:
