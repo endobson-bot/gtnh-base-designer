@@ -135,7 +135,7 @@ GALLERY_BAY_STONES: Set[str] = {
     "bricks",
     "netherrack",
     "nether_brick",
-    "chisel_nether_brass",
+    "chiseled_quartz",
     "soul_sand",
     "polished_blackstone_bricks",
     "blackstone",

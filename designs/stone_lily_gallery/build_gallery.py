@@ -93,7 +93,7 @@ STONE_THEMES = {
     ("mezz", "west", 2): ("Clay Lily", "clay", "hardened_clay", "bricks", "lantern_hanging"),
     ("mezz", "west", 3): ("Sand Lily", "sandstone", "smooth_sandstone", "chiseled_sandstone", "lantern_hanging"),
     # Mezzanine East (Nether, End & Bulk Drawer Wall)
-    ("mezz", "east", 0): ("Nether Stone Lily", "netherrack", "nether_brick", "chisel_nether_brass", "lantern_hanging"),
+    ("mezz", "east", 0): ("Nether Stone Lily", "netherrack", "nether_brick", "chiseled_quartz", "lantern_hanging"),
     ("mezz", "east", 1): ("Soul Sand Lily", "soul_sand", "polished_blackstone_bricks", "blackstone", "soul_lantern_hanging"),
     ("mezz", "east", 2): ("End Stone Lily", "end_stone", "end_bricks", "smooth_sandstone", "lantern_hanging"),
     ("mezz", "east", 3): ("Bulk Drawer Wall & Control", "deepslate_bricks", "chiseled_deepslate", "smooth_quartz", "lantern_hanging"),
