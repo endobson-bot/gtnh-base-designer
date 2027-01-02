@@ -14,6 +14,7 @@ High-level snapshot of all active base building and progression tracks. Update t
 | The Bees (Apiary Hall) | Base Build & Bees | Design / Prep | Not Started | Finalize hall layout & breeding targets |
 | The Gardens | Base Build | Design / Prep | Not Started | Place Decorative Crop Garden & Stone Lily Gallery |
 | Silverwood Biome Changing | Terraforming / Magic | Planning | Not Started | Gather Silverwood saplings & map target chunks |
+| Base Chunk Loading (Y=16) | Infrastructure | Design Ready | Not Started | Craft 12–16 Personal Anchors & place Y=16 grid |
 | GTNH Tech & Magic Progression | Progression | Ongoing | In Progress | Add current tier milestones & bottlenecks |
 
 ## Base Building & Terraforming Plans
@@ -53,6 +54,16 @@ Converting target base chunks to Magical Forest biome using Silverwood trees and
 - [ ] Stockpile Silverwood saplings and growth acceleration (Hoe of Growth / bone meal / lamps)
 - [ ] Plant and grow Silverwood trees systematically to spawn pure nodes across target chunks
 - [ ] Verify biome shift and prune/landscape remaining trees & pure node logs cleanly into the base
+
+### 5. Base Chunk Loading — Underground Y=16 Dual Personal Anchor Grid
+
+Online-only, zero-overlap Railcraft Personal Anchor grid at `Y = 16` (100% solid rock, invisible from the surface) so the entire base stays loaded whenever either player is online and unloads 5 minutes after both log off. See [`designs/chunkloader_grid/README.md`](designs/chunkloader_grid/README.md) for full pocket coordinates and BOM (`designs/schematics/chunkloader_grid/chunkloader_core_y16.schematic` at `(-9, 15, 7)` or `chunkloader_full_y16.schematic` at `(-9, 15, -25)`).
+
+- [ ] **Craft & Prep:** 12 Personal Anchors (6 pairs core; or 16 for full incl. Mob Farm & East House), 6–8 Ender Chests (dedicated Ender Pearl color), 18–24 EnderIO Item Conduits, 6–8 Glowstone, 48–64 Stone Bricks
+- [ ] **Ender Pearl Supply:** Connect Enderbloom (31/31/31) pearl output into the shared Ender Chest channel (1 fertilized plant easily covers the whole base)
+- [ ] **Place Core Grid (`Y = 16`):** Load `chunkloader_core_y16` at `(-9, 15, 7)` and place pairs at `A1..A6` (you place west anchor, friend places east anchor at each pocket)
+- [ ] **Optional Add-Ons:** Add `A7` `(8, 16, -24)` for North Mob Farm / XP Obelisks and `A8` `(88, 16, 72)` for East House & Apiaries (`chunkloader_full_y16`)
+- [ ] **Verify:** Confirm both players' anchors load all 54–69 chunks and release tickets 5 minutes after both players disconnect
 
 ## In-Game Progression & Milestones
 

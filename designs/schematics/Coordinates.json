@@ -794,5 +794,29 @@
       "FlipY": 0,
       "FlipZ": 0
     }
+  },
+  "Coordinates": {
+    "chunkloader_core_y16": {
+      "X": -9,
+      "Y": 15,
+      "Z": 7,
+      "RotationX": 0,
+      "Rotation": 0,
+      "RotationZ": 0,
+      "FlipX": 0,
+      "FlipY": 0,
+      "FlipZ": 0
+    },
+    "chunkloader_full_y16": {
+      "X": -9,
+      "Y": 15,
+      "Z": -25,
+      "RotationX": 0,
+      "Rotation": 0,
+      "RotationZ": 0,
+      "FlipX": 0,
+      "FlipY": 0,
+      "FlipZ": 0
+    }
   }
 }

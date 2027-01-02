@@ -1,0 +1,104 @@
+{
+  "name": "Underground Y=16 Dual Personal Anchor Chunkloading Grid",
+  "anchor_y": 16,
+  "variants": {
+    "chunkloader_core_y16": {
+      "origin": [
+        -9,
+        15,
+        7
+      ],
+      "spots": 6,
+      "personal_anchors": 12,
+      "chunks_covered": 54,
+      "total_blocks": 90,
+      "bom": [
+        {
+          "item": "Stone Bricks",
+          "count": 48,
+          "stacks": 0,
+          "remainder": 48,
+          "stage": "1"
+        },
+        {
+          "item": "Conduit Connector",
+          "count": 18,
+          "stacks": 0,
+          "remainder": 18,
+          "stage": "1"
+        },
+        {
+          "item": "Personal Anchor",
+          "count": 12,
+          "stacks": 0,
+          "remainder": 12,
+          "stage": "1"
+        },
+        {
+          "item": "Advanced Ender Chest",
+          "count": 6,
+          "stacks": 0,
+          "remainder": 6,
+          "stage": "1"
+        },
+        {
+          "item": "Glowstone",
+          "count": 6,
+          "stacks": 0,
+          "remainder": 6,
+          "stage": "1"
+        }
+      ],
+      "schematic": "designs/chunkloader_grid/schematics/chunkloader_core_y16.schematic"
+    },
+    "chunkloader_full_y16": {
+      "origin": [
+        -9,
+        15,
+        -25
+      ],
+      "spots": 8,
+      "personal_anchors": 16,
+      "chunks_covered": 69,
+      "total_blocks": 120,
+      "bom": [
+        {
+          "item": "Stone Bricks",
+          "count": 64,
+          "stacks": 1,
+          "remainder": 0,
+          "stage": "1"
+        },
+        {
+          "item": "Conduit Connector",
+          "count": 24,
+          "stacks": 0,
+          "remainder": 24,
+          "stage": "1"
+        },
+        {
+          "item": "Personal Anchor",
+          "count": 16,
+          "stacks": 0,
+          "remainder": 16,
+          "stage": "1"
+        },
+        {
+          "item": "Advanced Ender Chest",
+          "count": 8,
+          "stacks": 0,
+          "remainder": 8,
+          "stage": "1"
+        },
+        {
+          "item": "Glowstone",
+          "count": 8,
+          "stacks": 0,
+          "remainder": 8,
+          "stage": "1"
+        }
+      ],
+      "schematic": "designs/chunkloader_grid/schematics/chunkloader_full_y16.schematic"
+    }
+  }
+}
