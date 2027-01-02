@@ -1,6 +1,26 @@
 {
-  "name": "Underground Y=16 Dual Personal Anchor Chunkloading Grid",
+  "name": "Underground Y=16 Dual Personal Anchor Tunnel Grid (EnderIO Conduit + Elevators)",
   "anchor_y": 16,
+  "conduit_y": 18,
+  "hub": [
+    16,
+    15,
+    56
+  ],
+  "conduit_riser": [
+    16,
+    18,
+    55,
+    98
+  ],
+  "elevator_ys": [
+    15,
+    33,
+    51,
+    69,
+    87,
+    98
+  ],
   "variants": {
     "chunkloader_core_y16": {
       "origin": [
@@ -11,20 +31,27 @@
       "spots": 6,
       "personal_anchors": 12,
       "chunks_covered": 54,
-      "total_blocks": 90,
+      "total_blocks": 646,
       "bom": [
         {
-          "item": "Stone Bricks",
-          "count": 48,
-          "stacks": 0,
-          "remainder": 48,
+          "item": "Conduit Connector",
+          "count": 344,
+          "stacks": 5,
+          "remainder": 24,
           "stage": "1"
         },
         {
-          "item": "Conduit Connector",
-          "count": 18,
+          "item": "Stone Bricks",
+          "count": 262,
+          "stacks": 4,
+          "remainder": 6,
+          "stage": "1"
+        },
+        {
+          "item": "Glowstone",
+          "count": 22,
           "stacks": 0,
-          "remainder": 18,
+          "remainder": 22,
           "stage": "1"
         },
         {
@@ -35,14 +62,7 @@
           "stage": "1"
         },
         {
-          "item": "Advanced Ender Chest",
-          "count": 6,
-          "stacks": 0,
-          "remainder": 6,
-          "stage": "1"
-        },
-        {
-          "item": "Glowstone",
+          "item": "Elevator",
           "count": 6,
           "stacks": 0,
           "remainder": 6,
@@ -60,20 +80,27 @@
       "spots": 8,
       "personal_anchors": 16,
       "chunks_covered": 69,
-      "total_blocks": 120,
+      "total_blocks": 892,
       "bom": [
         {
-          "item": "Stone Bricks",
-          "count": 64,
-          "stacks": 1,
-          "remainder": 0,
+          "item": "Conduit Connector",
+          "count": 462,
+          "stacks": 7,
+          "remainder": 14,
           "stage": "1"
         },
         {
-          "item": "Conduit Connector",
-          "count": 24,
+          "item": "Stone Bricks",
+          "count": 375,
+          "stacks": 5,
+          "remainder": 55,
+          "stage": "1"
+        },
+        {
+          "item": "Glowstone",
+          "count": 33,
           "stacks": 0,
-          "remainder": 24,
+          "remainder": 33,
           "stage": "1"
         },
         {
@@ -84,17 +111,10 @@
           "stage": "1"
         },
         {
-          "item": "Advanced Ender Chest",
-          "count": 8,
+          "item": "Elevator",
+          "count": 6,
           "stacks": 0,
-          "remainder": 8,
-          "stage": "1"
-        },
-        {
-          "item": "Glowstone",
-          "count": 8,
-          "stacks": 0,
-          "remainder": 8,
+          "remainder": 6,
           "stage": "1"
         }
       ],
