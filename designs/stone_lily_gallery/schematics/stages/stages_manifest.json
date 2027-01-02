@@ -49,7 +49,7 @@
         "stage": "1"
       },
       {
-        "item": "Smooth Stone (Double Slab)",
+        "item": "Smooth Stone",
         "count": 199,
         "stacks": 3,
         "remainder": 7,
@@ -128,7 +128,7 @@
         "stage": "1"
       },
       {
-        "item": "Smooth Stone (Double Slab)",
+        "item": "Smooth Stone",
         "count": 585,
         "stacks": 9,
         "remainder": 9,
@@ -898,7 +898,7 @@
         "stage": "1"
       },
       {
-        "item": "Smooth Stone (Double Slab)",
+        "item": "Smooth Stone",
         "count": 92,
         "stacks": 1,
         "remainder": 28,
@@ -1056,7 +1056,7 @@
     "tile_entities": 0,
     "bom": [
       {
-        "item": "Pink Hibiscus (BoP)",
+        "item": "Mystical Pink Flower",
         "count": 118,
         "stacks": 1,
         "remainder": 54,
@@ -1091,21 +1091,21 @@
         "stage": "1"
       },
       {
-        "item": "White Anemone (BoP)",
+        "item": "Oxeye Daisy",
         "count": 51,
         "stacks": 0,
         "remainder": 51,
         "stage": "1"
       },
       {
-        "item": "Pink Daffodil (BoP)",
+        "item": "Dandelion",
         "count": 42,
         "stacks": 0,
         "remainder": 42,
         "stage": "1"
       },
       {
-        "item": "Orange Cosmos (BoP)",
+        "item": "Mystical Orange Flower",
         "count": 38,
         "stacks": 0,
         "remainder": 38,
@@ -1126,7 +1126,7 @@
         "stage": "1"
       },
       {
-        "item": "Lily of the Valley (BoP)",
+        "item": "Azure Bluet",
         "count": 30,
         "stacks": 0,
         "remainder": 30,
@@ -1140,21 +1140,21 @@
         "stage": "1"
       },
       {
-        "item": "Goldenrod (BoP)",
+        "item": "Mystical Yellow Flower",
         "count": 26,
         "stacks": 0,
         "remainder": 26,
         "stage": "1"
       },
       {
-        "item": "Violet (BoP)",
+        "item": "Mystical Magenta Flower",
         "count": 15,
         "stacks": 0,
         "remainder": 15,
         "stage": "1"
       },
       {
-        "item": "Rose (EFR)",
+        "item": "Mystical Red Flower",
         "count": 10,
         "stacks": 0,
         "remainder": 10,
@@ -1168,7 +1168,7 @@
         "stage": "1"
       },
       {
-        "item": "Lavender (BoP)",
+        "item": "Mystical Purple Flower",
         "count": 7,
         "stacks": 0,
         "remainder": 7,

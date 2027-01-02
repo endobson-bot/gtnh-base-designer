@@ -107,7 +107,7 @@ def build_garden() -> Build:
         palette={
             "retaining": "deepslate_bricks",
             "coping": "stone_brick",
-            "pave_a": "smooth_stone_double_slab",
+            "pave_a": "efr_smooth_stone",
             "pave_b": "stone_brick",
             "pave_dark": "deepslate_tiles",
             "gravel": "gravel",
@@ -163,19 +163,20 @@ def build_garden() -> Build:
             return "cobbled_deepslate"
         return "deepslate_bricks"
 
-    # Full non-spreading GTNH botanical flower palette organized into harmonized color bands
+    # Non-spreading, survival-farmable Vanilla + Botania Mystical/Glimmering + EFR flower palette
+    # (zero Biomes O' Plenty biome-locked flowers)
     FLOWER_BANDS = [
-        # Cool blues & lavenders (Cornflower, Bluebells, Hydrangea, Lavender, Botania Cyan/Blue)
-        "efr_cornflower", "bop_bluebells", "bop_hydrangea", "flower_blue_orchid",
-        "botania_flower_light_blue", "botania_shiny_flower_cyan", "bop_lavender", "bop_violet",
-        # Soft whites & pinks (Lily of the Valley, Pink Petals, Anemone, Pink Tulip, Hibiscus, Botania Pink)
-        "bop_lily_of_the_valley", "efr_pink_petals", "bop_anemone", "flower_white_tulip",
-        "flower_pink_tulip", "bop_hibiscus", "flower_allium", "botania_shiny_flower_pink",
-        # Warm sunset & botanical golds (Daffodil, Goldenrod, Cosmos, Orange Tulip, Poppy, Rose, Botania Yellow/Orange)
-        "bop_daffodil", "bop_goldenrod", "bop_cosmos", "flower_orange_tulip",
-        "flower_red_tulip", "efr_rose", "flower_poppy", "botania_shiny_flower_yellow",
-        # Subtle foliage accents (Clover, Fern, Glowflower)
-        "bop_clover", "fern", "bop_glowflower",
+        # Cool blues & lavenders
+        "efr_cornflower", "botania_flower_blue", "botania_flower_cyan", "flower_blue_orchid",
+        "botania_flower_light_blue", "botania_shiny_flower_cyan", "botania_flower_purple", "botania_flower_magenta",
+        # Soft whites & pinks
+        "flower_azure_bluet", "efr_pink_petals", "flower_oxeye_daisy", "flower_white_tulip",
+        "flower_pink_tulip", "botania_flower_pink", "flower_allium", "botania_shiny_flower_pink",
+        # Warm sunset & botanical golds
+        "flower_dandelion", "botania_flower_yellow", "botania_flower_orange", "flower_orange_tulip",
+        "flower_red_tulip", "botania_flower_red", "flower_poppy", "botania_shiny_flower_yellow",
+        # Subtle foliage & glowing accents
+        "botania_flower_lime", "botania_flower_white", "botania_shiny_flower_light_blue",
     ]
 
     def noise_flower(wx: int, wz: int, density: float = 0.58) -> str | None:

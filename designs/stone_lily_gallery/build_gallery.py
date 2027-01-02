@@ -359,7 +359,7 @@ def build_gallery() -> Build:
             "trim": "stone_brick",
             "trim_chiseled": "chiseled_stone_brick",
             "wall_outer": "deepslate_tiles",
-            "floor_a": "smooth_stone_double_slab",
+            "floor_a": "efr_smooth_stone",
             "floor_b": "stone_brick",
             "floor_dark": "deepslate_tiles",
             "glass": "chisel_glass_steelframe",

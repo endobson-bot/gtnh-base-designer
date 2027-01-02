@@ -290,6 +290,7 @@ def _init_gtnh_292_decorative() -> None:
     register_mod_block("deepslate", "etfuturum:deepslate", 0, tex_key="stone", color=(76, 76, 82), label="Deepslate")
     register_mod_block("cobbled_deepslate", "etfuturum:cobbled_deepslate", 0, tex_key="cobblestone", color=(72, 72, 78), label="Cobbled Deepslate")
     register_mod_block("polished_deepslate", "etfuturum:polished_deepslate", 0, tex_key="smooth_stone", color=(74, 74, 80), label="Polished Deepslate")
+    register_mod_block("efr_smooth_stone", "etfuturum:smooth_stone", 0, tex_key="smooth_stone", color=(163, 163, 163), label="Smooth Stone")
     register_mod_block("deepslate_bricks", "etfuturum:deepslate_bricks", 0, tex_key="stone_brick", color=(68, 68, 74), label="Deepslate Bricks")
     register_mod_block("deepslate_tiles", "etfuturum:deepslate_bricks", 2, tex_key="stone_brick", color=(56, 56, 62), label="Deepslate Tiles")
     register_mod_block("chiseled_deepslate", "etfuturum:deepslate_bricks", 4, tex_key="chiseled_stone_brick", color=(66, 66, 72), label="Chiseled Deepslate")
