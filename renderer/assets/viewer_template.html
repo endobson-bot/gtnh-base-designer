@@ -1093,21 +1093,44 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
     rafId: null,
   };
 
+  function walkScreenAngles(clientX, clientY) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    const w = Math.max(1, rect.width);
+    const h = Math.max(1, rect.height);
+    const nx = ((clientX - rect.left) / w) * 2 - 1;
+    const ny = -((clientY - rect.top) / h) * 2 + 1;
+    const tanHalfFov = Math.tan((perspCam.fov * Math.PI) / 360);
+    return {
+      ax: Math.atan(nx * tanHalfFov * (w / h)),
+      ay: Math.atan(ny * tanHalfFov),
+    };
+  }
+
   // Mouse interaction (left drag = orbit or walk-look, right/shift drag = pan, wheel = zoom)
   let dragging = false, dragBtn = 0, lastX = 0, lastY = 0;
+  let dragWalkStartYaw = 0, dragWalkStartPitch = 0, dragWalkStartAx = 0, dragWalkStartAy = 0;
   renderer.domElement.addEventListener("contextmenu", e => e.preventDefault());
   renderer.domElement.addEventListener("mousedown", e => {
     dragging = true; dragBtn = e.button; lastX = e.clientX; lastY = e.clientY;
     if (orbit.mode !== "orbit" && orbit.mode !== "walk") { orbit.mode = "orbit"; perspCam.fov = 45; }
+    if (orbit.mode === "walk") {
+      const a = walkScreenAngles(e.clientX, e.clientY);
+      dragWalkStartYaw = walk.yaw;
+      dragWalkStartPitch = walk.pitch;
+      dragWalkStartAx = a.ax;
+      dragWalkStartAy = a.ay;
+    }
   });
   window.addEventListener("mouseup", () => { dragging = false; });
   window.addEventListener("mousemove", e => {
     if (dragging) {
+      if (e.buttons === 0) { dragging = false; return; }
       const dx = e.clientX - lastX, dy = e.clientY - lastY;
       lastX = e.clientX; lastY = e.clientY;
       if (orbit.mode === "walk") {
-        walk.yaw -= dx * 0.0055;
-        walk.pitch = Math.max(-1.42, Math.min(1.42, walk.pitch - dy * 0.0055));
+        const a = walkScreenAngles(e.clientX, e.clientY);
+        walk.yaw = dragWalkStartYaw + (a.ax - dragWalkStartAx);
+        walk.pitch = Math.max(-1.42, Math.min(1.42, dragWalkStartPitch - (a.ay - dragWalkStartAy)));
       } else if (dragBtn === 2 || e.shiftKey) {
         panByDelta(dx, dy);
       } else {
@@ -1136,6 +1159,7 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
   // Touch interaction (1-finger drag = orbit, 2-finger pinch = zoom + drag = pan, quick tap = inspect)
   let touchMode = "none"; // "none" | "orbit" | "pinch"
   let tLastX = 0, tLastY = 0, tStartX = 0, tStartY = 0, tStartTime = 0, tMoved = false;
+  let tWalkStartYaw = 0, tWalkStartPitch = 0, tWalkStartAx = 0, tWalkStartAy = 0;
   let tPinchDist = 0, tPinchMidX = 0, tPinchMidY = 0;
 
   renderer.domElement.addEventListener("touchstart", e => {
@@ -1148,6 +1172,13 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
       tLastY = tStartY = t.clientY;
       tStartTime = Date.now();
       tMoved = false;
+      if (orbit.mode === "walk") {
+        const a = walkScreenAngles(t.clientX, t.clientY);
+        tWalkStartYaw = walk.yaw;
+        tWalkStartPitch = walk.pitch;
+        tWalkStartAx = a.ax;
+        tWalkStartAy = a.ay;
+      }
     } else if (e.touches.length >= 2) {
       const t0 = e.touches[0], t1 = e.touches[1];
       touchMode = "pinch";
@@ -1170,8 +1201,9 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
         document.getElementById("tooltip").style.display = "none";
       }
       if (orbit.mode === "walk") {
-        walk.yaw -= dx * 0.0065;
-        walk.pitch = Math.max(-1.42, Math.min(1.42, walk.pitch - dy * 0.0065));
+        const a = walkScreenAngles(t.clientX, t.clientY);
+        walk.yaw = tWalkStartYaw + (a.ax - tWalkStartAx);
+        walk.pitch = Math.max(-1.42, Math.min(1.42, tWalkStartPitch - (a.ay - tWalkStartAy)));
       } else {
         orbit.theta -= dx * 0.009;
         orbit.phi = Math.max(0.08, Math.min(Math.PI - 0.08, orbit.phi - dy * 0.009));
@@ -1212,6 +1244,13 @@ const BUILD_DATA = /*__BUILD_JSON__*/null;
       touchMode = "orbit";
       tLastX = t.clientX; tLastY = t.clientY;
       tMoved = true;
+      if (orbit.mode === "walk") {
+        const a = walkScreenAngles(t.clientX, t.clientY);
+        tWalkStartYaw = walk.yaw;
+        tWalkStartPitch = walk.pitch;
+        tWalkStartAx = a.ax;
+        tWalkStartAy = a.ay;
+      }
     }
   }, { passive: false });
   renderer.domElement.addEventListener("touchcancel", () => { touchMode = "none"; });
