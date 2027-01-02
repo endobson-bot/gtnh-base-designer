@@ -51,3 +51,19 @@ python3 gtnh_render/daemon.py render \
   out/workshop_demo/workshop_demo.schematic \
   --out-dir out/workshop_demo/gtnh_unbound
 ```
+
+## Survival Staging & Drag-and-Drop Schematica Export
+
+For large survival builds, the pipeline splits designs into a verified **100% disjoint partition** of tight-bounding-box stage schematics (shape-first, underwater-once, accents-last, real Stage 2B functional blocks, and progression-gated late stages) so Schematica's `Materials = 0` works as a per-stage checksum:
+
+- **Active Roadmap & Checklists:** [`designs/SURVIVAL_BUILD_ROADMAP.md`](designs/SURVIVAL_BUILD_ROADMAP.md)
+- **Ready-to-Drop `schematics/` Folder (with `Coordinates.json`):** [`designs/schematics/`](designs/schematics/)
+- **Stage Slicer & Drop-In Builder:**
+  ```bash
+  # Re-slice South A Citadel into 15 tight stage schematics + refresh bundle
+  python3 examples/export_south_a_stages.py --refresh-bundle
+
+  # Rebuild ready-to-drag-and-drop designs/schematics/ + Coordinates.json
+  python3 examples/export_schematica_dropin.py --worlds Reizor GTNH_Base_Preview_Bee_And_Thaumcraft
+  ```
+
