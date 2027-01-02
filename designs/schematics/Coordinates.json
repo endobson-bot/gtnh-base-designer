@@ -230,6 +230,28 @@
       "FlipX": 0,
       "FlipY": 0,
       "FlipZ": 0
+    },
+    "silverwood_13x13_core": {
+      "X": -24,
+      "Y": 180,
+      "Z": 8,
+      "RotationX": 0,
+      "Rotation": 0,
+      "RotationZ": 0,
+      "FlipX": 0,
+      "FlipY": 0,
+      "FlipZ": 0
+    },
+    "silverwood_13x13_full": {
+      "X": -24,
+      "Y": 180,
+      "Z": -31,
+      "RotationX": 0,
+      "Rotation": 0,
+      "RotationZ": 0,
+      "FlipX": 0,
+      "FlipY": 0,
+      "FlipZ": 0
     }
   },
   "GTNH_Base_Preview_Bee_And_Thaumcraft": {
@@ -457,6 +479,28 @@
       "X": -60,
       "Y": 62,
       "Z": 114,
+      "RotationX": 0,
+      "Rotation": 0,
+      "RotationZ": 0,
+      "FlipX": 0,
+      "FlipY": 0,
+      "FlipZ": 0
+    },
+    "silverwood_13x13_core": {
+      "X": -24,
+      "Y": 180,
+      "Z": 8,
+      "RotationX": 0,
+      "Rotation": 0,
+      "RotationZ": 0,
+      "FlipX": 0,
+      "FlipY": 0,
+      "FlipZ": 0
+    },
+    "silverwood_13x13_full": {
+      "X": -24,
+      "Y": 180,
+      "Z": -31,
       "RotationX": 0,
       "Rotation": 0,
       "RotationZ": 0,
