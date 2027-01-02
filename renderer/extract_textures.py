@@ -110,17 +110,61 @@ def extract_from_jars(jar_paths: List[Path], out_path: Path) -> Dict[str, str]:
                     extracted[alias] = _crop_first_frame_16x16(zf.read(member))
                 break
 
-    # 2. Automatic fallback match by `<modid>/textures/blocks/<blockname>.png` for any remaining REGISTRY entries
-    for alias, spec in REGISTRY.items():
-        if alias in extracted or ":" not in spec.mc_name:
-            continue
-        modid, bname = spec.mc_name.split(":", 1)
-        cand = f"{modid.lower()}/textures/blocks/{bname.lower()}.png"
-        hit = index.get(cand)
-        if hit:
-            jp, member = hit
-            with zipfile.ZipFile(jp, "r") as zf:
-                extracted[alias] = _crop_first_frame_16x16(zf.read(member))
+    # 2. Match via gtnh_block_catalog.json exact icon_side metadata (covers both curated aliases and raw modid:name:meta)
+    catalog_path = REPO_ROOT / "dsl" / "gtnh_block_catalog.json"
+    catalog_blocks: Dict[str, Dict[str, str]] = {}
+    if catalog_path.exists():
+        try:
+            catalog_blocks = json.loads(catalog_path.read_text(encoding="utf-8")).get("blocks", {})
+        except Exception:
+            catalog_blocks = {}
+
+    def _icon_to_rel(icon_name: str) -> Optional[str]:
+        if not icon_name:
+            return None
+        s = icon_name.strip().replace("\\", "/")
+        if not s or s.lower() in ("null", "missingno"):
+            return None
+        modid, path = s.split(":", 1) if ":" in s else ("minecraft", s)
+        path = path.lstrip("/")
+        if path.lower().endswith(".png"):
+            path = path[:-4]
+        if path.lower().startswith("textures/blocks/"):
+            return f"{modid.lower()}/{path.lower()}.png"
+        return f"{modid.lower()}/textures/blocks/{path.lower()}.png"
+
+    open_zips: Dict[Path, zipfile.ZipFile] = {}
+
+    def _extract_rel(rel: Optional[str]) -> Optional[str]:
+        if not rel:
+            return None
+        hit = index.get(rel)
+        if not hit:
+            return None
+        jp, member = hit
+        zf = open_zips.get(jp)
+        if zf is None:
+            zf = zipfile.ZipFile(jp, "r")
+            open_zips[jp] = zf
+        return _crop_first_frame_16x16(zf.read(member))
+
+    try:
+        for alias, spec in REGISTRY.items():
+            if alias in extracted or ":" not in spec.mc_name:
+                continue
+            cat_rec = catalog_blocks.get(f"{spec.mc_name}:{spec.meta}") or catalog_blocks.get(f"{spec.mc_name}:0")
+            tex_uri = _extract_rel(_icon_to_rel(cat_rec.get("i", ""))) if cat_rec else None
+            if tex_uri is None:
+                modid, bname = spec.mc_name.split(":", 1)
+                tex_uri = _extract_rel(f"{modid.lower()}/textures/blocks/{bname.lower()}.png")
+            if tex_uri is not None:
+                extracted[alias] = tex_uri
+    finally:
+        for zf in open_zips.values():
+            try:
+                zf.close()
+            except Exception:
+                pass
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(extracted, separators=(",", ":")), encoding="utf-8")
@@ -138,7 +182,7 @@ def main() -> None:
     if args.mc_jar.exists():
         jars.append(args.mc_jar)
     if args.mods_dir.exists():
-        jars.extend(sorted(args.mods_dir.glob("*.jar")))
+        jars.extend(sorted(args.mods_dir.rglob("*.jar")))
     if not jars:
         print(f"No JARs found in {args.mods_dir} or {args.mc_jar}. Run gtnh_render/setup_gtnh.py first or pass --mods-dir.", file=sys.stderr)
         sys.exit(1)

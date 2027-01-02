@@ -804,6 +804,25 @@ class Build:
         if dark_spots > 0:
             warnings.append(f"Interior lighting: {dark_spots} roofed floor tile(s) have block-light < 8 (mob spawn risk).")
 
+        # 4. Stage-1 TileEntity safety check (blocks that need NBT via mc_complex.py)
+        te_aliases = sorted({alias for alias in self.voxels.values() if REGISTRY[alias].has_tile_entity})
+        if te_aliases:
+            sample = ", ".join(te_aliases[:5])
+            extra = f" (+{len(te_aliases) - 5} more)" if len(te_aliases) > 5 else ""
+            warnings.append(
+                f"Stage-1 voxels include {len(te_aliases)} TileEntity block type(s) ({sample}{extra}); "
+                "use mc_complex.py if NBT state is required."
+            )
+
+        # 5. Survival-usability check (blocks marked unobtainable / creative-only / NEI-hidden)
+        unusable_aliases = sorted({alias for alias in self.voxels.values() if not REGISTRY[alias].usable})
+        if unusable_aliases:
+            sample = ", ".join(unusable_aliases[:5])
+            extra = f" (+{len(unusable_aliases) - 5} more)" if len(unusable_aliases) > 5 else ""
+            warnings.append(
+                f"Stage-1 voxels include {len(unusable_aliases)} non-survival/unusable block type(s) ({sample}{extra})."
+            )
+
         s2a = sum(1 for te in self.tile_entities.values() if te.stage == "2a")
         s2b = sum(1 for te in self.tile_entities.values() if te.stage == "2b")
         return {

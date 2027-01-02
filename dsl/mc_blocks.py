@@ -7,8 +7,11 @@ and light emission. Designed to be cleanly extensible for modded GTNH blocks.
 
 from __future__ import annotations
 
+import json
+import math
 from dataclasses import dataclass
-from typing import Dict, Optional, Tuple
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 
 @dataclass(frozen=True)
@@ -17,7 +20,7 @@ class BlockSpec:
     mc_name: str  # e.g. "minecraft:stonebrick"
     block_id: int  # 1.7.10 numeric ID
     meta: int = 0
-    shape: str = "full"  # full, slab_bottom, slab_top, stair, fence, wall, pane, glass, pillar, torch, carpet, bars, trapdoor, air
+    shape: str = "full"  # full, slab_bottom, slab_top, stair, fence, wall, pane, glass, pillar, torch, carpet, bars, trapdoor, cross, air
     facing: str = ""  # n, s, e, w, y, x, z (for stairs/logs/pillars/torches)
     upside_down: bool = False
     occludes: bool = True  # opaque full cube for AO & face culling
@@ -26,6 +29,9 @@ class BlockSpec:
     color: Tuple[int, int, int] = (180, 180, 180)
     alpha: float = 1.0
     label: str = ""
+    has_tile_entity: bool = False
+    usable: bool = True
+    has_recipe: bool = False
 
     def display_name(self) -> str:
         return self.label or self.alias.replace("_", " ").title()
@@ -246,6 +252,9 @@ def register_mod_block(
     color: Tuple[int, int, int] = (140, 140, 140),
     alpha: float = 1.0,
     label: str = "",
+    has_tile_entity: bool = False,
+    usable: bool = True,
+    has_recipe: bool = False,
 ) -> BlockSpec:
     global _NEXT_MOD_ID
     bid = MC_NAME_TO_ID.get(mc_name)
@@ -268,6 +277,9 @@ def register_mod_block(
             color=color,
             alpha=alpha,
             label=label or alias.replace("_", " ").title(),
+            has_tile_entity=has_tile_entity,
+            usable=usable,
+            has_recipe=has_recipe,
         )
     )
 
@@ -580,23 +592,253 @@ def _init_gtnh_flowers_and_glass() -> None:
 _init_gtnh_flowers_and_glass()
 
 
+# ---------------------------------------------------------------------------
+# Full GTNH 2.9.x Catalog (generated via `daemon.py dump-blocks` + `build_catalog.py`)
+# ---------------------------------------------------------------------------
+DEFAULT_CATALOG_PATH = Path(__file__).resolve().parent / "gtnh_block_catalog.json"
+_CATALOG_CACHE: Optional[Dict[str, Dict[str, Any]]] = None
+_CATALOG_PATH_LOADED: Optional[Path] = None
+
+_STAIR_FACING_META: Dict[str, Tuple[str, int, bool]] = {
+    "e": ("e", 0, False),
+    "w": ("w", 1, False),
+    "s": ("s", 2, False),
+    "n": ("n", 3, False),
+    "e_top": ("e", 4, True),
+    "w_top": ("w", 5, True),
+    "s_top": ("s", 6, True),
+    "n_top": ("n", 7, True),
+}
+
+
+def load_catalog(path: Optional[Path] = None, *, force: bool = False) -> Dict[str, Dict[str, Any]]:
+    """Lazily load `dsl/gtnh_block_catalog.json` (mc_name:meta -> compact metadata dict)."""
+    global _CATALOG_CACHE, _CATALOG_PATH_LOADED
+    if not force and _CATALOG_CACHE is not None and (path is None or _CATALOG_PATH_LOADED == Path(path)):
+        return _CATALOG_CACHE
+    target = Path(path) if path is not None else DEFAULT_CATALOG_PATH
+    if not target.exists():
+        _CATALOG_CACHE = {}
+        _CATALOG_PATH_LOADED = target
+        return _CATALOG_CACHE
+    data = json.loads(target.read_text(encoding="utf-8"))
+    blocks = data.get("blocks", {})
+    _CATALOG_CACHE = blocks if isinstance(blocks, dict) else {}
+    _CATALOG_PATH_LOADED = target
+    return _CATALOG_CACHE
+
+
+def catalog_info(mc_name_or_key: str, meta: Optional[int] = None) -> Optional[Dict[str, Any]]:
+    """Return catalog metadata dict for 'modid:name' (with optional meta) or 'modid:name:meta'."""
+    cat = load_catalog()
+    if not cat:
+        return None
+    parts = mc_name_or_key.strip().split(":")
+    if len(parts) < 2:
+        return None
+    mc_name = f"{parts[0]}:{parts[1]}"
+    if meta is None:
+        meta = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else 0
+    return cat.get(f"{mc_name}:{meta}") or cat.get(f"{mc_name}:0")
+
+
+def is_known_gtnh_block(mc_name_or_key: str, meta: Optional[int] = None) -> bool:
+    """Return True if the given block exists in the verified GTNH 2.9.x block catalog."""
+    return catalog_info(mc_name_or_key, meta) is not None
+
+
+def _infer_tex_key(shape: str, light: int, alpha: float, occludes: bool) -> str:
+    if shape == "glass" or shape == "pane":
+        return "glass"
+    if shape == "bars":
+        return "iron_bars"
+    if shape == "torch":
+        return "torch"
+    if shape == "cross":
+        return "oak_leaves"
+    if shape == "pillar":
+        return "quartz_pillar"
+    if light >= 12:
+        return "glowstone"
+    if not occludes and alpha < 0.85:
+        return "glass"
+    return "smooth_stone"
+
+
 def resolve_block(name_or_alias: str) -> BlockSpec:
-    """Resolve an alias like 'deepslate_bricks', 'chisel_marble_stairs:n_top', or raw 'modid:name[:meta]'."""
+    """Resolve a curated alias or raw 'modid:name[:meta|:facing|:top]' enriched from gtnh_block_catalog.json."""
     key = name_or_alias.strip()
     if key in REGISTRY:
         return REGISTRY[key]
-    # Support raw 'modid:blockname' or 'modid:blockname:meta' for any GTNH block
+    # Support raw 'modid:blockname', 'modid:blockname:meta',
+    # 'modid:blockname:n' / 'n_top' (stairs), or 'modid:blockname[:meta]:top' (slabs)
     if ":" in key:
         parts = key.split(":")
         mc_name = f"{parts[0]}:{parts[1]}"
-        meta = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else 0
-        if mc_name in MC_NAME_TO_ID:
+        meta = 0
+        override_shape: Optional[str] = None
+        facing = ""
+        upside_down = False
+
+        if len(parts) == 3:
+            p2 = parts[2].lower()
+            if p2.isdigit():
+                meta = int(p2)
+            elif p2 in _STAIR_FACING_META:
+                facing, meta, upside_down = _STAIR_FACING_META[p2]
+                override_shape = "stair"
+            elif p2 == "top":
+                meta = 8
+                override_shape = "slab_top"
+        elif len(parts) >= 4:
+            if parts[2].isdigit():
+                meta = int(parts[2])
+            if parts[3].lower() == "top":
+                meta = meta | 8
+                override_shape = "slab_top"
+
+        if override_shape is None and mc_name in MC_NAME_TO_ID:
             bid = MC_NAME_TO_ID[mc_name]
             alias = ID_META_TO_ALIAS.get((bid, meta))
             if alias:
                 return REGISTRY[alias]
-        return register_mod_block(key, mc_name, meta, label=f"{mc_name}:{meta}")
-    raise KeyError(f"Unknown block alias '{name_or_alias}'. Check mc_blocks.REGISTRY.")
+
+        # Enrich from verified GTNH block catalog when available
+        base_meta = meta & 7 if override_shape == "slab_top" else (0 if override_shape == "stair" else meta)
+        rec = catalog_info(mc_name, base_meta)
+        if rec is not None:
+            shape = override_shape or str(rec.get("s", "full"))
+            occludes = False if shape != "full" else bool(rec.get("o", True))
+            light = int(rec.get("lt", 0))
+            has_te = bool(rec.get("te", False))
+            usable = bool(rec.get("u", True))
+            has_recipe = bool(rec.get("r", False))
+            raw_c = rec.get("c", [140, 140, 140])
+            color = (int(raw_c[0]), int(raw_c[1]), int(raw_c[2]))
+            alpha = float(rec.get("a", 1.0))
+            if shape in ("glass", "pane") and alpha >= 0.99:
+                alpha = 0.45
+            label = str(rec.get("l") or f"{mc_name}:{meta}")
+            if override_shape == "slab_top" and "(Top)" not in label:
+                label = f"{label} (Top)"
+            elif upside_down and "(Top)" not in label:
+                label = f"{label} (Top)"
+            tex_key = _infer_tex_key(shape, light, alpha, occludes)
+            return register_mod_block(
+                key,
+                mc_name,
+                meta,
+                shape=shape,
+                facing=facing,
+                upside_down=upside_down,
+                occludes=occludes,
+                light=light,
+                tex_key=tex_key,
+                color=color,
+                alpha=alpha,
+                label=label,
+                has_tile_entity=has_te,
+                usable=usable,
+                has_recipe=has_recipe,
+            )
+
+        return register_mod_block(
+            key,
+            mc_name,
+            meta,
+            shape=override_shape or "full",
+            facing=facing,
+            upside_down=upside_down,
+            occludes=(override_shape is None),
+            label=f"{mc_name}:{meta}",
+        )
+    raise KeyError(f"Unknown block alias '{name_or_alias}'. Check mc_blocks.REGISTRY or gtnh_block_catalog.json.")
+
+
+def find_blocks(
+    *,
+    mod: Optional[str] = None,
+    query: Optional[str] = None,
+    shape: Optional[str] = None,
+    light_min: Optional[int] = None,
+    light_max: Optional[int] = None,
+    color: Optional[Tuple[int, int, int]] = None,
+    allow_te: bool = False,
+    allow_unusable: bool = False,
+    craftable_only: bool = False,
+    opaque_only: bool = False,
+    limit: int = 30,
+) -> List[Dict[str, Any]]:
+    """Search the verified GTNH block catalog by mod, name, shape, light level, or RGB color.
+
+    By default, excludes TileEntity blocks (`allow_te=False`) and non-survival/unobtainable
+    blocks (`allow_unusable=False`). Set `craftable_only=True` to restrict to blocks with an
+    explicit crafting/smelting/chisel/GT/Thaumcraft/Botania recipe.
+    """
+    cat = load_catalog()
+    mod_l = mod.lower() if mod else None
+    q_terms = [t for t in query.lower().split() if t] if query else []
+    shape_l = shape.lower() if shape else None
+
+    matches: List[Tuple[float, str, Dict[str, Any]]] = []
+    for key, rec in cat.items():
+        has_te = bool(rec.get("te", False))
+        if has_te and not allow_te:
+            continue
+        usable = bool(rec.get("u", True))
+        if not usable and not allow_unusable:
+            continue
+        has_recipe = bool(rec.get("r", False))
+        if craftable_only and not has_recipe:
+            continue
+        modid = key.split(":", 1)[0].lower()
+        if mod_l and mod_l not in modid:
+            continue
+        bshape = str(rec.get("s", "full")).lower()
+        if shape_l and bshape != shape_l:
+            continue
+        occludes = bool(rec.get("o", True))
+        if opaque_only and not occludes:
+            continue
+        light = int(rec.get("lt", 0))
+        if light_min is not None and light < light_min:
+            continue
+        if light_max is not None and light > light_max:
+            continue
+
+        label = str(rec.get("l", key))
+        if q_terms:
+            hay = f"{key.lower()} {label.lower()}"
+            if not all(t in hay for t in q_terms):
+                continue
+
+        raw_c = rec.get("c", [140, 140, 140])
+        rgb = (int(raw_c[0]), int(raw_c[1]), int(raw_c[2]))
+        dist = 0.0
+        if color is not None:
+            dist = math.sqrt(
+                (rgb[0] - color[0]) ** 2
+                + (rgb[1] - color[1]) ** 2
+                + (rgb[2] - color[2]) ** 2
+            )
+
+        item: Dict[str, Any] = {
+            "key": key,
+            "label": label,
+            "color": rgb,
+            "shape": bshape,
+            "light": light,
+            "occludes": occludes,
+            "has_tile_entity": has_te,
+            "usable": usable,
+            "has_recipe": has_recipe,
+        }
+        if color is not None:
+            item["color_dist"] = round(dist, 1)
+        matches.append((dist, key, item))
+
+    matches.sort(key=lambda t: (t[0], t[1]))
+    return [m[2] for m in matches[: max(1, limit)]]
 
 
 def lookup_by_id_meta(block_id: int, meta: int) -> Optional[BlockSpec]:
@@ -607,3 +849,61 @@ def lookup_by_id_meta(block_id: int, meta: int) -> Optional[BlockSpec]:
     if alias0:
         return REGISTRY[alias0]
     return None
+
+
+if __name__ == "__main__":
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Search the verified GTNH 2.9.x block catalog.")
+    ap.add_argument("--mod", help="Filter by mod ID substring (e.g. chisel, Botania, etfuturum, Ztones)")
+    ap.add_argument("--query", "-q", help="Filter by name/label keywords (e.g. 'marble brick')")
+    ap.add_argument("--shape", help="Filter by shape (full, stair, slab_bottom, wall, fence, glass, pane, cross, torch)")
+    ap.add_argument("--light-min", type=int, help="Minimum light level (0-15)")
+    ap.add_argument("--light-max", type=int, help="Maximum light level (0-15)")
+    ap.add_argument("--color", help="Target RGB color as R,G,B (sorts results by color closeness)")
+    ap.add_argument("--allow-te", action="store_true", help="Include TileEntity blocks")
+    ap.add_argument("--allow-unusable", action="store_true", help="Include non-survival / unobtainable blocks")
+    ap.add_argument("--craftable-only", action="store_true", help="Only blocks with an explicit crafting/processing recipe")
+    ap.add_argument("--opaque-only", action="store_true", help="Only full opaque blocks")
+    ap.add_argument("--limit", type=int, default=30, help="Max results to display")
+    args = ap.parse_args()
+
+    target_rgb = None
+    if args.color:
+        parts = [int(x.strip()) for x in args.color.split(",")]
+        target_rgb = (parts[0], parts[1], parts[2])
+
+    cat = load_catalog()
+    if not cat:
+        print(f"No catalog found at {DEFAULT_CATALOG_PATH}. Run daemon.py dump-blocks + dsl/build_catalog.py.")
+    else:
+        rows = find_blocks(
+            mod=args.mod,
+            query=args.query,
+            shape=args.shape,
+            light_min=args.light_min,
+            light_max=args.light_max,
+            color=target_rgb,
+            allow_te=args.allow_te,
+            allow_unusable=args.allow_unusable,
+            craftable_only=args.craftable_only,
+            opaque_only=args.opaque_only,
+            limit=args.limit,
+        )
+        print(f"Catalog: {len(cat)} variants | Showing {len(rows)} matches:")
+        for r in rows:
+            extra = []
+            if r["shape"] != "full":
+                extra.append(r["shape"])
+            if r["light"] > 0:
+                extra.append(f"light={r['light']}")
+            if r["has_tile_entity"]:
+                extra.append("TE")
+            if not r["usable"]:
+                extra.append("UNUSABLE")
+            if r["has_recipe"]:
+                extra.append("craftable")
+            if "color_dist" in r:
+                extra.append(f"d={r['color_dist']}")
+            tag = f" [{' '.join(extra)}]" if extra else ""
+            print(f"  {r['key']:<45} rgb={r['color']}  {r['label']}{tag}")

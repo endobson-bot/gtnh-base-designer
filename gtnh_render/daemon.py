@@ -47,6 +47,9 @@ def run_daemon(world_name: str = "render_studio") -> int:
             p.unlink()
 
     env = os.environ.copy()
+    xdg_data = RUNTIME_DIR / "xdg_data"
+    xdg_data.mkdir(parents=True, exist_ok=True)
+    env.setdefault("XDG_DATA_HOME", str(xdg_data))
     env["LIBGL_ALWAYS_SOFTWARE"] = "1"
     env["GALLIUM_DRIVER"] = "llvmpipe"
     env["LP_NUM_THREADS"] = "4"
@@ -210,6 +213,34 @@ def render_two_stage_comparison(
     return cmp_path
 
 
+def dump_blocks(out_path: Path, timeout_s: int = 180) -> Path:
+    """Request the warm RenderBridge daemon to dump every registered GTNH block + meta variant."""
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    resp_file = BRIDGE_DIR / "response.json"
+    if resp_file.exists():
+        resp_file.unlink()
+
+    req = {
+        "action": "dump_blocks",
+        "dump_out": str(out_path.resolve()),
+    }
+    tmp = BRIDGE_DIR / "request.json.tmp"
+    tmp.write_text(json.dumps(req, indent=2), encoding="utf-8")
+    tmp.replace(BRIDGE_DIR / "request.json")
+    print(f"Submitted dump_blocks job -> {out_path} ...", flush=True)
+
+    t0 = time.time()
+    while time.time() - t0 < timeout_s:
+        if resp_file.exists():
+            resp = json.loads(resp_file.read_text(encoding="utf-8"))
+            if not resp.get("ok"):
+                raise RuntimeError(f"RenderBridge dump_blocks error: {resp.get('error')}")
+            print(f"Dumped {resp.get('count', '?')} block variants to {resp.get('dump_out')} in {time.time() - t0:.1f}s!")
+            return Path(resp["dump_out"])
+        time.sleep(1)
+    raise TimeoutError(f"Timed out after {timeout_s}s waiting for GTNH dump_blocks response")
+
+
 def _parse_origin(s: str) -> Tuple[int, int, int]:
     parts = [int(p.strip()) for p in s.split(",")]
     if len(parts) != 3:
@@ -243,6 +274,9 @@ def main() -> None:
     c.add_argument("--no-clear", action="store_true")
     c.add_argument("--wait-frames", type=int, default=35)
     c.add_argument("--timeout", type=int, default=600)
+    db = sub.add_parser("dump-blocks", help="Dump full GTNH block registry (mc_name, meta, icon, light, shape, has_te)")
+    db.add_argument("--out", type=Path, default=RUNTIME_DIR / "block_registry_dump.json")
+    db.add_argument("--timeout", type=int, default=180)
     args = ap.parse_args()
 
     if args.cmd == "run-daemon":
@@ -262,6 +296,8 @@ def main() -> None:
             origin=args.origin, skip_air=args.skip_air, clear_box=None if args.no_clear else "auto",
         )
         print(f"Saved two-stage beauty comparison: {cmp}")
+    elif args.cmd == "dump-blocks":
+        dump_blocks(args.out, timeout_s=args.timeout)
 
 
 if __name__ == "__main__":
