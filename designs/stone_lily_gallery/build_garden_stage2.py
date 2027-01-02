@@ -427,34 +427,9 @@ def build_garden() -> Build:
         if (-40 <= wx <= -38 or -27 <= wx <= -25) and (69 <= wy <= 71 or 75 <= wy <= 77):
             return True  # Flanking ground & mezzanine windows
         return False
-
-    for x_ivy, face in ((-49, "e"), (-16, "w")):
-        for wz in range(GAL_Z0, GAL_Z1 + 1):
-            for wy in range(GROUND_Y + 1, 80):  # Strictly Y=68..79 (zero floating above cornice!)
-                if is_side_window(wz, wy):
-                    continue
-                h = (wy - GROUND_Y) / 12.0
-                ridge = fbm2(x_ivy * 0.5, wz, freq0=0.28, octaves=2, seed=91)
-                detail = fbm3(x_ivy, wy * 0.65, wz, freq0=0.34, octaves=2)
-                # Stronger grounding near base + organic upward taper so tendrils narrow naturally
-                score = ridge * 0.52 + detail * 0.48 - h * 0.52 + (0.14 if h < 0.25 else 0.0)
-                if score > 0.40:
-                    b.voxels.pop((x_ivy - G_X0, wy - G_Y0, wz - G_Z0), None)
-                    wmicro_ivy(x_ivy, wy, wz, face, "oak_leaves" if detail > 0.45 else "spruce_leaves")
-
-    for z_ivy, face in ((-65, "s"), (-16, "n")):
-        for wx in range(GAL_X0, GAL_X1 + 1):
-            for wy in range(GROUND_Y + 1, 80):
-                if is_end_window_or_portal(wx, wy):
-                    continue
-                h = (wy - GROUND_Y) / 12.0
-                ridge = fbm2(wx, z_ivy * 0.5, freq0=0.26, octaves=2, seed=73)
-                detail = fbm3(wx, wy * 0.65, z_ivy, freq0=0.34, octaves=2)
-                score = ridge * 0.52 + detail * 0.48 - h * 0.55 + (0.14 if h < 0.25 else 0.0)
-                if score > 0.42:
-                    b.voxels.pop((wx - G_X0, wy - G_Y0, z_ivy - G_Z0), None)
-                    wmicro_ivy(wx, wy, z_ivy, face, "oak_leaves" if detail > 0.45 else "spruce_leaves")
-
+    # Flush, non-spreading mossy stone weathering on the lower exterior walls is built directly
+    # into Stage 1 (build_gallery.py) so it is 100% Schematica-printable with zero protruding blocks
+    # and zero uncontrolled vine growth.
     return b
 
 

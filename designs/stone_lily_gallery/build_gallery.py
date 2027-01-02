@@ -451,9 +451,15 @@ def build_gallery() -> Build:
         return val / norm
 
     def weathered_wall(wx: int, wy: int, wz: int) -> str:
-        # Height-weighted noise gradient: heavier dark deepslate near base, lighter weathered bricks/tuff above
+        # Height-weighted noise gradient: organic flush mossy stone rising from flowerbeds,
+        # heavier dark deepslate near base, lighter weathered bricks/tuff above
         h_frac = (wy - y_g) / 12.0
         n = _fbm3(wx, wy, wz) * 0.65 + h_frac * 0.35
+        if wy <= y_g + 4:
+            moss_n = _fbm3(wx * 1.4 + 17.0, wy * 0.7, wz * 1.4 + 31.0)
+            moss_score = moss_n - (wy - y_g) * 0.14
+            if moss_score > 0.38:
+                return "mossy_cobblestone" if moss_n > 0.62 else "mossy_stone_brick"
         if n < 0.34:
             return "deepslate_tiles"
         if n < 0.62:

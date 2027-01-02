@@ -308,6 +308,27 @@ def setup(runtime_dir: Path) -> Dict[str, Any]:
         encoding="utf-8",
     )
 
+    # Configure Angelica 2.2+ options for Mesa llvmpipe software OpenGL:
+    # INDIRECT multi-draw and async/fog occlusion culling drop all terrain chunks to blank sky under llvmpipe.
+    angelica_opts_path = mc_dir / "config" / "angelica-options.json"
+    angelica_opts: Dict[str, Any] = {}
+    if angelica_opts_path.exists():
+        try:
+            angelica_opts = json.loads(angelica_opts_path.read_text(encoding="utf-8"))
+        except Exception:
+            angelica_opts = {}
+    angelica_opts.setdefault("advanced", {}).update({
+        "multi_draw_mode": "DIRECT",
+    })
+    angelica_opts.setdefault("performance", {}).update({
+        "chunk_builder_threads": 2,
+        "always_defer_chunk_updates": False,
+        "async_occlusion_mode": "NONE",
+        "use_occlusion_culling": False,
+        "use_fog_occlusion": False,
+    })
+    angelica_opts_path.write_text(json.dumps(angelica_opts, indent=2) + "\n", encoding="utf-8")
+
     # Configure Minecraft options.txt for clean headless rendering
     (mc_dir / "options.txt").write_text(
         "\n".join([
